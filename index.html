@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796302458358">
+<meta name="hito-build" content="1796303017977">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2014,6 +2014,11 @@ body.side #side { display: flex; flex-direction: column; }
 #hd .l1 { display: flex; align-items: center; gap: 10px; }
 #hmT { width: 34px; height: 34px; margin: -3px 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 홈: 날짜 오른쪽 집 아이콘 (사용자 2026-12-03) */
 #hmT svg { width: 18px; height: 18px; }
+#arT { height: 34px; margin: -3px 0; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--ink); color: var(--surface); box-shadow: var(--shadow); }   /* 국시실 도착 → 도착 시각 · 그 뒤 푼 문제 수 (사용자 2026-12-03) */
+#arT.on { background: var(--b-soft); color: var(--b); box-shadow: none; cursor: default; font-variant-numeric: tabular-nums; }
+#arT[hidden], .solo #arT { display: none; }
+#arT small { margin-left: 7px; font-size: 12px; font-weight: 500; }
+@media (max-width: 700px) { #arT { padding: 0 10px; font-size: 12.5px; } #arT small { display: none; } }
 #hd .l2 { display: flex; align-items: center; gap: 8px; }
 #hd { align-items: flex-start !important; }
 #subdd { padding: 5px 28px 5px 12px; border-radius: 999px; border: 0; background-color: var(--surface); background-position: right 15px center, right 10px center; color: var(--ink); font-size: 14px; font-weight: 600; box-shadow: var(--shadow); max-width: 46vw; text-overflow: ellipsis; }
@@ -2120,12 +2125,10 @@ body.olp:not(.noex) #exs { border-bottom: 1px solid var(--hair); }
 #tabs select:empty { display: none; }
 #tabs button.hit:not(.on) { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
 #tabs[hidden] { display: none; }
-.solo #subs, .solo #side, .solo #exT, .solo #flT { display: none !important; }
+.solo #subs, .solo #side, .solo #exT { display: none !important; }
 #hd .r { display: flex; align-items: center; gap: 10px; }
 #exT { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .noex #exT { background: var(--surface-2); color: var(--ink-2); box-shadow: none; }
-#flT { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); }   /* 흐름: 켜면 손가락 스와이프로 이전·다음 카드 (사용자 2026-11-20) */
-body.flow #flT { background: var(--ink); color: var(--surface); }
 #srT { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 검색: 박스 오른쪽, 누르면 옆에 입력칸 (사용자 2026-11-13) */
 #srT[hidden], #srQ[hidden] { display: none; }
 #srQ { width: min(260px, 40vw); padding: 5px 14px; border-radius: 999px; border: 0; font-size: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); outline: none; }
@@ -2247,9 +2250,16 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar .ex .c { width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; letter-spacing: 0; }
 #jbar .ex .c:not(.done):not(.again) { background: var(--surface); box-shadow: var(--shadow); }
 #jbar .ex .c.shown { box-shadow: inset 0 0 0 1.5px var(--ink-2); font-size: 15px; }
-#jbar .ex .go { margin-left: 0; width: 40px; height: 36px; color: var(--ink); }
-@media (max-width: 900px) { #jbar .ex { gap: 4px; padding-left: 4px; } #jbar .ex .c { min-width: 40px; padding: 0 8px; } #jbar .ex .go { width: 34px; } }
-#jbar .ex .go svg { width: 16px; height: 16px; }
+#jbar .ex .go { margin-left: 0; width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--surface); background: var(--ink); }
+#jbar > [hidden] { display: none; }
+#jbar #subdd { flex: 0 1 auto; min-width: 0; max-width: none; height: 36px; margin-right: 4px; }
+@media (max-width: 1100px) { #jprev, #jnext { width: 26px; } #jno { width: 62px; font-size: 16px; } #jbar .ex { gap: 4px; padding-left: 2px; } #jbar .ex .c, #jbar .ex .go { min-width: 40px; padding: 0 7px; } }
+@media (min-width: 701px) and (max-width: 900px) {   /* 아이패드 세로: 과목은 윗줄, 문제 줄은 아랫줄 */
+  body.split:not(.solo) #jbar:not([hidden]) { flex-wrap: wrap; height: 88px; align-content: space-between; }
+  #jbar #subdd { margin-right: 40%; }
+  body.split:not(.solo) #jmemo:not([hidden]) { top: calc(var(--jt) + 94px); }
+  body.split.memo:not(.solo) #memo { top: calc(var(--jt) + 296px); }
+}
 .jpad { position: relative; height: 190px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
@@ -2280,7 +2290,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 </style></head><body class="split">
-<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="flT">흐름</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div>
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
@@ -2728,7 +2738,7 @@ function cardX(j) {   // 카드 왼쪽 위 ×: 이 카드만 닫음, 마지막 �
     const rest = olSel.filter(x => x !== j);
     if (isM()) document.body.classList.remove("mcard");
     if (!rest.length) { stopRecording(true); olSel = []; qv.textContent = ""; ok.hidden = mic.hidden = pen.hidden = true; drawOutline(); return; }
-    olShow(rest);
+    extraNext = rest.slice(1); show(rest[0]);   // 민 뒤의 순서 그대로
   };
   return b;
 }
@@ -2739,7 +2749,8 @@ function crumb(i) {
 }
 function show(i) {
   stopRecording(true); run++;
-  if (SEL.st?.fixed) selClear(); INK.ros.forEach(r => r.disconnect()); INK.ros = []; INK.hist = [];
+  if (SEL.st?.fixed) selClear(); INK.ros.forEach(r => r.disconnect()); INK.ros = []; INK.hist = INK.hist.filter(h => !h.st.box.closest("#qv"));   // 과목노트·문제 메모장 되돌리기는 남김
+ 
   at = i; const c = deck[i];
   draft = {}; heard = []; seen = new Set(); res = {}; hearing = false; grading = false;
   qv.textContent = "";
@@ -2921,7 +2932,8 @@ function startSolo() {   // 공부 홈 데이터가 없으면 예전 화면 (과
 // ---------- 공부 홈: D-day · 과목 · 기출 번호(문제 원문 없음) → 기초노트 / 심화카드 ----------
 // 데이터: 공부홈 {subjects:[{sub,name,deep,basic,n}]}, 기출_<sub> {items:[{k,a,c:[심화 코드],b:[기초노트 소제목 data-s]}]}. 고른 번호는 textbook_state 의 기출_<sub>
 const EXAM_DAY = new Date(2027, 0, 14);
-(() => { const t = new Date(); t.setHours(0, 0, 0, 0); const d = Math.round((EXAM_DAY - t) / 864e5); document.getElementById("dday").innerHTML = (d > 0 ? "D-" + d : d === 0 ? "D-day" : "D+" + -d) + "<small>" + (t.getMonth() + 1) + "." + t.getDate() + " " + "일월화수목금토"[t.getDay()] + "</small>"; })();   // 오늘 날짜와 요일 (사용자 2026-11-10)
+function drawDday() { const t = new Date(); t.setHours(0, 0, 0, 0); const d = Math.round((EXAM_DAY - t) / 864e5); document.getElementById("dday").innerHTML = (d > 0 ? "D-" + d : d === 0 ? "D-day" : "D+" + -d) + "<small>" + (t.getMonth() + 1) + "." + t.getDate() + " " + "일월화수목금토"[t.getDay()] + "</small>"; }
+drawDday();   // 오늘 날짜와 요일 (사용자 2026-11-10)
 const subsEl = document.getElementById("subs"), exsEl = document.getElementById("exs"), tabs = document.getElementById("tabs"), tabsw = document.getElementById("tabsw"), chsEl = document.getElementById("chs"), cdsEl = document.getElementById("cds");
 let home = null, hs = null, items = [], picks = {}, act = null, tab = "deep", hop = 0, rafl = null;   // rafl = 라플 목차 [[깊이, 제목, [카드 키]]] (라플목차/작업/내보내기.py)
 // 빈출 별: 카드 코드마다 연결된 기출 문항 수 (별점.py 와 같은 기준: 1문항 0개, 2문항 ★, 3문항 ★★, 4문항 이상 ★★★)
@@ -2940,10 +2952,11 @@ function drawSubs() {
   if (dd.options.length !== home.subjects.length) { dd.textContent = ""; home.subjects.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s.name; dd.append(o); }); dd.onchange = () => pickSub(home.subjects[+dd.value]); }
   dd.value = home.subjects.indexOf(hs);
 }
+const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
   exsEl.textContent = ""; items = []; jblGo(null);
-  const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), tb.state("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
+  const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
   items = e?.items || []; picks = st || {};
@@ -2964,10 +2977,10 @@ function exRow(it) {   // 기출 한 줄: [번호] 답 · 완료 · 다시 ▶ (
 const jbar = document.getElementById("jbar"), jmemo = document.getElementById("jmemo"), jno = document.getElementById("jno"), jprev = document.getElementById("jprev"), jnext = document.getElementById("jnext"), jcards = {};
 let jit = null;
 function jblGo(it) {
-  jit = it || null; jbar.hidden = jmemo.hidden = !it; jbar.querySelector(".ex")?.remove();
+  jit = it || null; jmemo.hidden = !it; jbar.hidden = false; jprev.hidden = jno.hidden = jnext.hidden = !it; jbar.querySelector(".ex")?.remove();
   if (SEL.st && jmemo.contains(SEL.st.box)) selClear();
   jmemo.textContent = ""; jno.classList.remove("none"); if (!it) return;
-  const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); jbar.append(row);
+  const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); row.querySelector(".go").textContent = "해설"; row.querySelector(".go").setAttribute("aria-label", "해설"); jbar.append(row);
   jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
   if (!tb.ink) { jmemo.hidden = true; return; }
   const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
@@ -2979,6 +2992,7 @@ function jblGo(it) {
   inkOn(pad, card); card.onSave = grow;
   const st = card.inkSt, d0 = st.draw; st.tall = true; st.draw = () => { grow(); d0(); }; st.draw();
 }
+{ const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), put = () => mq.matches && bodySplit() ? jbar.prepend(dd) : l2.prepend(dd), bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblGo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
 const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
@@ -3017,7 +3031,7 @@ function paintRow(it, row) {   // 답 = 누르면 정답 번호, 완료 = 청록
 }
 function choose(it, m) {
   if (rowMark(it) === m) delete picks[it.k]; else picks[it.k] = m;
-  tb.save("기출_" + hs.sub, picks);
+  tb.save("기출_" + hs.sub, picks); solvedMark(hs.sub + "|" + it.k, picks[it.k]);
   document.querySelectorAll(".ex").forEach(r => { if (r.dataset.k === it.k) paintRow(it, r); });   // JBL·드롭박스 같은 번호 함께
 }
 // 근거 하이라이트: ▶로 연 기출(act)의 h = {카드 코드: [[칸, 선지], …]}. 칸 "rN" = 카드 본문 N번째 표 행, 숫자 N = N번째 글 줄(.ln). 정답 근거는 진하게, 다른 선지 근거는 연하게 + 선지 번호 (사용자 2026-11-23)
@@ -3130,25 +3144,34 @@ async function srRun() {
   if (!is.length) { srQ.classList.add("none"); srQ.focus(); return; }
   srQ.blur(); extraNext = is.slice(1); show(is[0]); mCard();
 }
-// 흐름: 켜 두면 손가락으로 옆으로 밀어 이전·다음 카드 (애플펜슬은 그대로 필기)
-bc.toggle("flow", tb.posOf("공부홈.흐름") === "켬");
-document.getElementById("flT").onclick = () => tb.pos("공부홈.흐름", bc.toggle("flow") ? "켬" : "끔");
+// 손가락으로 카드를 옆으로 밀면 이전·다음 카드 (애플펜슬은 그대로 필기). 여러 장이면 민 카드만 제자리에서 바뀜 (사용자 2026-12-03, 흐름 버튼 없앰)
 let sw0 = null;
 const viewEl = document.getElementById("view");
+function swipeCard(k, d) {
+  if (!olSel.length) { const j = step(d); if (j >= 0) show(j); return; }   // 다 닫은 빈 화면
+  let j = olSel[k]; do j = step(d, j); while (j >= 0 && olSel.includes(j));   // 이미 열려 있는 카드는 건너뜀
+  if (j < 0) return;
+  const list = olSel.slice(), top = qv.querySelectorAll(".card")[k].getBoundingClientRect().top; list[k] = j;
+  hxJump = false; extraNext = list.slice(1); show(list[0]);
+  if (list.length < 2) return;
+  cardFit(); scrollTo(0, qv.querySelectorAll(".card")[k].getBoundingClientRect().top + scrollY - Math.max(20, top));   // 민 카드가 있던 자리 그대로
+}
+const wide = el => { for (; el && el !== viewEl; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX) && el.closest(".card") && !el.classList.contains("card")) return true; return false; };   // 옆으로 스크롤되는 표
 viewEl.addEventListener("touchstart", e => {
   sw0 = null;
-  if (!bc.contains("flow") || e.touches.length !== 1 || e.defaultPrevented) return;
+  if (e.touches.length !== 1 || e.defaultPrevented || Date.now() - INK.penAt < 500) return;   // 쓰는 중에 닿은 손바닥은 무시
   const t = e.touches[0];
-  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr, #jbar, #jmemo")) return;
-  sw0 = { x: t.clientX, y: t.clientY, at: Date.now() };
+  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr, .exdd, #jbar, #jmemo") || wide(e.target)) return;
+  const k = [...qv.querySelectorAll(".card")].indexOf(e.target.closest(".card"));
+  if (k < 0 && olSel.length > 1) return;
+  sw0 = { x: t.clientX, y: t.clientY, at: Date.now(), k: Math.max(0, k) };
 }, { passive: true });
 viewEl.addEventListener("touchend", e => {
   const s = sw0; sw0 = null;
   if (!s || !deck.length || e.changedTouches.length !== 1) return;
   const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
   if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6 || Date.now() - s.at > 800) return;
-  const j = step(dx < 0 ? 1 : -1);
-  if (j >= 0) show(j);
+  swipeCard(s.k, dx < 0 ? 1 : -1);
 }, { passive: true });
 viewEl.addEventListener("touchcancel", () => { sw0 = null; }, { passive: true });
 // 접는 목차: 왼쪽 여백 칸에 장 ▸ 절 ▸ 소제목 ▸ 카드(● 주제) 제목. 기본은 전부 펼침, 사용자가 접은 것만 접힘
@@ -3225,6 +3248,40 @@ const HCAL0 = new Date(2026, 10, 23), HCAL1 = new Date(2027, 0, 17), HEXAM = new
 const hcards = {}, hcard = k => hcards[k] || (hcards[k] = { key: k, sub: "플래너", keep: true });
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 let hday = null, hplan = null, hatEl = {};
+// 국시실 도착: 홈의 "국시실 출석"과 같은 기록(플래너.출석). 도착 뒤 완료·다시를 누른 문제를 날마다 셈 (모든 과목, 같은 문제는 한 번, 표시를 끄면 빠짐). 저장 "푼문제_<날짜>" {"과목|문항": "o"|"x"}
+const arT = document.getElementById("arT"); let solv = {}, solvDay = "", solvOk = false;
+const today_ = () => ymd(new Date()), arrived = () => hplan && (hplan.출석 || {})[today_()];
+function arrive() {
+  if (!hplan || arrived()) return;
+  const t = new Date(); hplan.출석 = { ...(hplan.출석 || {}), [ymd(t)]: String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") };
+  tb.save("플래너", hplan); drawAtt(); drawAr();
+}
+function solvLoad() {   // 날짜가 바뀌면 새로 셈
+  const d = today_(); if (solvDay === d) return; solvDay = d; solv = {}; solvOk = false;
+  stateSafe("푼문제_" + d).then(v => { if (solvDay !== d) return; const n = solv, had = Object.keys(n).length; solv = { ...v, ...n }; Object.keys(solv).forEach(k => { if (!solv[k]) delete solv[k]; }); solvOk = true; if (had) tb.save("푼문제_" + d, solv); drawAr(); });
+}
+function solvedMark(k, m) {
+  solvLoad(); if (!arrived()) return;
+  if (m) solv[k] = m; else if (solvOk) delete solv[k]; else solv[k] = "";
+  if (solvOk) tb.save("푼문제_" + solvDay, solv); drawAr();
+}
+function drawAr() {
+  solvLoad(); arT.hidden = !hplan; if (!hplan) return;
+  const a = arrived(), v = Object.values(solv), o = v.filter(x => x === "o").length, x = v.filter(x => x === "x").length;
+  arT.classList.toggle("on", !!a); arT.textContent = a ? a + " 도착 · " + (o + x) + "문제" : "국시실 도착";
+  if (a) { const sm = document.createElement("small"); sm.textContent = "완료 " + o + " · 다시 " + x; arT.append(sm); }
+}
+arT.onclick = arrive;
+stateSafe("플래너").then(v => { if (!hplan) hplan = v; drawAr(); });
+// 날짜가 바뀌면 새로고침 없이: D-day·날짜·도착 버튼·열려 있는 홈 (사용자 2026-12-03). 10초마다, 앱으로 돌아올 때 확인
+let dayNow = today_();
+function dayTick() {
+  const d = today_(); if (d === dayNow || Date.now() - INK.penAt < 3000) return;   // 홈에 쓰는 중이면 다 쓴 뒤에
+  const old = dayNow; dayNow = d; drawDday(); drawAr();
+  if (hpg.classList.contains("on")) { const keep = hday && ymd(hday) !== old ? hday : null; openHome(); if (keep) hday = keep; }   // 다른 날을 보고 있었으면 그 날 그대로
+}
+setInterval(dayTick, 10000);
+["visibilitychange", "pageshow", "focus"].forEach(n => (n === "visibilitychange" ? document : window).addEventListener(n, () => { if (!document.hidden) dayTick(); }));
 function drawAtt() { const a = (hplan && hplan.출석) || {}; Object.entries(hatEl).forEach(([k, el]) => el.textContent = a[k] || ""); }
 function openHome() {
   hpg.textContent = ""; hpg.classList.add("on"); hday = new Date(); hday.setHours(0, 0, 0, 0);
@@ -3252,7 +3309,7 @@ function openHome() {
   const day = document.createElement("section"); day.className = "day";
   hb.append(cal, day); hpg.append(hh, hb);
   inkOn(cal, hcard("달력"));
-  tb.state("플래너").then(v => { hplan = v || {}; drawAtt(); drawDay(day); });
+  stateSafe("플래너").then(v => { hplan = v; drawAtt(); drawAr(); if (day.isConnected) drawDay(day); });
 }
 function todoSq(box) {   // 오늘 할 일: 아래에 가로줄이 있는 칸마다 왼쪽·오른쪽 맨 앞에 ㅁ (맨 밑 자투리 칸은 없음)
   box.querySelectorAll(".sq").forEach(x => x.remove());
@@ -3268,7 +3325,7 @@ function drawDay(day) {
   if (att) { const sp = document.createElement("span"); sp.textContent = "출석 " + att; a.append(sp); }
   else if (k === today) {
     const b = document.createElement("button"); b.textContent = "국시실 출석";
-    b.onclick = () => { const t = new Date(); hplan.출석 = { ...(hplan.출석 || {}), [k]: String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") }; tb.save("플래너", hplan); drawAtt(); drawDay(day); };
+    b.onclick = () => { arrive(); drawDay(day); };
     a.append(b);
   }
   dh.append(nav(-1, "M15 5l-7 7 7 7", "전날"), dt, nav(1, "M9 5l7 7-7 7", "다음날"), a);
@@ -3494,12 +3551,12 @@ function raflRows() {   // 라플 항목마다 덱 번호: 교과서 카드 뒤�
   const exp = (k, out) => { if (seen.has(k) || idx[k] === undefined) return; seen.add(k); out.push(idx[k]); (kidsR[k] || []).forEach(x => exp(x, out)); };
   return rafl.map((r, i) => { const out = []; r[2].forEach(k => exp(k, out)); (kidsR["r:" + i] || []).forEach(x => exp(x, out)); return { lv: r[0], t: r[1], js: out, all: [] }; });
 }
-function step(d) {   // 이전·다음: 마지막으로 연 목차가 라플이면 라플 순서 (사용자 2026-11-25). 라플에 없는 카드는 기본 순서
+function step(d, from = at) {   // 이전·다음: 마지막으로 연 목차가 라플이면 라플 순서 (사용자 2026-11-25). 라플에 없는 카드는 기본 순서
   if (rafl && tb.posOf("공부홈.순서") !== "기본") {
-    const o = raflRows().flatMap(r => r.js), k = o.indexOf(at);
+    const o = raflRows().flatMap(r => r.js), k = o.indexOf(from);
     if (k >= 0) { const t = o[k + d]; return t === undefined ? -1 : t; }
   }
-  const j = at + d; return j >= 0 && j < deck.length ? j : -1;
+  const j = from + d; return j >= 0 && j < deck.length ? j : -1;
 }
 function saveU() { tb.save("내카드_" + cur, { list: ulist.map(u => ({ ...u })) }); }
 function guessA(i) {   // 흐린 라플 항목에서 만든 카드의 기본 목차 자리: 라플에서 그 앞 항목의 마지막 교과서 카드 뒤
@@ -3677,7 +3734,7 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
     if (!c || !u) return resolveReady(null);
     const id = await u.id().catch(() => null);
     const col = "textbook", stCol = `users/${id}/textbook_state`, timers = {}, pending = {};
-    const flush = sub => { clearTimeout(timers[sub]); if (pending[sub]) { c.collection(stCol).doc(sub).set({ cards: pending[sub] }).catch(() => {}); delete pending[sub] } };
+    const saving = {}, flush = sub => { clearTimeout(timers[sub]); const v = pending[sub]; if (!v) return; delete pending[sub]; saving[sub] = v; c.collection(stCol).doc(sub).set({ cards: v }).then(() => { if (saving[sub] === v) delete saving[sub] }, () => { if (saving[sub] !== v) return; delete saving[sub]; if (!pending[sub]) { pending[sub] = v; timers[sub] = setTimeout(() => flush(sub), 5000) } }) };   // 저장이 실패하면 5초 뒤 다시
     addEventListener("pagehide", () => Object.keys(pending).forEach(flush));
     addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(pending).forEach(flush) });
     const inkCol = `users/${id}/textbook_ink`, inkT = {}, inkP = {}, inkL = {};   // inkP = 저장 대기, inkL = 저장 중
@@ -3697,6 +3754,7 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
       last: sub => lsSet("hito.textbook.last", sub),
       lastId: () => lsGet("hito.textbook.last"),
       state: sub => c.collection(stCol).doc(sub).get().then(d => d.data()?.cards || {}).catch(() => ({})),
+      stateGet: async sub => ({ ...(pending[sub] || saving[sub] || (await c.collection(stCol).doc(sub).get()).data()?.cards || {}) }),   // 읽기 실패는 오류 그대로, 저장 대기 중이면 그 값
       save(sub, cards){ pending[sub] = { ...cards }; clearTimeout(timers[sub]); timers[sub] = setTimeout(() => flush(sub), 800) },
       pos: (sub, code) => lsSet("hito.textbook.pos." + sub, code),
       posOf: sub => lsGet("hito.textbook.pos." + sub),
