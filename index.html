@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796303417026">
+<meta name="hito-build" content="1796304862454">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2166,7 +2166,7 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 .ol-n input, .utin { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--hair); outline: none; padding: 0; width: 100%; min-width: 0; }
 .ublank { aspect-ratio: 2 / 1; }
 #memo { display: none; position: fixed; right: 12px; top: 84px; bottom: 12px; z-index: 2; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); width: calc(max(0px, (100vw - 920px) / 2) - 24px); }   /* 과목 손필기 메모장: 오른쪽 여백 (사용자 2026-11-25) */
-#memo { overflow: hidden; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent), var(--shadow) !important; }   /* 칸 경계가 보이게 테두리 (사용자 2026-12-03) */
+#memo { overflow: hidden; background: var(--surface-2) !important; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent), var(--shadow) !important; }   /* 칸 경계가 보이게 테두리 (사용자 2026-12-03) */
 #memopad { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #memofit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofit svg { width: 16px; height: 16px; }
@@ -2578,9 +2578,10 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
     if (!moved && Math.hypot(dx, dy) * st.px() * st.zoom() < 3) return; moved = true;
     if (h === "move") {
       if (st.fixed) { const k = st.px(), [w, hh] = st.view(), cx = (R[0] + R[2]) / 2, cy = (R[1] + R[3]) / 2; dx = Math.max(-cx, Math.min(w / k - cx, dx)); dy = Math.max(-cy, Math.min(hh / k - cy, dy)); }   // 카드 밖으로 잃어버리지 않게
+      if (st.limit) { dx = Math.max(-R[0], Math.min(st.limit - R[2], dx)); dy = Math.max(-R[1], Math.min(st.limit - R[3], dy)); }
       from.forEach(f => { f.s.p = f.p.map((v, i) => v + (i % 2 ? dy : dx)); selTouch(f.s); });
     } else {
-      const W = R[2] - R[0], H = R[3] - R[1], L = Math.max(W + H, 1e-4), f = Math.max(0.1, 1 + (dx + dy) / L);
+      const W = R[2] - R[0], H = R[3] - R[1], L = Math.max(W + H, 1e-4), f = Math.max(0.1, Math.min(st.limit ? Math.max(1, Math.min((st.limit - R[0]) / Math.max(W, 1e-4), (st.limit - R[1]) / Math.max(H, 1e-4))) : Infinity, 1 + (dx + dy) / L));
       from.forEach(o => { o.s.p = o.p.map((v, i) => R[i % 2] + (v - R[i % 2]) * f); o.s.w = o.w * f; selTouch(o.s); });
     }
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; st.draw(); });
@@ -2625,6 +2626,7 @@ async function addPhoto(file, st, x, y) {
   const [w, h] = st.view(), z = st.zoom(), vh = st.tall ? innerHeight : Math.min(h, innerHeight / z), f1 = Math.min(1, w * 0.45 / f.w, vh * 0.6 / f.h), iw = f.w * f1, ih = f.h * f1, k = st.px(), o = st.org(), q = st.at({ clientX: x, clientY: y });
   const cx = Math.max(iw / 2, Math.min(w - iw / 2, (q[0] - o[0]) * k)), cy = Math.max(ih / 2, Math.min(Math.max(ih / 2, h - ih / 2), (q[1] - o[1]) * k));
   const s = { i: id, c: "", w: 0, wait: true, p: [o[0] + (cx - iw / 2) / k, o[1] + (cy - ih / 2) / k, o[0] + (cx + iw / 2) / k, o[1] + (cy + ih / 2) / k] };
+  if (st.limit) [0, 1].forEach(i => { const d = Math.max(0, Math.min(st.limit - (s.p[i + 2] - s.p[i]), s.p[i])) - s.p[i]; s.p[i] += d; s.p[i + 2] += d; });
   st.strokes.push(s); INK.hist.push({ st, s }); selSet(st, [s]);   // 바로 옮기고 크기를 바꿀 수 있게 골라 둠
   const send = () => tb.photoSave(id, f.url).then(() => { delete s.wait; inkSave(st); }, () => setTimeout(send, 5000));   // 그림이 서버에 올라간 뒤에 자리를 저장
   send();
@@ -3344,13 +3346,13 @@ function drawDay(day) {
   [[todo, k1], [di, k2], [th, k3]].forEach(([b, kk]) => inkOn(b, hcard(kk)));
 }
 document.getElementById("hmT").onclick = openHome;
-// 과목 메모장 = 무한 캔버스 (사용자 2026-12-03): 펜 = 쓰기, 손가락 하나(마우스 끌기·휠) = 이동, 손가락 둘(트랙패드 오므리기) = 확대·축소
+// 과목 메모장 = 정사각형 한 장, 4×4 16칸 (사용자 2026-12-03, 무한 캔버스에 한계를 둠). 구분선은 노트에 고정, 한 칸 = 100% 화면 하나 폭: 펜 = 쓰기, 손가락 하나(마우스 끌기·휠) = 이동, 손가락 둘(트랙패드 오므리기) = 확대·축소
 // 좌표 1 = 메모장 폭의 1/3 (예전 좁은 메모장의 폭 → 예전 필기는 쓰던 크기 그대로 왼쪽 위에). 왼쪽·위로 가면 음수
 // 저장: "메모", "메모2", "메모3" … 묶음마다 문서 하나, 바뀐 묶음만 저장. 다 불러오기 전에는 저장 안 함 (못 불러온 필기를 덮지 않게)
 const memoEl = document.createElement("div"); memoEl.id = "memo"; document.body.append(memoEl);
-const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "필기 전체 보기");
+const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "노트 전체 보기");
 memoFit.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\\"/></svg>";
-const memos = {}, MEMO_MAX = 20000, MEMO_Z = [0.1, 8];   // MEMO_MAX = 묶음 하나에 담는 좌표 수
+const memos = {}, MEMO_MAX = 20000, MEMO_Z = 8, MEMO_L = 12, MEMO_C = 3;   // MEMO_Z = 최대 배율, MEMO_L = 한 변, MEMO_C = 한 칸 (좌표).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
 let memoNow = null;
 function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
@@ -3363,21 +3365,34 @@ new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
 function memoMake(sub) {
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = "memopad"; cv.className = "ink"; box.append(cv);
   const st = { box, cv, card: { key: "메모", sub: "메모_" + sub }, strokes: [] }, saved = {};
-  let cam = { x: 0, y: 0, z: 1 }, back = null, loaded = false, last = 0, raf = 0, posT = 0, glide = 0, penDown = false;
-  try { const v = JSON.parse(tb.posOf("메모자리." + sub)); if (v && [v.x, v.y, v.z].every(Number.isFinite) && v.z > 0) cam = v; } catch {}
+  let cam = { x: 0, y: 0, z: 1e-4 }, back = null, loaded = false, last = 0, raf = 0, posT = 0, glide = 0, penDown = false;
+  try { const v = JSON.parse(tb.posOf("메모자리2." + sub)); if (v && [v.x, v.y, v.z].every(Number.isFinite) && v.z > 0) cam = v; } catch {}
   const S = () => (box.clientWidth || 1) / 3 * cam.z;   // 좌표 1 이 화면 몇 px 인지
-  const keep = () => { clearTimeout(posT); posT = setTimeout(() => tb.pos("메모자리." + sub, JSON.stringify(cam)), 250); };
+  const zMin = () => Math.max(1, Math.min(box.clientWidth, box.clientHeight) - 6) / (MEMO_L * (box.clientWidth || 1) / 3);   // 한 장이 다 보이는 배율
+  const fix = () => {   // 종이 밖으로 못 나감. 종이가 칸보다 작으면 가운데
+    if (!box.clientWidth || !box.clientHeight) return;
+    cam.z = Math.min(MEMO_Z, Math.max(zMin(), cam.z)); const k = S();
+    [["x", box.clientWidth], ["y", box.clientHeight]].forEach(([a, n]) => { const v = n / k, m = 3 / k; cam[a] = v >= MEMO_L + 2 * m - 1e-6 ? (MEMO_L - v) / 2 : Math.max(-m, Math.min(MEMO_L + m - v, cam[a])); });
+  };
+  const lim = v => Math.max(0, Math.min(MEMO_L, v));
+  const keep = () => { clearTimeout(posT); posT = setTimeout(() => tb.pos("메모자리2." + sub, JSON.stringify(cam)), 250); };
   const bounds = s => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (let k = 0; k < s.p.length; k += 2) { a = Math.min(a, s.p[k]); c = Math.max(c, s.p[k]); b = Math.min(b, s.p[k + 1]); d = Math.max(d, s.p[k + 1]); } s.b = [a, b, c, d]; };
   const draw = st.draw = () => {
     cancelAnimationFrame(raf); raf = 0;
     const w = box.clientWidth, h = box.clientHeight, r = devicePixelRatio || 1; if (!w || !h) return;
+    fix();
     if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + "px"; cv.style.height = h + "px"; }
     const g = cv.getContext("2d"), k = S(), x1 = cam.x + w / k, y1 = cam.y + h / k;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-    let gap = k / 6; while (gap < 22) gap *= 2; while (gap >= 44) gap /= 2;   // 점 격자: 캔버스와 함께 움직이고, 배율이 달라도 화면 간격은 22~44px (사용자 2026-12-03)
-    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = getComputedStyle(memoEl).getPropertyValue("--ink-2"); g.globalAlpha = 0.38;
-    const gx = ((-cam.x * k) % gap + gap) % gap, gy = ((-cam.y * k) % gap + gap) % gap;
-    for (let y = gy; y < h; y += gap) for (let x = gx; x < w; x += gap) g.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+    const css = getComputedStyle(memoEl), X0 = -cam.x * k, Y0 = -cam.y * k, L = MEMO_L * k;
+    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--surface"); g.fillRect(X0, Y0, L, L);
+    g.fillStyle = g.strokeStyle = css.getPropertyValue("--ink-2");
+    let gap = k * MEMO_C / 16; while (gap < 22) gap *= 2; while (gap >= 44) gap /= 2;   // 점 격자: 구분선에 맞음, 화면 간격 22~44px
+    g.globalAlpha = 0.3;
+    for (let a = Math.max(1, Math.ceil(-Y0 / gap)); a * gap < L - 1 && Y0 + a * gap < h; a++) for (let b = Math.max(1, Math.ceil(-X0 / gap)); b * gap < L - 1 && X0 + b * gap < w; b++) g.fillRect(X0 + b * gap - 0.7, Y0 + a * gap - 0.7, 1.4, 1.4);
+    g.globalAlpha = 0.6; g.lineWidth = 1.3; g.setLineDash([]); g.beginPath();   // 구분선
+    for (let a = 1; a < MEMO_L / MEMO_C; a++) { const q = a * MEMO_C * k; g.moveTo(X0 + q, Y0); g.lineTo(X0 + q, Y0 + L); g.moveTo(X0, Y0 + q); g.lineTo(X0 + L, Y0 + q); }
+    g.stroke(); g.globalAlpha = 0.9; g.lineWidth = 1.6; g.strokeRect(X0, Y0, L, L);
     g.globalAlpha = 1;
     g.setTransform(r * k, 0, 0, r * k, -cam.x * k * r, -cam.y * k * r); g.lineCap = g.lineJoin = "round";
     const out = s => s.b && (s.b[2] + s.w < cam.x || s.b[0] - s.w > x1 || s.b[3] + s.w < cam.y || s.b[1] - s.w > y1);
@@ -3390,7 +3405,7 @@ function memoMake(sub) {
         for (let i = 2; i < p.length; i += 2) q.lineTo(p[i], p[i + 1]);
         s.path = q; s.n = p.length;
       }
-      g.strokeStyle = s.c; g.lineWidth = Math.max(Math.min(1, cam.z) / k, s.w); g.stroke(s.path);
+      g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.stroke(s.path);
     });
     selDraw(st, g);
   };
@@ -3421,35 +3436,33 @@ function memoMake(sub) {
     } catch { setTimeout(load, 3000); return; }
     const old = [];
     all.forEach((v, k) => { saved[k] = v.map(inkDec).filter(s => s.p.length > 1); saved[k].forEach(s => { s.k = k; bounds(s); old.push(s); }); last = k; });
+    let out = false;
+    if (old.length) {   // 한계를 두기 전 종이 밖에 쓴 필기: 전체를 통째로 안으로 옮김 (한 장보다 넓으면 줄임)
+      const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, d - b, 1e-6)), in_ = a >= -0.001 && b >= -0.001 && c <= MEMO_L + 0.001 && d <= MEMO_L + 0.001;
+      if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, Math.min(MEMO_L - (d - b) * f, b))]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
+    }
     st.strokes.unshift(...old); loaded = true; draw();
-    if (st.strokes.length > old.length && !penDown) st.save();   // 불러오는 동안 쓴 획
+    if ((out || st.strokes.length > old.length) && !penDown) st.save();   // 불러오는 동안 쓴 획
   };
   load();
   // 이동·확대
   const stop = st.stop = () => { cancelAnimationFrame(glide); glide = 0; };
-  const pan = (dx, dy) => { const k = S(); cam.x -= dx / k; cam.y -= dy / k; paint(); keep(); };
+  const pan = (dx, dy) => { const k = S(); cam.x -= dx / k; cam.y -= dy / k; fix(); paint(); keep(); };
   const zoom = (f, px, py) => {   // (px, py) 화면 자리를 붙잡고 f 배
     const k0 = S(), x = cam.x + px / k0, y = cam.y + py / k0;
-    cam.z = Math.min(MEMO_Z[1], Math.max(Math.min(MEMO_Z[0], cam.z), cam.z * f));
-    const k = S(); cam.x = x - px / k; cam.y = y - py / k; paint(); keep();
+    cam.z = Math.min(MEMO_Z, Math.max(zMin(), cam.z * f));
+    const k = S(); cam.x = x - px / k; cam.y = y - py / k; fix(); paint(); keep();
   };
-  st.fit = () => {   // 필기 전체가 한 화면에, 한 번 더 누르면 보던 자리로
-    stop(); const w = box.clientWidth, h = box.clientHeight;
-    if (back && back.at.x === cam.x && back.at.y === cam.y && back.at.z === cam.z) { cam = back.from; back = null; draw(); keep(); return; }
-    const from = { ...cam }; let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
-    st.strokes.forEach(s => { if (!s.b) bounds(s); a = Math.min(a, s.b[0]); b = Math.min(b, s.b[1]); c = Math.max(c, s.b[2]); d = Math.max(d, s.b[3]); });
-    if (a === Infinity) cam = { x: 0, y: 0, z: 1 };
-    else {
-      cam.z = Math.min(1, (w - 48) / (w / 3) / Math.max(c - a, 0.001), (h - 48) / (w / 3) / Math.max(d - b, 0.001));
-      const k = S(); cam.x = (a + c) / 2 - w / k / 2; cam.y = (b + d) / 2 - h / k / 2;
-    }
-    back = { from, at: { ...cam } }; draw(); keep();
+  st.fit = () => {   // 16칸 전체, 한 번 더 누르면 보던 자리로
+    stop(); const whole = cam.z <= zMin() * 1.01;
+    if (whole && back) { cam = back; back = null; } else if (!whole) { back = { ...cam }; cam = { x: 0, y: 0, z: zMin() }; }
+    draw(); keep();
   };
   const T = new Map(); let moved = 0, vx = 0, vy = 0, vt = 0;
   const mid = () => { const a = [...T.values()].slice(0, 2), n = a.length; return { x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
   const loc = e => { const rc = box.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
   st.at = ev => { const p = loc(ev), k = S(); return [cam.x + p.x / k, cam.y + p.y / k]; };
-  st.px = S; st.org = () => [cam.x, cam.y]; st.view = () => [box.clientWidth, box.clientHeight]; st.zoom = () => 1;
+  st.limit = MEMO_L; st.px = S; st.org = () => [cam.x, cam.y]; st.view = () => [box.clientWidth, box.clientHeight]; st.zoom = () => 1;
   box.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch" && !T.size && (penDown || Date.now() - INK.penAt < 300)) return;
     if (!T.size && selDown(st, e)) { stop(); return; }
@@ -3489,8 +3502,9 @@ function memoMake(sub) {
     if (INK.act !== st) { inkAct(st); return; }   // 카드와 같음: 펜으로 한 번 터치해야 써짐
     try { box.setPointerCapture(e.pointerId); } catch {}
     if (INK.tool === "lasso") { lasso(st, e); return; }
+    { const [x, y] = st.at(e); if (x < 0 || y < 0 || x > MEMO_L || y > MEMO_L) return; }   // 종이 바깥
     penDown = true;
-    const id = e.pointerId, k = S(), at_ = ev => { const p = loc(ev); return [cam.x + p.x / k, cam.y + p.y / k]; };
+    const id = e.pointerId, k = S(), at_ = ev => { const p = loc(ev); return [lim(cam.x + p.x / k), lim(cam.y + p.y / k)]; };
     const near = (s, x, y, lim) => {
       if (s.i) return false;
       if (!s.b) bounds(s);
@@ -3516,7 +3530,7 @@ function memoMake(sub) {
       const ce = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = ce.length ? ce : [ev];
       if (!s) { evs.forEach(erase); return; }
       const i0 = s.p.length - 2; evs.forEach(x => s.p.push(...at_(x)));
-      const g = cv.getContext("2d"); g.strokeStyle = s.c; g.lineWidth = Math.max(Math.min(1, cam.z) / k, s.w); g.lineCap = g.lineJoin = "round";
+      const g = cv.getContext("2d"); g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.lineCap = g.lineJoin = "round";
       g.beginPath(); g.moveTo(s.p[i0], s.p[i0 + 1]); for (let i = i0 + 2; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]); g.stroke();
     };
     const up = ev => {
