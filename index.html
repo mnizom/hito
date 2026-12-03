@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796309030157">
+<meta name="hito-build" content="1796310172800">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2277,6 +2277,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jpad { position: relative; height: var(--mh, 190px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .jpad { container-type: inline-size; }
 .jl { position: absolute; left: 0; right: 0; top: 6.5cqw; border-top: 1.3px solid color-mix(in srgb, var(--ink-2) 50%, transparent); pointer-events: none; }
+.jc { position: absolute; left: 5cqw; right: 1cqw; height: 4.3cqw; display: flex; align-items: center; font-size: 1.95cqw; line-height: 1.15; color: var(--ink); opacity: .82; word-break: keep-all; overflow-wrap: anywhere; pointer-events: none; }
+.jc.sm { font-size: 1.65cqw; }
 .jn { position: absolute; left: 0; width: 5cqw; height: 4.3cqw; display: grid; place-items: center; font-size: 2.4cqw; font-weight: 600; color: var(--ink-2); pointer-events: none; }
 .jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
@@ -3023,7 +3025,7 @@ function drawSubs() {
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
-  exsEl.textContent = ""; items = []; jblGo(null);
+  exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub);
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
@@ -3053,6 +3055,7 @@ function jblGo(it) {
   if (!tb.ink) { jmemo.hidden = true; return; }
   const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
   { const l = document.createElement("i"); l.className = "jl"; pad.append(l); }   // 맨 위 빈 칸(문제) 아래 구분선
+  [0, 1, 2, 3, 4].forEach(i => { const d = document.createElement("div"); d.className = "jc"; d.style.top = 6.5 + i * 4.3 + "cqw"; pad.append(d); }); chFill();   // 선지 (본인 계정에 올린 것이 있을 때만)
   [1, 2, 3, 4, 5].forEach((n, i) => { const b = document.createElement("b"); b.className = "jn"; b.textContent = n; b.style.top = 6.5 + i * 4.3 + "cqw"; pad.append(b); });   // 보기 1~5: 자리·간격이 폭 비율이라 필기와 안 어긋남 (사용자 2026-12-03)
   const grow = () => {   // 맨 아래 필기 밑에 늘 쓸 자리가 남게 길어짐
     const w = pad.offsetWidth; if (!w) return;
@@ -3063,6 +3066,12 @@ function jblGo(it) {
   const st = card.inkSt, d0 = st.draw; st.tall = true; st.draw = () => { grow(); d0(); }; st.draw();
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
+const chMap = {};   // 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
+function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(q => { chMap[sub] = q || {}; chFill(); }, () => { delete chMap[sub]; }); }
+function chFill() {
+  if (!jit || !hs) return; const v = chMap[hs.sub]?.[jit.k]; if (!v) return;
+  jmemo.querySelectorAll(".jc").forEach((d, i) => { const t = v[i] || "", w = [...t].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : 0.56), 0); d.textContent = t; d.classList.toggle("sm", w > 46); });   // 한 줄에 안 들어가면 작게 두 줄
+}
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblGo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
 const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
@@ -3954,6 +3963,7 @@ function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 
       },
       inkGet: async (sub, key) => (await safe.read(inkK(inkDoc(sub, key))))?.s || null,   // 없으면 null, 읽기 실패는 오류 그대로
       inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
+      choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data()?.q || null),
       unsent: () => safe.unsent(), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
