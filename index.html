@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796314767935">
+<meta name="hito-build" content="1796315094309">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3444,15 +3444,15 @@ function setMemo(sub) {
 memoFit.onclick = () => memoNow?.fit();
 new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
 const MEMO_F = '"IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif', memoWraps = {};
-function memoWrap(t, wide) {   // 칸 가운데 제목: 칸 폭에 맞는 글씨 크기(칸 폭의 비율)와 줄 나눔. 크기가 칸에 비례하므로 확대해도 줄은 그대로
-  const id = (wide ? "w" : "") + "|" + t; if (memoWraps[id]) return memoWraps[id];
+function memoWrap(t) {   // 칸 가운데 제목: 칸 폭에 맞는 글씨 크기(칸 폭의 비율)와 줄 나눔. 크기가 칸에 비례하므로 확대해도 줄은 그대로
+  if (memoWraps[t]) return memoWraps[t];
   const g = document.createElement("canvas").getContext("2d"); g.font = "700 100px " + MEMO_F; const wd = x => g.measureText(x).width / 100; let best;
-  for (const f of wide ? [0.085, 0.07, 0.06] : [0.13, 0.115, 0.1, 0.085]) {
+  for (const f of [0.15, 0.13, 0.115, 0.1, 0.085]) {
     const max = 0.88 / f, l = [""]; let cut = false;
     t.replace(/·/g, "· ").split(/\\s+/).forEach(x => { const a = l[l.length - 1], j = a ? a + (a.endsWith("·") ? "" : " ") + x : x; if (wd(j) <= max) { l[l.length - 1] = j; return; } if (a) l.push(""); [...x].forEach(ch => { if (wd(l[l.length - 1] + ch) > max) { l.push(""); cut = true; } l[l.length - 1] += ch; }); });
-    best = { f, l }; if (l.length <= (wide ? 2 : 3) && !cut) break;
+    best = { f, l }; if (l.length <= 3 && !cut) break;
   }
-  return memoWraps[id] = best;
+  return memoWraps[t] = best;
 }
 function memoMake(sub) {
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = "memopad"; cv.className = "ink"; box.append(cv);
@@ -3485,9 +3485,11 @@ function memoMake(sub) {
     g.fillStyle = g.strokeStyle = css.getPropertyValue("--ink-2");
     const V = Math.min(w, h), px = MEMO_W.map(c => c * k), py = MEMO_H.map(c => c * k), ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
     const each = (lv, f) => { const c = px[lv], d = py[lv]; for (let b = Math.max(0, Math.floor(-Y0 / d)); b * d < L - 1 && Y0 + b * d < h; b++) for (let a = Math.max(0, Math.floor(-X0 / c)); a * c < L - 1 && X0 + a * c < w; a++) f(lv + ":" + a + "," + b, X0 + a * c, Y0 + b * d, c, d); };
+    const low = px[1] < 0.5 * V ? 1 : px[2] < 0.5 * V ? 2 : 3, HEAD = 18, top = (lv, b) => { const n = MEMO_H[low - 1] / MEMO_H[low]; return lv === low && b % n === 0; };   // 한 번에 두 단계: low 단계 제목은 칸에, 그 윗단계 이름은 윗단계 칸 왼쪽 위에 (사용자 2026-12-04). top = 윗단계 이름이 놓이는 첫 줄 칸인지
+    const up = key => { const [a, b] = key.slice(2).split(",").map(Number), l = low - 1; return names[l + ":" + Math.floor(a * MEMO_W[low] / MEMO_W[l]) + "," + Math.floor(b * MEMO_H[low] / MEMO_H[l])]; }, down = (lv, key) => top(lv, +key.split(",")[1]) && up(key) ? HEAD : 0;
     const al3 = ramp(px[3], 0.17 * V, 0.25 * V);   // 기본 칸 제목 줄: 칸 높이의 10% (작을 때는 18px), 제목이 있는 칸만
     if (al3 && hasName[3]) each(3, (key, x, y, c) => {
-      const t = names[key]; if (!t) return; const b = Math.max(c * 0.1, Math.min(18, c * 0.16));
+      const t = names[key]; if (!t) return; y += down(3, key); const b = Math.max(c * 0.1, Math.min(18, c * 0.16));
       g.globalAlpha = al3; g.fillStyle = "#fff1e2"; g.fillRect(x, y, c, b); g.fillStyle = "#b45309"; g.font = "600 " + b * 0.62 + "px " + MEMO_F; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(t, x + b * 0.35, y + b * 0.54, c - b * 0.7);
     });
     g.setLineDash([]); g.fillStyle = g.strokeStyle = css.getPropertyValue("--ink-2");
@@ -3500,17 +3502,15 @@ function memoMake(sub) {
     g.setTransform(r * k, 0, 0, r * k, -cam.x * k * r, -cam.y * k * r); g.lineCap = g.lineJoin = "round";
     const out = s => s.b && (s.b[2] + s.w < cam.x || s.b[0] - s.w > x1 || s.b[3] + s.w < cam.y || s.b[1] - s.w > y1);
     st.strokes.forEach(s => { if (s.i && !out(s)) inkPic(g, s, 1, st); });
-    g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--ink"); g.textAlign = "center"; g.textBaseline = "middle";   // 대단원·중단원·소단원 제목: 칸 가운데 (확대하면 다음 단계로 바뀜), 사진 위·필기 아래. 중단원까지 들어가면 사라지고 왼쪽 아래(memoPath)에
-    [0, 1, 2].forEach(lv => {
-      const al = 0.62 * (lv > 1 ? ramp(px[2], 0.11 * V, 0.15 * V) * (1 - ramp(px[2], 0.4 * V, 0.6 * V)) : lv ? ramp(px[1], 0.16 * V, 0.2 * V) * (1 - ramp(px[1], 0.4 * V, 0.6 * V)) : 1 - ramp(px[1], 0.14 * V, 0.18 * V)); if (al < 0.02 || !hasName[lv]) return;
-      g.globalAlpha = al; each(lv, (key, x, y, c, d) => { const t = names[key]; if (!t) return; const q = memoWrap(t, !lv), f = q.f * c; g.font = "700 " + f + "px " + MEMO_F; q.l.forEach((z, i) => g.fillText(z, x + c / 2, y + d / 2 + (i - (q.l.length - 1) / 2) * f * 1.25, c * 0.94)); });
+    g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--ink"); g.textAlign = "center"; g.textBaseline = "middle";   // 중단원·소단원 제목: 칸 가운데, 사진 위·필기 아래. 두 단계보다 더 위의 이름은 왼쪽 아래(memoPath)에
+    [1, 2].forEach(lv => {
+      const al = 0.62 * (lv > 1 ? ramp(px[2], 0.11 * V, 0.14 * V) : 1) * (1 - ramp(px[lv], 0.42 * V, 0.55 * V)); if (al < 0.02 || !hasName[lv]) return;
+      g.globalAlpha = al; each(lv, (key, x, y, c, d) => { const t = names[key]; if (!t) return; const q = memoWrap(t), f = q.f * c, o = Math.max(0, Math.min(HEAD / 2, down(lv, key) + 2 + q.l.length * f * 0.625 - d / 2)); g.font = "700 " + f + "px " + MEMO_F; q.l.forEach((z, i) => g.fillText(z, x + c / 2, y + d / 2 + o + (i - (q.l.length - 1) / 2) * f * 1.25, c * 0.94)); });
     });
-    if (px[1] >= 0.17 * V && px[1] < 0.5 * V) {   // 중단원을 볼 때: 보이는 대단원마다 왼쪽 위에 이름
-      g.globalAlpha = 0.9; g.fillStyle = "#b45309"; g.font = "700 11px " + MEMO_F; g.textAlign = "left";
-      each(0, (key, x, y, c, d) => { const t = names[key], a = Math.max(x, 0), b = Math.max(y, 0); if (t && Math.min(x + c, w) - a > 90 && Math.min(y + d, h) - b > 40) g.fillText(t, a + 8, b + 13, Math.min(x + c, w) - a - 14); });
-    }
+    g.globalAlpha = 1; g.fillStyle = "#b45309"; g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.font = "700 13px " + MEMO_F; g.textAlign = "left";
+    each(low - 1, (key, x, y, c, d) => { const t = names[key], a = Math.max(x, 0), b = Math.max(y, 0), m = Math.min(x + c, w) - a - 12; if (!t || m < 70 || Math.min(y + d, h) - b < 30) return; g.strokeText(t, a + 7, b + 11, m); g.fillText(t, a + 7, b + 11, m); });
     g.restore();
-    { const cx = cam.x + w / k / 2, cy = cam.y + h / k / 2, at = lv => names[lv + ":" + Math.floor(cx / MEMO_W[lv]) + "," + Math.floor(cy / MEMO_H[lv])], t = (px[1] >= 0.5 * V ? [at(0), at(1), px[2] >= 0.5 * V && at(2)] : []).filter(Boolean).join("  ›  "); if (memoNow === st && memoPath.textContent !== t) memoPath.textContent = t; }
+    { const cx = cam.x + w / k / 2, cy = cam.y + h / k / 2, at = lv => names[lv + ":" + Math.floor(cx / MEMO_W[lv]) + "," + Math.floor(cy / MEMO_H[lv])], t = [low > 1 && at(0), low > 2 && at(1)].filter(Boolean).join("  ›  "); if (memoNow === st && memoPath.textContent !== t) memoPath.textContent = t; }
     st.strokes.forEach(s => { if (s.l && !out(s)) lkDraw(g, s, st); });
     st.strokes.forEach(s => {
       if (solid(s)) return;
@@ -3576,14 +3576,15 @@ function memoMake(sub) {
   // 칸 제목 쓰기: 손가락(마우스)으로 칸을 꾹 → 지금 배율에서 보이는 단계의 칸. 비우면 지움
   function cellAt(p) {
     const x = cam.x + p.x / S(), y = cam.y + p.y / S(); if (x < 0 || y < 0 || x >= MEMO_L || y >= MEMO_L) return null;
-    const V = Math.min(box.clientWidth, box.clientHeight), m = MEMO_W[1] * S(), lv = m < 0.17 * V ? 0 : m < 0.5 * V ? 1 : m < 2 * V ? 2 : 3;
-    return { lv, a: Math.floor(x / MEMO_W[lv]), b: Math.floor(y / MEMO_H[lv]) };
+    const V = Math.min(box.clientWidth, box.clientHeight), m = MEMO_W[1] * S(), low = m < 0.5 * V ? 1 : m < 2 * V ? 2 : 3, cell = lv => ({ lv, a: Math.floor(x / MEMO_W[lv]), b: Math.floor(y / MEMO_H[lv]) }), u = cell(low - 1);
+    u.up = true; const head = p.y - Math.max(0, (u.b * MEMO_H[u.lv] - cam.y) * S()) < 24;   // 윗단계 이름 자리를 누르면 윗단계, 아니면 칸. 대단원 이름이 없으면 대단원부터
+    return head || (!u.lv && !names["0:" + u.a + "," + u.b]) ? u : cell(low);
   }
   function nameEdit() {
     const c = pick = ready; ready = null; if (!c) return;
     const key = c.lv + ":" + c.a + "," + c.b, size = MEMO_W[c.lv] * S(), W = box.clientWidth, w = Math.min(W - 16, Math.max(200, size * 0.94)), inp = document.createElement("input"); let fin = false;
     inp.id = "memoname"; inp.type = "text"; inp.autocomplete = "off"; inp.value = names[key] || ""; inp.setAttribute("aria-label", "칸 제목");
-    const x = (c.a * MEMO_W[c.lv] - cam.x) * S() + size / 2 - w / 2, y = (c.b * MEMO_H[c.lv] - cam.y) * S() + (c.lv < 3 ? MEMO_H[c.lv] * S() / 2 - 19 : 4);
+    const x = (c.a * MEMO_W[c.lv] - cam.x) * S() + size / 2 - w / 2, y = (c.b * MEMO_H[c.lv] - cam.y) * S() + (c.up || c.lv > 2 ? 0 : MEMO_H[c.lv] * S() / 2 - 19);
     inp.style.cssText = "width:" + w + "px;left:" + Math.max(8, Math.min(W - w - 8, x)) + "px;top:" + Math.max(8, Math.min(box.clientHeight - 46, y)) + "px";
     const end = ok => {
       if (fin) return; fin = true; inp.remove(); pick = null; const t = inp.value.replace(/\\s+/g, " ").trim();
