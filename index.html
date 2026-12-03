@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796299509136">
+<meta name="hito-build" content="1796300067022">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2161,7 +2161,10 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 .ol-n input, .utin { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--hair); outline: none; padding: 0; width: 100%; min-width: 0; }
 .ublank { aspect-ratio: 2 / 1; }
 #memo { display: none; position: fixed; right: 12px; top: 84px; bottom: 12px; z-index: 2; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); width: calc(max(0px, (100vw - 920px) / 2) - 24px); }   /* 과목 손필기 메모장: 오른쪽 여백 (사용자 2026-11-25) */
-#memopad { position: relative; }
+#memo { overflow: hidden; }
+#memopad { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#memofit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memofit svg { width: 16px; height: 16px; }
 #hpg { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: none; flex-direction: column; }   /* 홈: 달력 + 하루 (사용자 2026-11-25) */
 #hpg.on { display: flex; }
 #hpg canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
@@ -2452,23 +2455,27 @@ function inkStroke(g, s, w) {
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
   g.stroke();
 }
-function inkSave(st) { const sub = st.card.sub || cur; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.map(inkEnc)); st.card.onSave?.(); } }
+function inkSave(st) { if (st.save) return st.save(); if (!st.card.inkOk) { st.card.inkWait = true; return; } const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.map(inkEnc)); st.card.onSave?.(); } }
 function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove("inkon"); INK.act = st; st.box.classList.add("inkon"); }
 function inkOn(box, card) {
   if (!tb.ink) return;
   const cv = document.createElement("canvas"); cv.className = "ink"; box.append(cv);
-  const st = { box, cv, card, strokes: card.ink || [] }, U = card.unit || 1;   // U = 좌표 1 이 칸 폭의 몇 배인지 (메모장만 1/3)
+  const st = { box, cv, card, strokes: card.ink || [] };
   const draw = () => {
     const w = box.offsetWidth, h = box.offsetHeight, r = devicePixelRatio || 1;
     if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + "px"; cv.style.height = h + "px"; }
     const g = cv.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
-    st.strokes.forEach(s => inkStroke(g, s, w * U));
+    st.strokes.forEach(s => inkStroke(g, s, w));
   };
   st.draw = draw; card.inkSt = st;
   const ro = new ResizeObserver(draw); ro.observe(box); if (!card.keep) INK.ros.push(ro);
   if (!card.ink) {   // 처음 여는 카드만 받아 옴. 받기 전에 쓴 획은 받은 획 뒤에 이어 붙임
-    const me = cur; card.ink = st.strokes;
-    tb.ink(card.sub || cur, card.key).then(list => { if ((!card.sub && me !== cur) || !list?.length) return; card.ink.unshift(...list.map(inkDec)); card.inkSt.draw(); });
+    const sub = card.inkSub = card.sub || cur; card.ink = st.strokes;
+    const get = () => tb.inkGet(sub, card.key).then(list => {   // 못 불러오면 3초 뒤 다시, 다 불러오기 전에는 저장 안 함 (예전 필기를 덮지 않게, 사용자 2026-12-03)
+      if (list?.length) card.ink.unshift(...list.map(inkDec));
+      card.inkOk = true; card.inkSt.draw(); if (card.inkWait) { card.inkWait = false; inkSave(card.inkSt); }
+    }, () => setTimeout(get, 3000));
+    get();
   }
   draw();
   const stylus = e => [...e.touches].some(t => t.touchType === "stylus");
@@ -2480,9 +2487,9 @@ function inkOn(box, card) {
     if (INK.act !== st) { inkAct(st); INK.penAt = Date.now(); e.preventDefault(); return; }   // 펜으로 한 번 터치해야 이 카드(포스트잇)에 써짐 (사용자 2026-11-10)
     e.preventDefault(); e.stopPropagation(); try { box.setPointerCapture(e.pointerId); } catch {}
     INK.penAt = Date.now();
-    const at_ = ev => { const rc = box.getBoundingClientRect(), w = (rc.width || box.offsetWidth) * U; return [(ev.clientX - rc.left) / w, (ev.clientY - rc.top) / w]; };
+    const at_ = ev => { const rc = box.getBoundingClientRect(), w = rc.width || box.offsetWidth; return [(ev.clientX - rc.left) / w, (ev.clientY - rc.top) / w]; };
     const erase = ev => {
-      const [x, y] = at_(ev), lim = 12 / (box.offsetWidth * U);
+      const [x, y] = at_(ev), lim = 12 / box.offsetWidth;
       const hit = st.strokes.filter(s => { for (let k = 0; k < s.p.length; k += 2) if (Math.hypot(s.p[k] - x, s.p[k + 1] - y) < lim) return true; return false; });
       if (!hit.length) return;
       hit.forEach(s => INK.hist.push({ st, s, del: true, i: st.strokes.indexOf(s) }));
@@ -2490,7 +2497,7 @@ function inkOn(box, card) {
     };
     let s = null;
     if (INK.tool === "erase") erase(e);
-    else { s = { c: INK.color, w: INK_W / (box.offsetWidth * U), p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
+    else { s = { c: INK.color, w: INK_W / box.offsetWidth, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
     const me = INK.cur;
     const move = ev => {
       INK.penAt = Date.now();
@@ -2498,7 +2505,7 @@ function inkOn(box, card) {
       const ce = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = ce.length ? ce : [ev];
       if (!s) { evs.forEach(erase); return; }
       evs.forEach(x => s.p.push(...at_(x)));
-      const g = cv.getContext("2d"), w = box.offsetWidth * U, n = s.p.length;
+      const g = cv.getContext("2d"), w = box.offsetWidth, n = s.p.length;
       g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
       g.beginPath(); g.moveTo(s.p[Math.max(0, n - 2 * evs.length - 2)] * w, s.p[Math.max(1, n - 2 * evs.length - 1)] * w);
       for (let k = Math.max(0, n - 2 * evs.length); k < n; k += 2) g.lineTo(s.p[k] * w, s.p[k + 1] * w);
@@ -3081,21 +3088,173 @@ function drawDay(day) {
   [[todo, k1], [di, k2], [th, k3]].forEach(([b, kk]) => inkOn(b, hcard(kk)));
 }
 document.getElementById("hmT").onclick = openHome;
-// 과목 메모장: 오른쪽 여백, 과목마다 하나. 맨 아래 필기보다 항상 화면 한 높이만큼 빈 곳이 남게 길어짐 (사용자 2026-11-25)
+// 과목 메모장 = 무한 캔버스 (사용자 2026-12-03): 펜 = 쓰기, 손가락 하나(마우스 끌기·휠) = 이동, 손가락 둘(트랙패드 오므리기) = 확대·축소
+// 좌표 1 = 메모장 폭의 1/3 (예전 좁은 메모장의 폭 → 예전 필기는 쓰던 크기 그대로 왼쪽 위에). 왼쪽·위로 가면 음수
+// 저장: "메모", "메모2", "메모3" … 묶음마다 문서 하나, 바뀐 묶음만 저장. 다 불러오기 전에는 저장 안 함 (못 불러온 필기를 덮지 않게)
 const memoEl = document.createElement("div"); memoEl.id = "memo"; document.body.append(memoEl);
+const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "필기 전체 보기");
+memoFit.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\\"/></svg>";
+const memos = {}, MEMO_MAX = 20000, MEMO_Z = [0.1, 8];   // MEMO_MAX = 묶음 하나에 담는 좌표 수
+let memoNow = null;
 function setMemo(sub) {
-  memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
+  memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
-  const pad = document.createElement("div"); pad.id = "memopad"; memoEl.append(pad);
-  const card = { key: "메모", sub: "메모_" + sub, keep: true, unit: 1 / 3 };   // 메모장이 세 배쯤 넓어져도 예전 필기는 쓰던 크기 그대로 왼쪽 위에 (사용자 2026-12-03)
-  const grow = () => {
-    const w = (pad.offsetWidth || 1) * card.unit, view = memoEl.clientHeight || innerHeight;
-    let y = 0; (card.ink || []).forEach(st => { for (let k = 1; k < st.p.length; k += 2) if (st.p[k] > y) y = st.p[k]; });
-    const h = Math.max(view, Math.ceil(y * w + view)); if (Math.abs(pad.offsetHeight - h) > 4) pad.style.height = h + "px";
+  memoNow = memos[sub] || (memos[sub] = memoMake(sub));
+  memoEl.append(memoNow.box, memoFit); memoNow.draw();
+}
+memoFit.onclick = () => memoNow?.fit();
+new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
+function memoMake(sub) {
+  const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = "memopad"; cv.className = "ink"; box.append(cv);
+  const st = { box, cv, card: { key: "메모", sub: "메모_" + sub }, strokes: [] }, saved = {};
+  let cam = { x: 0, y: 0, z: 1 }, back = null, loaded = false, last = 0, raf = 0, posT = 0, glide = 0, penDown = false;
+  try { const v = JSON.parse(tb.posOf("메모자리." + sub)); if (v && [v.x, v.y, v.z].every(Number.isFinite) && v.z > 0) cam = v; } catch {}
+  const S = () => (box.clientWidth || 1) / 3 * cam.z;   // 좌표 1 이 화면 몇 px 인지
+  const keep = () => { clearTimeout(posT); posT = setTimeout(() => tb.pos("메모자리." + sub, JSON.stringify(cam)), 250); };
+  const bounds = s => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (let k = 0; k < s.p.length; k += 2) { a = Math.min(a, s.p[k]); c = Math.max(c, s.p[k]); b = Math.min(b, s.p[k + 1]); d = Math.max(d, s.p[k + 1]); } s.b = [a, b, c, d]; };
+  const draw = st.draw = () => {
+    cancelAnimationFrame(raf); raf = 0;
+    const w = box.clientWidth, h = box.clientHeight, r = devicePixelRatio || 1; if (!w || !h) return;
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + "px"; cv.style.height = h + "px"; }
+    const g = cv.getContext("2d"), k = S(), x1 = cam.x + w / k, y1 = cam.y + h / k;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(r * k, 0, 0, r * k, -cam.x * k * r, -cam.y * k * r); g.lineCap = g.lineJoin = "round";
+    st.strokes.forEach(s => {
+      if (s.b && (s.b[2] + s.w < cam.x || s.b[0] - s.w > x1 || s.b[3] + s.w < cam.y || s.b[1] - s.w > y1)) return;
+      if (s.n !== s.p.length) {
+        const p = s.p, q = new Path2D(); q.moveTo(p[0], p[1]); if (p.length === 2) q.lineTo(p[0] + 0.0005, p[1]);
+        for (let i = 2; i < p.length; i += 2) q.lineTo(p[i], p[i + 1]);
+        s.path = q; s.n = p.length;
+      }
+      g.strokeStyle = s.c; g.lineWidth = Math.max(Math.min(1, cam.z) / k, s.w); g.stroke(s.path);
+    });
   };
-  pad.style.height = (memoEl.clientHeight || innerHeight) + "px";
-  card.onSave = grow; inkOn(pad, card);
-  if (card.inkSt) { const d0 = card.inkSt.draw; card.inkSt.draw = () => { grow(); d0(); }; }
+  const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  st.save = () => {
+    if (!loaded) return;
+    const by = {}, size = {};
+    st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + s.p.length; });
+    st.strokes.forEach(s => {
+      if (s.k === undefined) { if ((size[last] || 0) > MEMO_MAX) last++; s.k = last; size[last] = (size[last] || 0) + s.p.length; }
+      (by[s.k] = by[s.k] || []).push(s);
+    });
+    new Set([...Object.keys(by), ...Object.keys(saved)]).forEach(k => {
+      const a = by[k] || [], b = saved[k] || [];
+      if (a.length === b.length && a.every((s, i) => s === b[i])) return;
+      saved[k] = a; tb.inkSave(st.card.sub, +k ? "메모" + (+k + 1) : "메모", a.map(inkEnc));
+    });
+  };
+  const load = async () => {
+    const all = [];
+    try {
+      for (let k = 0; ; k += 4) {
+        const rs = await Promise.all([0, 1, 2, 3].map(i => tb.inkGet(st.card.sub, k + i ? "메모" + (k + i + 1) : "메모")));
+        rs.forEach((v, i) => { if (v) all[k + i] = v; });
+        if (rs.every(v => !v)) break;
+      }
+    } catch { setTimeout(load, 3000); return; }
+    const old = [];
+    all.forEach((v, k) => { saved[k] = v.map(inkDec).filter(s => s.p.length > 1); saved[k].forEach(s => { s.k = k; bounds(s); old.push(s); }); last = k; });
+    st.strokes.unshift(...old); loaded = true; draw();
+    if (st.strokes.length > old.length && !penDown) st.save();   // 불러오는 동안 쓴 획
+  };
+  load();
+  // 이동·확대
+  const stop = st.stop = () => { cancelAnimationFrame(glide); glide = 0; };
+  const pan = (dx, dy) => { const k = S(); cam.x -= dx / k; cam.y -= dy / k; paint(); keep(); };
+  const zoom = (f, px, py) => {   // (px, py) 화면 자리를 붙잡고 f 배
+    const k0 = S(), x = cam.x + px / k0, y = cam.y + py / k0;
+    cam.z = Math.min(MEMO_Z[1], Math.max(Math.min(MEMO_Z[0], cam.z), cam.z * f));
+    const k = S(); cam.x = x - px / k; cam.y = y - py / k; paint(); keep();
+  };
+  st.fit = () => {   // 필기 전체가 한 화면에, 한 번 더 누르면 보던 자리로
+    stop(); const w = box.clientWidth, h = box.clientHeight;
+    if (back && back.at.x === cam.x && back.at.y === cam.y && back.at.z === cam.z) { cam = back.from; back = null; draw(); keep(); return; }
+    const from = { ...cam }; let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    st.strokes.forEach(s => { if (!s.b) bounds(s); a = Math.min(a, s.b[0]); b = Math.min(b, s.b[1]); c = Math.max(c, s.b[2]); d = Math.max(d, s.b[3]); });
+    if (a === Infinity) cam = { x: 0, y: 0, z: 1 };
+    else {
+      cam.z = Math.min(1, (w - 48) / (w / 3) / Math.max(c - a, 0.001), (h - 48) / (w / 3) / Math.max(d - b, 0.001));
+      const k = S(); cam.x = (a + c) / 2 - w / k / 2; cam.y = (b + d) / 2 - h / k / 2;
+    }
+    back = { from, at: { ...cam } }; draw(); keep();
+  };
+  const T = new Map(); let moved = 0, vx = 0, vy = 0, vt = 0;
+  const mid = () => { const a = [...T.values()].slice(0, 2), n = a.length; return { x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
+  const loc = e => { const rc = box.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
+  box.addEventListener("pointerdown", e => {
+    if (e.pointerType === "pen") return penStart(e);
+    if (e.pointerType === "mouse" && e.button) return;
+    if (penDown || Date.now() - INK.penAt < 500) return;   // 쓰는 중에 닿은 손바닥은 무시
+    stop(); document.activeElement?.blur?.(); try { box.setPointerCapture(e.pointerId); } catch {}
+    if (!T.size) moved = 0; else moved = 99;
+    T.set(e.pointerId, loc(e)); vx = vy = 0;
+  });
+  box.addEventListener("pointermove", e => {
+    const o = T.get(e.pointerId); if (!o) return;
+    const n = loc(e);
+    if (moved < 6) { moved = Math.hypot(n.x - o.x, n.y - o.y); if (moved < 6) return; T.set(e.pointerId, n); vt = e.timeStamp; moved = 99; return; }   // 살짝 닿은 것은 이동 아님
+    const a = mid(); T.set(e.pointerId, n); const b = mid();
+    if (a.d > 10 && b.d > 10) zoom(b.d / a.d, a.x, a.y);
+    pan(b.x - a.x, b.y - a.y);
+    const dt = Math.max(1, e.timeStamp - vt); vt = e.timeStamp; vx = vx * 0.6 + (b.x - a.x) / dt * 0.4; vy = vy * 0.6 + (b.y - a.y) / dt * 0.4;
+  });
+  const lift = e => {
+    if (!T.delete(e.pointerId)) return;
+    if (T.size) { vx = vy = 0; vt = Infinity; return; }   // 두 손가락 뒤에는 미끄러짐 없음
+    if (e.type !== "pointerup" || e.timeStamp - vt > 60 || vt === Infinity || Math.hypot(vx, vy) < 0.2) return;
+    let t0 = performance.now();
+    const go = t => { const dt = Math.max(0, Math.min(40, t - t0)), f = Math.pow(0.995, dt); t0 = t; pan(vx * dt, vy * dt); vx *= f; vy *= f; glide = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(go) : 0; };
+    glide = requestAnimationFrame(go);
+  };
+  box.addEventListener("pointerup", lift); box.addEventListener("pointercancel", lift);
+  box.addEventListener("wheel", e => {
+    e.preventDefault(); stop(); const p = loc(e), u = e.deltaMode ? 16 : 1;
+    if (e.ctrlKey || e.metaKey) zoom(Math.exp(-Math.max(-50, Math.min(50, e.deltaY * u)) * 0.01), p.x, p.y); else pan(-e.deltaX * u, -e.deltaY * u);
+  }, { passive: false });
+  ["touchstart", "touchmove", "gesturestart"].forEach(n => box.addEventListener(n, e => e.preventDefault(), { passive: false }));   // 사파리 화면 확대·스크롤 막기
+  // 펜
+  function penStart(e) {
+    stop(); T.clear(); e.preventDefault(); e.stopPropagation(); INK.penAt = Date.now();
+    if (INK.act !== st) { inkAct(st); return; }   // 카드와 같음: 펜으로 한 번 터치해야 써짐
+    try { box.setPointerCapture(e.pointerId); } catch {}
+    penDown = true;
+    const id = e.pointerId, k = S(), at_ = ev => { const p = loc(ev); return [cam.x + p.x / k, cam.y + p.y / k]; };
+    const near = (s, x, y, lim) => {
+      if (!s.b) bounds(s);
+      if (x < s.b[0] - lim || x > s.b[2] + lim || y < s.b[1] - lim || y > s.b[3] + lim) return false;
+      const p = s.p; if (p.length === 2) return Math.hypot(p[0] - x, p[1] - y) < lim;
+      for (let i = 2; i < p.length; i += 2) {
+        const ax = p[i - 2], ay = p[i - 1], dx = p[i] - ax, dy = p[i + 1] - ay, q = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+        if (Math.hypot(ax + q * dx - x, ay + q * dy - y) < lim) return true;
+      }
+      return false;
+    };
+    const erase = ev => {
+      const [x, y] = at_(ev), hit = st.strokes.filter(s => near(s, x, y, 12 / k)); if (!hit.length) return;
+      hit.forEach(s => INK.hist.push({ st, s, del: true, i: st.strokes.indexOf(s) }));
+      st.strokes = st.strokes.filter(s => !hit.includes(s)); paint();
+    };
+    let s = null, me = null;
+    if (INK.tool === "erase") erase(e);
+    else { s = { c: INK.color, w: INK_W / k, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); me = INK.cur = { st, s }; draw(); }
+    const move = ev => {
+      if (ev.pointerId !== id) return;
+      INK.penAt = Date.now(); if (me?.cancel) return;
+      const ce = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = ce.length ? ce : [ev];
+      if (!s) { evs.forEach(erase); return; }
+      const i0 = s.p.length - 2; evs.forEach(x => s.p.push(...at_(x)));
+      const g = cv.getContext("2d"); g.strokeStyle = s.c; g.lineWidth = Math.max(Math.min(1, cam.z) / k, s.w); g.lineCap = g.lineJoin = "round";
+      g.beginPath(); g.moveTo(s.p[i0], s.p[i0 + 1]); for (let i = i0 + 2; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]); g.stroke();
+    };
+    const up = ev => {
+      if (ev.pointerId !== id) return;
+      box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up);
+      penDown = false; INK.penAt = Date.now(); if (me && INK.cur === me) INK.cur = null; if (s) bounds(s); st.save();
+    };
+    box.addEventListener("pointermove", move); box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  }
+  return st;
 }
 // 내 카드: 덱 = 교과서 카드 + 내 카드(기본 목차 자리 a 뒤에). 자리를 바꾸거나 만들고 지울 때마다 다시 짬
 function blankBody() { const b = document.createElement("div"); b.className = "b ublank"; return b; }
@@ -3313,9 +3472,9 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
     const flush = sub => { clearTimeout(timers[sub]); if (pending[sub]) { c.collection(stCol).doc(sub).set({ cards: pending[sub] }).catch(() => {}); delete pending[sub] } };
     addEventListener("pagehide", () => Object.keys(pending).forEach(flush));
     addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(pending).forEach(flush) });
-    const inkCol = `users/${id}/textbook_ink`, inkT = {}, inkP = {};
+    const inkCol = `users/${id}/textbook_ink`, inkT = {}, inkP = {}, inkL = {};   // inkP = 저장 대기, inkL = 저장 중
     const inkDoc = (sub, key) => (sub + "__" + key).replace(/[^\w가-힣]/g, "_");
-    const inkFlush = k => { clearTimeout(inkT[k]); if (inkP[k]) { c.collection(inkCol).doc(k).set({ s: inkP[k] }).catch(() => {}); delete inkP[k] } };
+    const inkFlush = k => { clearTimeout(inkT[k]); const s = inkP[k]; if (!s) return; delete inkP[k]; inkL[k] = s; c.collection(inkCol).doc(k).set({ s }).then(() => { if (inkL[k] === s) delete inkL[k] }, () => { if (inkL[k] !== s) return; delete inkL[k]; if (!inkP[k]) { inkP[k] = s; inkT[k] = setTimeout(() => inkFlush(k), 5000) } }) };   // 저장이 실패하면 5초 뒤 다시
     addEventListener("pagehide", () => Object.keys(inkP).forEach(inkFlush));
     addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(inkP).forEach(inkFlush) });
     const idx = id ? await c.collection(col).doc("index").get().catch(() => null) : null;
@@ -3335,6 +3494,7 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
       posOf: sub => lsGet("hito.textbook.pos." + sub),
       // 손필기: 카드마다 문서 하나 (s = 획 목록 {c 색, w 굵기, p "x,y,…" 카드 폭 비율 ×10000})
       ink: (sub, key) => c.collection(inkCol).doc(inkDoc(sub, key)).get().then(d => d.data()?.s || []).catch(() => []),
+      inkGet: async (sub, key) => { const k = inkDoc(sub, key); return inkP[k] || inkL[k] || (await c.collection(inkCol).doc(k).get()).data()?.s || null },   // 없으면 null, 읽기 실패는 오류 그대로
       inkSave(sub, key, s){ const k = inkDoc(sub, key); inkP[k] = s; clearTimeout(inkT[k]); inkT[k] = setTimeout(() => inkFlush(k), 1200) },
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
