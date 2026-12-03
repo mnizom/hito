@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796303017977">
+<meta name="hito-build" content="1796303417026">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2014,11 +2014,10 @@ body.side #side { display: flex; flex-direction: column; }
 #hd .l1 { display: flex; align-items: center; gap: 10px; }
 #hmT { width: 34px; height: 34px; margin: -3px 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 홈: 날짜 오른쪽 집 아이콘 (사용자 2026-12-03) */
 #hmT svg { width: 18px; height: 18px; }
-#arT { height: 34px; margin: -3px 0; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--ink); color: var(--surface); box-shadow: var(--shadow); }   /* 국시실 도착 → 도착 시각 · 그 뒤 푼 문제 수 (사용자 2026-12-03) */
+#arT { height: 34px; margin: -3px 0; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--ink); color: var(--surface); box-shadow: var(--shadow); }   /* 국시실 도착 → 누른 뒤에는 푼 문제 수만, 시각은 홈 달력에만 (사용자 2026-12-03) */
 #arT.on { background: var(--b-soft); color: var(--b); box-shadow: none; cursor: default; font-variant-numeric: tabular-nums; }
 #arT[hidden], .solo #arT { display: none; }
-#arT small { margin-left: 7px; font-size: 12px; font-weight: 500; }
-@media (max-width: 700px) { #arT { padding: 0 10px; font-size: 12.5px; } #arT small { display: none; } }
+@media (max-width: 700px) { #arT { padding: 0 10px; font-size: 12.5px; } }
 #hd .l2 { display: flex; align-items: center; gap: 8px; }
 #hd { align-items: flex-start !important; }
 #subdd { padding: 5px 28px 5px 12px; border-radius: 999px; border: 0; background-color: var(--surface); background-position: right 15px center, right 10px center; color: var(--ink); font-size: 14px; font-weight: 600; box-shadow: var(--shadow); max-width: 46vw; text-overflow: ellipsis; }
@@ -2238,7 +2237,6 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
   body.split:not(.solo) #jmemo:not([hidden]) { display: block; position: fixed; left: 50vw; right: 12px; top: calc(var(--jt) + 50px); height: 190px; z-index: 4; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); }
   body.split.memo:not(.solo) #memo { top: calc(var(--jt) + 252px); }
   body.split:not(.solo) #hd .l { max-width: calc(50vw - 30px); }
-  body.split:not(.solo) #srQ { flex: 0 1 260px; min-width: 0; }
 }
 #jprev, #jnext { width: 34px; height: 38px; flex: none; display: grid; place-items: center; color: var(--ink); }
 #jprev:disabled, #jnext:disabled { opacity: .25; }
@@ -2253,7 +2251,17 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar .ex .go { margin-left: 0; width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--surface); background: var(--ink); }
 #jbar > [hidden] { display: none; }
 #jbar #subdd { flex: 0 1 auto; min-width: 0; max-width: none; height: 36px; margin-right: 4px; }
-@media (max-width: 1100px) { #jprev, #jnext { width: 26px; } #jno { width: 62px; font-size: 16px; } #jbar .ex { gap: 4px; padding-left: 2px; } #jbar .ex .c, #jbar .ex .go { min-width: 40px; padding: 0 7px; } }
+@media (min-width: 701px) {   /* 문제 줄을 작게: 검색창 자리 (사용자 2026-12-03) */
+  body.split:not(.solo) #jbar:not([hidden]) { right: 56px; gap: 3px; }
+  #jbar #subdd { width: 92px; flex: none; height: 30px; margin-right: 1px; padding: 0 20px 0 10px; font-size: 12.5px; background-position: right 11px center, right 6px center; }
+  #jprev, #jnext { width: 22px; height: 32px; } #jprev svg, #jnext svg { width: 15px; height: 15px; }
+  #jno { width: 50px; height: 30px; padding: 0 2px; border-radius: 10px; font-size: 14px; }
+  #jbar .ex { flex: none; gap: 4px; padding: 0 0 0 3px; }
+  #jbar .ex .c, #jbar .ex .go { min-width: 38px; height: 30px; padding: 0 8px; font-size: 12px; }
+  #jbar .ex .c.shown { font-size: 13px; }
+  #jbar #srT { flex: none; height: 30px; margin-left: 1px; padding: 0 9px; font-size: 12px; }
+  #jbar #srQ { flex: 1 1 0; width: 0; min-width: 0; max-width: 320px; height: 30px; padding: 0 11px; font-size: 13px; }
+}
 @media (min-width: 701px) and (max-width: 900px) {   /* 아이패드 세로: 과목은 윗줄, 문제 줄은 아랫줄 */
   body.split:not(.solo) #jbar:not([hidden]) { flex-wrap: wrap; height: 88px; align-content: space-between; }
   #jbar #subdd { margin-right: 40%; }
@@ -2980,7 +2988,7 @@ function jblGo(it) {
   jit = it || null; jmemo.hidden = !it; jbar.hidden = false; jprev.hidden = jno.hidden = jnext.hidden = !it; jbar.querySelector(".ex")?.remove();
   if (SEL.st && jmemo.contains(SEL.st.box)) selClear();
   jmemo.textContent = ""; jno.classList.remove("none"); if (!it) return;
-  const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); row.querySelector(".go").textContent = "해설"; row.querySelector(".go").setAttribute("aria-label", "해설"); jbar.append(row);
+  const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); row.querySelector(".go").textContent = "해설"; row.querySelector(".go").setAttribute("aria-label", "해설"); jnext.after(row);
   jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
   if (!tb.ink) { jmemo.hidden = true; return; }
   const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
@@ -2992,7 +3000,7 @@ function jblGo(it) {
   inkOn(pad, card); card.onSave = grow;
   const st = card.inkSt, d0 = st.draw; st.tall = true; st.draw = () => { grow(); d0(); }; st.draw();
 }
-{ const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), put = () => mq.matches && bodySplit() ? jbar.prepend(dd) : l2.prepend(dd), bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
+{ const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblGo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
 const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
@@ -3267,9 +3275,8 @@ function solvedMark(k, m) {
 }
 function drawAr() {
   solvLoad(); arT.hidden = !hplan; if (!hplan) return;
-  const a = arrived(), v = Object.values(solv), o = v.filter(x => x === "o").length, x = v.filter(x => x === "x").length;
-  arT.classList.toggle("on", !!a); arT.textContent = a ? a + " 도착 · " + (o + x) + "문제" : "국시실 도착";
-  if (a) { const sm = document.createElement("small"); sm.textContent = "완료 " + o + " · 다시 " + x; arT.append(sm); }
+  const a = arrived(), n = Object.values(solv).filter(Boolean).length;
+  arT.classList.toggle("on", !!a); arT.textContent = a ? n + "문제" : "국시실 도착";
 }
 arT.onclick = arrive;
 stateSafe("플래너").then(v => { if (!hplan) hplan = v; drawAr(); });
