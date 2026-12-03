@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796306900406">
+<meta name="hito-build" content="1796307461516">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2235,7 +2235,7 @@ body.fixw #view #qv { width: var(--cw); max-width: none; margin: 0 0 var(--cm); 
 body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar, #jmemo { display: none; }
 @media (min-width: 701px) {   /* JBL 한 문제씩 + 문제 메모장: 오른쪽 위, 무한 캔버스 위 (사용자 2026-12-03). 메모장은 높이 고정, 길어지면 안에서 스크롤 → 캔버스 자리가 안 움직임 */
-  body.split { --jt: max(8px, env(safe-area-inset-top)); --hv: calc(100dvh - var(--jt) - 264px); --rw: max(50vw - 12px, min(var(--hv), 62vw)); --mh: clamp(140px, calc(190px - var(--rw) + var(--hv)), 190px); --lx: calc(100vw - 12px - var(--rw)); }   /* 과목노트 칸을 정사각형으로: 세로를 꽉 채우고 가로를 거기에 맞춤(--rw), 가로가 더 길면 문제 메모장을 조금 줄여 세로를 늘림(--mh). --lx = 오른쪽 칸 시작 (사용자 2026-12-03) */
+  body.split { --jt: max(8px, env(safe-area-inset-top)); --hv: calc(100dvh - var(--jt) - 74px); --rw: max(50vw - 12px, min(var(--hv) / 1.285, 62vw)); --mh: max(140px, min(var(--rw) * 0.285, var(--hv) - var(--rw))); --lx: calc(100vw - 12px - var(--rw)); }   /* 과목노트 칸을 정사각형으로: 세로를 꽉 채우고 가로를 거기에 맞춤(--rw), 문제 메모장은 여섯 줄이 들어가는 폭의 28.5%(--mh). --lx = 오른쪽 칸 시작 (사용자 2026-12-03) */
   @media (orientation: portrait) { body.split { --rw: calc(50vw - 12px); --mh: 190px; } }
   body.split:not(.solo) #jbar:not([hidden]) { display: flex; align-items: center; gap: 4px; position: fixed; left: var(--lx); right: 66px; top: var(--jt); height: 48px; z-index: 4; }
   body.split:not(.solo) #jmemo:not([hidden]) { display: block; position: fixed; left: var(--lx); right: 12px; top: calc(var(--jt) + 50px); height: var(--mh); z-index: 4; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); }
@@ -2274,7 +2274,7 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 }
 .jpad { position: relative; height: var(--mh, 190px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .jpad { container-type: inline-size; }
-.jn { position: absolute; left: 0; width: 5cqw; height: 5cqw; display: grid; place-items: center; font-size: 2.4cqw; font-weight: 600; color: var(--ink-2); pointer-events: none; }
+.jn { position: absolute; left: 0; width: 5cqw; display: grid; place-items: center; font-size: 2.4cqw; font-weight: 600; color: var(--ink-2); pointer-events: none; }
 .jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
   body.split:not(.solo) #app { width: var(--lx); grid-template-columns: minmax(0, 1fr); }
@@ -3048,7 +3048,7 @@ function jblGo(it) {
   jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
   if (!tb.ink) { jmemo.hidden = true; return; }
   const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
-  for (let n = 1; n <= 5; n++) { const b = document.createElement("b"); b.className = "jn"; b.textContent = n; b.style.top = (n - 1) * 5 + "cqw"; pad.append(b); }   // 보기 번호 1~5: 자리·간격이 폭 비율이라 필기와 안 어긋남 (사용자 2026-12-03)
+  ["문", 1, 2, 3, 4, 5].forEach((n, i) => { const b = document.createElement("b"); b.className = "jn"; b.textContent = n; b.style.top = (i ? 6.5 + (i - 1) * 4.3 : 0) + "cqw"; b.style.height = (i ? 4.3 : 6.5) + "cqw"; pad.append(b); });   // 문 + 보기 1~5, 문 칸은 조금 높게: 자리·간격이 폭 비율이라 필기와 안 어긋남 (사용자 2026-12-03)
   const grow = () => {   // 맨 아래 필기 밑에 늘 쓸 자리가 남게 길어짐
     const w = pad.offsetWidth; if (!w) return;
     let y = 0; (card.ink || []).forEach(s => { for (let k = 1; k < s.p.length; k += 2) if (s.p[k] > y) y = s.p[k]; });
