@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796310172800">
+<meta name="hito-build" content="1796311123567">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2173,6 +2173,9 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memo { display: none; position: fixed; right: 12px; top: 84px; bottom: 12px; z-index: 2; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); width: calc(max(0px, (100vw - 920px) / 2) - 24px); }   /* 과목 손필기 메모장: 오른쪽 여백 (사용자 2026-11-25) */
 #memo { overflow: hidden; background: var(--surface-2) !important; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent), var(--shadow) !important; }   /* 칸 경계가 보이게 테두리 (사용자 2026-12-03) */
 #memopad { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#memopath { position: absolute; left: 10px; bottom: 14px; max-width: calc(100% - 70px); padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 12px; font-weight: 600; white-space: pre; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: .92; }
+#memopath:empty { display: none; }
+#memoname { position: absolute; z-index: 3; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; outline: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; box-shadow: var(--shadow); user-select: text; -webkit-user-select: text; }
 #memofit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofit svg { width: 16px; height: 16px; }
 #hpg { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: none; flex-direction: column; }   /* 홈: 달력 + 하루 (사용자 2026-11-25) */
@@ -3422,19 +3425,34 @@ document.getElementById("hmT").onclick = openHome;
 const memoEl = document.createElement("div"); memoEl.id = "memo"; document.body.append(memoEl);
 const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "노트 전체 보기");
 memoFit.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\\"/></svg>";
-const memos = {}, MEMO_MAX = 20000, MEMO_Z = 8, MEMO_L = 12, MEMO_C = 3;   // MEMO_Z = 최대 배율, MEMO_L = 한 변, MEMO_C = 한 칸 (좌표).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
+const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
+const memos = {}, MEMO_MAX = 20000, MEMO_Z = 16, MEMO_L = 12, MEMO_C = 3, MEMO_S = [3, 0.75, 0.375];   // MEMO_S = 칸 세 단계 한 변: 큰 칸 4×4 ▸ 중간 칸 4×4 ▸ 기본 칸 2×2 (사용자 2026-12-04).   // MEMO_Z = 최대 배율, MEMO_L = 한 변, MEMO_C = 한 칸 (좌표).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
 let memoNow = null;
 function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoFit); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoFit); memoNow.draw();
 }
 memoFit.onclick = () => memoNow?.fit();
 new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
+const MEMO_F = '"IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif', memoWraps = {};
+function memoWrap(t) {   // 칸 가운데 제목: 칸 폭에 맞는 글씨 크기(칸 폭의 비율)와 줄 나눔. 크기가 칸에 비례하므로 확대해도 줄은 그대로
+  if (memoWraps[t]) return memoWraps[t];
+  const g = document.createElement("canvas").getContext("2d"); g.font = "700 100px " + MEMO_F; const wd = x => g.measureText(x).width / 100; let best;
+  for (const f of [0.17, 0.14, 0.115, 0.095, 0.08]) {
+    const max = 0.88 / f, l = [""]; let cut = false;
+    t.split(/\\s+/).forEach(x => { const a = l[l.length - 1], j = a ? a + " " + x : x; if (wd(j) <= max) { l[l.length - 1] = j; return; } if (a) l.push(""); [...x].forEach(ch => { if (wd(l[l.length - 1] + ch) > max) { l.push(""); cut = true; } l[l.length - 1] += ch; }); });
+    best = { f, l }; if (l.length <= 3 && !cut) break;
+  }
+  return memoWraps[t] = best;
+}
 function memoMake(sub) {
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = "memopad"; cv.className = "ink"; box.append(cv);
   const st = { box, cv, card: { key: "메모", sub: "메모_" + sub }, strokes: [] }, saved = {};
+  let names = {}, hasName = [], namesOk = false, pick = null, hold = 0, ready = null;   // names = 칸 제목 {"단계:가로,세로": 글}, 저장 "칸제목_<과목>". pick = 꾹 누른 칸
+  const named = () => { hasName = [0, 1, 2].map(lv => Object.keys(names).some(k => k[0] == lv)); };
+  stateSafe("칸제목_" + sub).then(v => { names = v; namesOk = true; named(); draw(); });
   let cam = { x: 0, y: 0, z: 1e-4 }, back = null, loaded = false, last = 0, raf = 0, posT = 0, glide = 0, penDown = false;
   try { const v = JSON.parse(tb.posOf("메모자리2." + sub)); if (v && [v.x, v.y, v.z].every(Number.isFinite) && v.z > 0) cam = v; } catch {}
   const S = () => (box.clientWidth || 1) / 3 * cam.z;   // 좌표 1 이 화면 몇 px 인지
@@ -3457,16 +3475,30 @@ function memoMake(sub) {
     const css = getComputedStyle(memoEl), X0 = -cam.x * k, Y0 = -cam.y * k, L = MEMO_L * k;
     g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--surface"); g.fillRect(X0, Y0, L, L);
     g.fillStyle = g.strokeStyle = css.getPropertyValue("--ink-2");
-    let gap = k * MEMO_C / 16; while (gap < 22) gap *= 2; while (gap >= 44) gap /= 2;   // 점 격자: 구분선에 맞음, 화면 간격 22~44px
-    g.globalAlpha = 0.3;
-    for (let a = Math.max(1, Math.ceil(-Y0 / gap)); a * gap < L - 1 && Y0 + a * gap < h; a++) for (let b = Math.max(1, Math.ceil(-X0 / gap)); b * gap < L - 1 && X0 + b * gap < w; b++) g.fillRect(X0 + b * gap - 0.7, Y0 + a * gap - 0.7, 1.4, 1.4);
-    g.globalAlpha = 0.6; g.lineWidth = 1.3; g.setLineDash([]); g.beginPath();   // 구분선
-    for (let a = 1; a < MEMO_L / MEMO_C; a++) { const q = a * MEMO_C * k; g.moveTo(X0 + q, Y0); g.lineTo(X0 + q, Y0 + L); g.moveTo(X0, Y0 + q); g.lineTo(X0 + L, Y0 + q); }
-    g.stroke(); g.globalAlpha = 0.9; g.lineWidth = 1.6; g.strokeRect(X0, Y0, L, L);
+    const V = Math.min(w, h), px = MEMO_S.map(c => c * k), ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+    const each = (lv, f) => { const c = px[lv]; for (let b = Math.max(0, Math.floor(-Y0 / c)); b * c < L - 1 && Y0 + b * c < h; b++) for (let a = Math.max(0, Math.floor(-X0 / c)); a * c < L - 1 && X0 + a * c < w; a++) f(lv + ":" + a + "," + b, X0 + a * c, Y0 + b * c, c); };
+    const al3 = ramp(px[2], 0.17 * V, 0.25 * V);   // 기본 칸 제목 줄: 칸 높이의 10%, 제목이 있는 칸만
+    if (al3 && hasName[2]) each(2, (key, x, y, c) => {
+      const t = names[key]; if (!t) return; const b = c * 0.1;
+      g.globalAlpha = al3; g.fillStyle = "#fff1e2"; g.fillRect(x, y, c, b); g.fillStyle = "#b45309"; g.font = "600 " + b * 0.62 + "px " + MEMO_F; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(t, x + b * 0.35, y + b * 0.54, c - b * 0.7);
+    });
+    g.setLineDash([]); g.fillStyle = g.strokeStyle = css.getPropertyValue("--ink-2");
+    const rule = (c, al, lw) => { if (al <= 0.01) return; g.globalAlpha = al; g.lineWidth = lw; g.beginPath(); for (let a = Math.max(1, Math.ceil(-X0 / c)); a * c < L - 1 && X0 + a * c < w; a++) { g.moveTo(X0 + a * c, Math.max(0, Y0)); g.lineTo(X0 + a * c, Math.min(h, Y0 + L)); } for (let a = Math.max(1, Math.ceil(-Y0 / c)); a * c < L - 1 && Y0 + a * c < h; a++) { g.moveTo(Math.max(0, X0), Y0 + a * c); g.lineTo(Math.min(w, X0 + L), Y0 + a * c); } g.stroke(); };
+    rule(px[2], 0.2 * ramp(px[2], 0.07 * V, 0.16 * V) + 0.25 * ramp(px[2], 0.2 * V, 0.5 * V), 0.9);   // 작은 칸의 선일수록 연하고, 확대해야 보임
+    rule(px[1], 0.16 + 0.3 * ramp(px[1], 0.06 * V, 0.2 * V), 1); rule(px[0], 0.75, 1.6);
+    g.globalAlpha = 0.9; g.lineWidth = 1.8; g.strokeRect(X0, Y0, L, L);
+    if (pick) { const c = px[pick.lv]; g.globalAlpha = 0.14; g.fillStyle = "#ef8a1f"; g.fillRect(X0 + pick.a * c, Y0 + pick.b * c, c, c); }
     g.globalAlpha = 1;
     g.setTransform(r * k, 0, 0, r * k, -cam.x * k * r, -cam.y * k * r); g.lineCap = g.lineJoin = "round";
     const out = s => s.b && (s.b[2] + s.w < cam.x || s.b[0] - s.w > x1 || s.b[3] + s.w < cam.y || s.b[1] - s.w > y1);
     st.strokes.forEach(s => { if (s.i && !out(s)) inkPic(g, s, 1, st); });
+    g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--ink"); g.textAlign = "center"; g.textBaseline = "middle";   // 큰 칸·중간 칸 제목: 칸 가운데, 사진 위·필기 아래. 확대해 들어가면 사라지고 왼쪽 아래(memoPath)에
+    [0, 1].forEach(lv => {
+      const al = 0.62 * (1 - ramp(px[lv], 0.4 * V, 0.6 * V)) * (lv ? ramp(px[1], 0.08 * V, 0.14 * V) : 1); if (al < 0.02 || !hasName[lv]) return;
+      g.globalAlpha = al; each(lv, (key, x, y, c) => { const t = names[key]; if (!t) return; const q = memoWrap(t), f = q.f * c; g.font = "700 " + f + "px " + MEMO_F; q.l.forEach((z, i) => g.fillText(z, x + c / 2, y + c / 2 + (i - (q.l.length - 1) / 2) * f * 1.25, c * 0.94)); });
+    });
+    g.restore();
+    { const cx = cam.x + w / k / 2, cy = cam.y + h / k / 2, at = lv => names[lv + ":" + Math.floor(cx / MEMO_S[lv]) + "," + Math.floor(cy / MEMO_S[lv])], t = [px[0] >= 0.5 * V && at(0), px[1] >= 0.5 * V && at(1)].filter(Boolean).join("  ›  "); if (memoNow === st && memoPath.textContent !== t) memoPath.textContent = t; }
     st.strokes.forEach(s => { if (s.l && !out(s)) lkDraw(g, s, st); });
     st.strokes.forEach(s => {
       if (solid(s)) return;
@@ -3529,6 +3561,27 @@ function memoMake(sub) {
     if (whole && back) { cam = back; back = null; } else if (!whole) { back = { ...cam }; cam = { x: 0, y: 0, z: zMin() }; }
     draw(); keep();
   };
+  // 칸 제목 쓰기: 손가락(마우스)으로 칸을 꾹 → 지금 배율에서 보이는 단계의 칸. 비우면 지움
+  function cellAt(p) {
+    const x = cam.x + p.x / S(), y = cam.y + p.y / S(); if (x < 0 || y < 0 || x >= MEMO_L || y >= MEMO_L) return null;
+    const V = Math.min(box.clientWidth, box.clientHeight), lv = MEMO_S[0] * S() < 0.5 * V ? 0 : MEMO_S[1] * S() < 0.5 * V ? 1 : 2;
+    return { lv, a: Math.floor(x / MEMO_S[lv]), b: Math.floor(y / MEMO_S[lv]) };
+  }
+  function nameEdit() {
+    const c = pick = ready; ready = null; if (!c) return;
+    const key = c.lv + ":" + c.a + "," + c.b, size = MEMO_S[c.lv] * S(), W = box.clientWidth, w = Math.min(W - 16, Math.max(200, size * 0.94)), inp = document.createElement("input"); let fin = false;
+    inp.id = "memoname"; inp.type = "text"; inp.autocomplete = "off"; inp.value = names[key] || ""; inp.setAttribute("aria-label", "칸 제목");
+    const x = (c.a * MEMO_S[c.lv] - cam.x) * S() + size / 2 - w / 2, y = (c.b * MEMO_S[c.lv] - cam.y) * S() + (c.lv < 2 ? size / 2 - 19 : 4);
+    inp.style.cssText = "width:" + w + "px;left:" + Math.max(8, Math.min(W - w - 8, x)) + "px;top:" + Math.max(8, Math.min(box.clientHeight - 46, y)) + "px";
+    const end = ok => {
+      if (fin) return; fin = true; inp.remove(); pick = null; const t = inp.value.replace(/\\s+/g, " ").trim();
+      if (ok && t !== (names[key] || "")) { if (t) names[key] = t; else delete names[key]; named(); tb.save("칸제목_" + sub, names); }
+      draw();
+    };
+    inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) end(true); if (e.key === "Escape") end(false); }; inp.onblur = () => end(true);
+    memoEl.append(inp); draw(); inp.focus(); inp.select();
+  }
+  const unhold = () => { clearTimeout(hold); hold = 0; };
   const T = new Map(); let moved = 0, vx = 0, vy = 0, vt = 0;
   const mid = () => { const a = [...T.values()].slice(0, 2), n = a.length; return { x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
   const loc = e => { const rc = box.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
@@ -3542,18 +3595,20 @@ function memoMake(sub) {
     if (penDown || Date.now() - INK.penAt < 500) return;   // 쓰는 중에 닿은 손바닥은 무시
     stop(); document.activeElement?.blur?.(); try { box.setPointerCapture(e.pointerId); } catch {}
     if (!T.size) moved = 0; else moved = 99;
-    T.set(e.pointerId, loc(e)); vx = vy = 0;
+    T.set(e.pointerId, loc(e)); vx = vy = 0; unhold(); ready = null;
+    if (T.size === 1 && namesOk) { const id = e.pointerId, p = loc(e); hold = setTimeout(() => { if (!T.has(id) || T.size > 1 || moved >= 6) return; const c = cellAt(p); if (!c) return; T.clear(); ready = pick = c; draw(); }, 500); }
   });
   box.addEventListener("pointermove", e => {
     const o = T.get(e.pointerId); if (!o) return;
     const n = loc(e);
-    if (moved < 6) { moved = Math.hypot(n.x - o.x, n.y - o.y); if (moved < 6) return; T.set(e.pointerId, n); vt = e.timeStamp; moved = 99; return; }   // 살짝 닿은 것은 이동 아님
+    if (moved < 6) { moved = Math.hypot(n.x - o.x, n.y - o.y); if (moved < 6) return; unhold(); T.set(e.pointerId, n); vt = e.timeStamp; moved = 99; return; }   // 살짝 닿은 것은 이동 아님
     const a = mid(); T.set(e.pointerId, n); const b = mid();
     if (a.d > 10 && b.d > 10) zoom(b.d / a.d, a.x, a.y);
     pan(b.x - a.x, b.y - a.y);
     const dt = Math.max(1, e.timeStamp - vt); vt = e.timeStamp; vx = vx * 0.6 + (b.x - a.x) / dt * 0.4; vy = vy * 0.6 + (b.y - a.y) / dt * 0.4;
   });
   const lift = e => {
+    unhold(); if (ready) { if (e.type === "pointercancel") { ready = pick = null; draw(); } else if (e.pointerType !== "touch") nameEdit(); return; }   // 손가락은 touchend 에서 열어야 아이패드 자판이 뜸
     if (!T.delete(e.pointerId)) return;
     if (!T.size && moved < 6 && e.type === "pointerup") { const m = lkAt(st, e); if (m) { selClear(); lkOpen(m); } return; }   // 카드 제목 누름
     if (T.size) { vx = vy = 0; vt = Infinity; return; }   // 두 손가락 뒤에는 미끄러짐 없음
@@ -3568,9 +3623,10 @@ function memoMake(sub) {
     if (e.ctrlKey || e.metaKey) zoom(Math.exp(-Math.max(-50, Math.min(50, e.deltaY * u)) * 0.01), p.x, p.y); else pan(-e.deltaX * u, -e.deltaY * u);
   }, { passive: false });
   ["touchstart", "touchmove", "gesturestart"].forEach(n => box.addEventListener(n, e => e.preventDefault(), { passive: false }));   // 사파리 화면 확대·스크롤 막기
+  box.addEventListener("touchend", () => { if (ready) nameEdit(); });
   // 펜
   function penStart(e) {
-    stop(); T.clear(); e.preventDefault(); e.stopPropagation(); INK.penAt = Date.now();
+    stop(); T.clear(); unhold(); if (document.activeElement?.id === "memoname") document.activeElement.blur(); e.preventDefault(); e.stopPropagation(); INK.penAt = Date.now();
     const lk0 = INK.tool !== "lasso" && lkAt(st, e, 2), t0 = Date.now();
     if (INK.act !== st) { inkAct(st); if (lk0) lkOpen(lk0); return; }   // 카드와 같음: 펜으로 한 번 터치해야 써짐
     try { box.setPointerCapture(e.pointerId); } catch {}
