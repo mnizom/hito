@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796307461516">
+<meta name="hito-build" content="1796307661028">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2274,7 +2274,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 }
 .jpad { position: relative; height: var(--mh, 190px); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .jpad { container-type: inline-size; }
-.jn { position: absolute; left: 0; width: 5cqw; display: grid; place-items: center; font-size: 2.4cqw; font-weight: 600; color: var(--ink-2); pointer-events: none; }
+.jl { position: absolute; left: 0; right: 0; top: 6.5cqw; border-top: 1.3px solid color-mix(in srgb, var(--ink-2) 50%, transparent); pointer-events: none; }
+.jn { position: absolute; left: 0; width: 5cqw; height: 4.3cqw; display: grid; place-items: center; font-size: 2.4cqw; font-weight: 600; color: var(--ink-2); pointer-events: none; }
 .jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
   body.split:not(.solo) #app { width: var(--lx); grid-template-columns: minmax(0, 1fr); }
@@ -3048,7 +3049,8 @@ function jblGo(it) {
   jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
   if (!tb.ink) { jmemo.hidden = true; return; }
   const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
-  ["문", 1, 2, 3, 4, 5].forEach((n, i) => { const b = document.createElement("b"); b.className = "jn"; b.textContent = n; b.style.top = (i ? 6.5 + (i - 1) * 4.3 : 0) + "cqw"; b.style.height = (i ? 4.3 : 6.5) + "cqw"; pad.append(b); });   // 문 + 보기 1~5, 문 칸은 조금 높게: 자리·간격이 폭 비율이라 필기와 안 어긋남 (사용자 2026-12-03)
+  { const l = document.createElement("i"); l.className = "jl"; pad.append(l); }   // 맨 위 빈 칸(문제) 아래 구분선
+  [1, 2, 3, 4, 5].forEach((n, i) => { const b = document.createElement("b"); b.className = "jn"; b.textContent = n; b.style.top = 6.5 + i * 4.3 + "cqw"; pad.append(b); });   // 보기 1~5: 자리·간격이 폭 비율이라 필기와 안 어긋남 (사용자 2026-12-03)
   const grow = () => {   // 맨 아래 필기 밑에 늘 쓸 자리가 남게 길어짐
     const w = pad.offsetWidth; if (!w) return;
     let y = 0; (card.ink || []).forEach(s => { for (let k = 1; k < s.p.length; k += 2) if (s.p[k] > y) y = s.p[k]; });
