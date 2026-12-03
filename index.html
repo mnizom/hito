@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796302137866">
+<meta name="hito-build" content="1796302458358">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2011,6 +2011,9 @@ body.side #side { display: flex; flex-direction: column; }
 #hd .r { margin-left: auto; }
 #subs { display: none !important; }   /* 과목은 디데이 옆 드롭박스로 (사용자 2026-11-09) */
 #hd .l { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }   /* 과목·기출은 날짜 아래 (사용자 2026-11-10) */
+#hd .l1 { display: flex; align-items: center; gap: 10px; }
+#hmT { width: 34px; height: 34px; margin: -3px 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 홈: 날짜 오른쪽 집 아이콘 (사용자 2026-12-03) */
+#hmT svg { width: 18px; height: 18px; }
 #hd .l2 { display: flex; align-items: center; gap: 8px; }
 #hd { align-items: flex-start !important; }
 #subdd { padding: 5px 28px 5px 12px; border-radius: 999px; border: 0; background-color: var(--surface); background-position: right 15px center, right 10px center; color: var(--ink); font-size: 14px; font-weight: 600; box-shadow: var(--shadow); max-width: 46vw; text-overflow: ellipsis; }
@@ -2132,7 +2135,7 @@ body.flow #flT { background: var(--ink); color: var(--surface); }
 #ol { display: none; }
 body.olp #ol { display: block; }
 /* 목차 = JBL 처럼 왼쪽 여백 칸 (사용자 2026-11-20). 기본은 전부 펼침, 접은 것만 접힘 */
-#hmT, #olT, #rfT { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+#olT, #rfT { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 body.olp #olT { background: var(--ink); color: var(--surface); }
 .solo #olT, .solo #rfT, .solo #hmT { display: none; }
 .ol-part { padding: 12px 6px 3px; font-size: 11.5px; line-height: 1.4; color: var(--ink); word-break: keep-all; user-select: none; -webkit-user-select: none; }
@@ -2226,9 +2229,13 @@ body:not(.solo) #sel, body:not(.solo) .nav { display: none; }   /* 공부 홈에
 body.fixw #view #qv { width: var(--cw); max-width: none; margin: 0 0 var(--cm); padding-left: 12px !important; padding-right: 12px !important; transform: scale(var(--cz)); transform-origin: 0 0; position: relative; z-index: 3; }   /* 카드는 원래 폭 그대로 그리고 통째로 줄임: 글줄·손글씨 자리 그대로 (zoom 은 사파리에서 펜 좌표가 어긋날 수 있어 transform) (사용자 2026-12-03) */
 body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar, #jmemo { display: none; }
-@media (min-width: 701px) {   /* JBL 한 문제씩 + 문제 메모장: 카드 위 (사용자 2026-12-03) */
-  body.split:not(.solo) #jbar:not([hidden]) { display: flex; align-items: center; gap: 4px; position: sticky; top: 0; z-index: 4; margin-right: 6px; padding: max(6px, env(safe-area-inset-top)) 6px 6px 16px; background: var(--bg); }   /* 카드를 내려도 문제 줄은 위에 남음 */
-  body.split:not(.solo) #jmemo:not([hidden]) { display: block; padding: 2px 12px 4px 10px; }
+@media (min-width: 701px) {   /* JBL 한 문제씩 + 문제 메모장: 오른쪽 위, 무한 캔버스 위 (사용자 2026-12-03). 메모장은 높이 고정, 길어지면 안에서 스크롤 → 캔버스 자리가 안 움직임 */
+  body.split { --jt: max(8px, env(safe-area-inset-top)); }
+  body.split:not(.solo) #jbar:not([hidden]) { display: flex; align-items: center; gap: 4px; position: fixed; left: 50vw; right: 66px; top: var(--jt); height: 48px; z-index: 4; }
+  body.split:not(.solo) #jmemo:not([hidden]) { display: block; position: fixed; left: 50vw; right: 12px; top: calc(var(--jt) + 50px); height: 190px; z-index: 4; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); }
+  body.split.memo:not(.solo) #memo { top: calc(var(--jt) + 252px); }
+  body.split:not(.solo) #hd .l { max-width: calc(50vw - 30px); }
+  body.split:not(.solo) #srQ { flex: 0 1 260px; min-width: 0; }
 }
 #jprev, #jnext { width: 34px; height: 38px; flex: none; display: grid; place-items: center; color: var(--ink); }
 #jprev:disabled, #jnext:disabled { opacity: .25; }
@@ -2241,8 +2248,9 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar .ex .c:not(.done):not(.again) { background: var(--surface); box-shadow: var(--shadow); }
 #jbar .ex .c.shown { box-shadow: inset 0 0 0 1.5px var(--ink-2); font-size: 15px; }
 #jbar .ex .go { margin-left: 0; width: 40px; height: 36px; color: var(--ink); }
+@media (max-width: 900px) { #jbar .ex { gap: 4px; padding-left: 4px; } #jbar .ex .c { min-width: 40px; padding: 0 8px; } #jbar .ex .go { width: 34px; } }
 #jbar .ex .go svg { width: 16px; height: 16px; }
-.jpad { position: relative; height: 190px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.jpad { position: relative; height: 190px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
   body.split:not(.solo) #app { width: 50vw; grid-template-columns: minmax(0, 1fr); }
@@ -2272,7 +2280,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 </style></head><body class="split">
-<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span id="dday"></span><span class="l2"><button id="hmT">홈</button><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="flT">흐름</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="flT">흐름</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div>
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
