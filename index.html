@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796307661028">
-  <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
+<meta name="hito-build" content="1796309030157">
+  <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
 <script>
@@ -2015,6 +2015,8 @@ body.side #side { display: flex; flex-direction: column; }
 #hmT { width: 34px; height: 34px; margin: -3px 0; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 홈: 날짜 오른쪽 집 아이콘 (사용자 2026-12-03) */
 #hmT svg { width: 18px; height: 18px; }
 #arT { height: 34px; margin: -3px 0; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--ink); color: var(--surface); box-shadow: var(--shadow); }   /* 국시실 도착 → 누른 뒤에는 푼 문제 수만, 시각은 홈 달력에만 (사용자 2026-12-03) */
+#unsv { position: fixed; right: 5px; top: max(5px, env(safe-area-inset-top)); z-index: 80; width: 13px; height: 13px; border-radius: 50%; background: #e5383b; box-shadow: 0 0 0 2.5px var(--bg); }
+#unsv[hidden] { display: none; }
 #arT.on { background: var(--b-soft); color: var(--b); box-shadow: none; cursor: default; font-variant-numeric: tabular-nums; }
 #arT[hidden], .solo #arT { display: none; }
 @media (max-width: 700px) { #arT { padding: 0 10px; font-size: 12.5px; } }
@@ -2511,7 +2513,8 @@ function inkStroke(g, s, w) {
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
   g.stroke();
 }
-function inkSave(st) { if (st.save) return st.save(); if (!st.card.inkOk) { st.card.inkWait = true; return; } const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.filter(s => !s.wait).map(inkEnc)); st.card.onSave?.(); } }
+const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p].join("|");   // 저장 모양의 획이 같은 것인지
+function inkSave(st) { if (st.save) return st.save(); const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.filter(s => !s.wait).map(inkEnc)); st.card.onSave?.(); } }
 function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove("inkon"); INK.act = st; st.box.classList.add("inkon"); }
 // 사진: 획 목록에 {i 사진 번호, p [왼쪽, 위, 오른쪽, 아래]} 로 같이 들어감. 그림 자체는 문서 "사진_<번호>" 하나씩. 늘 글씨 아래에 그림 (사용자 2026-12-03)
 const PICS = {};
@@ -2702,9 +2705,9 @@ function inkOn(box, card) {
   const ro = new ResizeObserver(draw); ro.observe(box); if (!card.keep) INK.ros.push(ro);
   if (!card.ink) {   // 처음 여는 카드만 받아 옴. 받기 전에 쓴 획은 받은 획 뒤에 이어 붙임
     const sub = card.inkSub = card.sub || cur; card.ink = st.strokes;
-    const get = () => tb.inkGet(sub, card.key).then(list => {   // 못 불러오면 3초 뒤 다시, 다 불러오기 전에는 저장 안 함 (예전 필기를 덮지 않게, 사용자 2026-12-03)
-      if (list?.length) card.ink.unshift(...list.map(inkDec));
-      card.inkOk = true; card.inkSt.draw(); if (card.inkWait) { card.inkWait = false; inkSave(card.inkSt); }
+    const get = () => tb.inkGet(sub, card.key).then(list => {   // 못 불러오면 3초 뒤 다시. 그 사이 쓴 획은 먼저 저장되고(서버 것에 더하기만) 여기서 겹치지 않게 이어 붙임
+      if (list?.length) { const have = new Set(card.ink.map(s => inkId(inkEnc(s)))); card.ink.unshift(...list.filter(x => !have.has(inkId(x))).map(inkDec)); }
+      card.inkOk = true; card.inkSt.draw();
     }, () => setTimeout(get, 3000));
     get();
   }
@@ -2854,7 +2857,7 @@ function show(i) {
 }
 async function open_(id) {
   qv.textContent = ""; deck = []; chaps = []; h3Map = {}; noMap = new WeakMap();
-  const [d, st, us] = await Promise.all([load(id), tb.state(id), tb.state("내카드_" + id)]), box = document.createElement("div");
+  const [d, st, us] = await Promise.all([load(id), stateSafe(id), stateSafe("내카드_" + id)]), box = document.createElement("div");
   store = st; tbCss = d.css || "";
   box.innerHTML = d.body;
   box.querySelectorAll(".chap").forEach(sec => {   // 코드 = PDF의 장 번호 두 자리 + 카드 번호 두 자리 (16장 3번 → 1603, 1장 1번 → 0101)
@@ -3330,7 +3333,7 @@ function solvLoad() {   // 날짜가 바뀌면 새로 셈
 function solvedMark(k, m) {
   solvLoad(); if (!arrived()) return;
   if (m) solv[k] = m; else if (solvOk) delete solv[k]; else solv[k] = "";
-  if (solvOk) tb.save("푼문제_" + solvDay, solv); drawAr();
+  tb.save("푼문제_" + solvDay, Object.fromEntries(Object.entries(solv).filter(x => x[1]))); drawAr();
 }
 function drawAr() {
   solvLoad(); arT.hidden = !hplan; if (!hplan) return;
@@ -3338,7 +3341,8 @@ function drawAr() {
   arT.classList.toggle("on", !!a); arT.textContent = a ? n + "문제" : "국시실 도착";
 }
 arT.onclick = arrive;
-stateSafe("플래너").then(v => { if (!hplan) hplan = v; drawAr(); });
+{ const d = document.createElement("button"); d.id = "unsv"; d.setAttribute("aria-label", "저장 안 됨"); d.hidden = true; d.onclick = () => tb.kick?.(); document.body.append(d); if (tb.unsent) setInterval(() => { d.hidden = !tb.unsent(); }, 1500); }   // 서버에 못 올린 것이 있을 때만 빨간 점 (기기에는 남아 있음). 누르면 바로 다시 올림
+stateSafe("플래너").then(v => { hplan = v; drawAr(); });
 // 날짜가 바뀌면 새로고침 없이: D-day·날짜·도착 버튼·열려 있는 홈 (사용자 2026-12-03). 10초마다, 앱으로 돌아올 때 확인
 let dayNow = today_();
 function dayTick() {
@@ -3469,7 +3473,7 @@ function memoMake(sub) {
   };
   const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
   st.save = () => {
-    if (!loaded) return;
+    if (!loaded) { tb.inkSave(st.card.sub, "메모", st.strokes.filter(s => !s.wait).map(inkEnc)); return; }   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
     const by = {}, size = {};
     st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + s.p.length; });
     st.strokes.forEach(s => {
@@ -3492,14 +3496,14 @@ function memoMake(sub) {
         if (rs.every(v => !v)) break;
       }
     } catch { setTimeout(load, 3000); return; }
-    const old = [];
-    all.forEach((v, k) => { saved[k] = v.map(inkDec).filter(s => s.p.length > 1); saved[k].forEach(s => { s.k = k; bounds(s); old.push(s); }); last = k; });
+    const old = [], mineL = new Map(st.strokes.map(s => [inkId(inkEnc(s)), s])), dup = new Set();
+    all.forEach((v, k) => { saved[k] = v.map(x => { const m = mineL.get(inkId(x)); if (!m || dup.has(m)) return inkDec(x); dup.add(m); return m; }).filter(s => s.p.length > 1); saved[k].forEach(s => { s.k = k; bounds(s); old.push(s); }); last = k; });
     let out = false;
     if (old.length) {   // 한계를 두기 전 종이 밖에 쓴 필기: 전체를 통째로 안으로 옮김 (한 장보다 넓으면 줄임)
       const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, d - b, 1e-6)), in_ = a >= -0.001 && b >= -0.001 && c <= MEMO_L + 0.001 && d <= MEMO_L + 0.001;
       if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, Math.min(MEMO_L - (d - b) * f, b))]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
-    st.strokes.unshift(...old); loaded = true; draw();
+    st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; draw();
     if ((out || st.strokes.length > old.length) && !penDown) st.save();   // 불러오는 동안 쓴 획
   };
   load();
@@ -3780,6 +3784,103 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
 });
 <\/script></body></html>`;
 
+// ===== 안전 저장 시작 (사용자 2026-12-03 "데이터 하나도 유실되면 안 돼") =====
+// 1) 쓰는 즉시 기기(IndexedDB)에 남기고, 서버에 올라간 것이 확인돼야 지움 → 앱을 닫거나 인터넷이 끊겨도 다음에 이어서 올림
+// 2) 서버 문서가 내가 읽은 뒤 바뀌었으면 덮지 않고 합침 (base = 화면이 마지막으로 읽거나 올린 내용, mine = 올릴 내용, srv = 서버 내용, v = 서버 문서의 고친 시각)
+function hitoSafe(doc, disk, opt = {}){
+  const R = {}, wait = opt.wait || (ms => new Promise(r => setTimeout(r, ms))), later = opt.later || setTimeout, LIMIT = opt.limit || 45000;
+  const obj = v => v && typeof v === "object", clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  const canon = v => obj(v) ? Array.isArray(v) ? "[" + v.map(canon).join() + "]" : "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join() + "}" : JSON.stringify(v === undefined ? null : v);
+  const eq = (a, b) => a === b || (a === undefined) === (b === undefined) && canon(a) === canon(b);
+  function merge(b, m, t){   // 세 갈래 합치기: 한쪽만 바꾼 것은 그쪽, 둘 다 바꿨으면 내 것 (지움과 고침이 부딪히면 남기는 쪽)
+    if (eq(m, t) || eq(b, t)) return m;
+    if (eq(b, m)) return t;
+    if (m === undefined) return t; if (t === undefined) return m;
+    if (Array.isArray(m) && Array.isArray(t)) return [...m, ...t].every(x => obj(x) && !Array.isArray(x)) ? list(Array.isArray(b) ? b : [], m, t) : m;
+    if (obj(m) && obj(t) && !Array.isArray(m) && !Array.isArray(t)) {
+      const o = {}, b0 = obj(b) && !Array.isArray(b) ? b : {};
+      new Set([...Object.keys(m), ...Object.keys(t)]).forEach(k => { const v = merge(b0[k], m[k], t[k]); if (v !== undefined) o[k] = v; });
+      return o;
+    }
+    return m;
+  }
+  function list(b, m, t){   // 획 목록·내 카드 목록: 양쪽에서 더한 것은 다 남기고, 지운 것은 다른 쪽이 안 고쳤을 때만 지움
+    const byId = [...b, ...m, ...t].every(x => x.id !== undefined), key = x => byId ? "i" + x.id : canon(x), map = a => new Map(a.map(x => [key(x), x])), B = map(b), M = map(m), T = map(t), out = [];
+    m.forEach(x => { const k = key(x); if (T.has(k)) out.push(merge(B.get(k), x, T.get(k))); else if (!(B.has(k) && eq(B.get(k), x))) out.push(x); });
+    let last = -1;   // 다른 쪽에서 더한 것은 그쪽 순서의 앞 항목 뒤에
+    t.forEach(x => { const k = key(x); if (M.has(k)) { last = out.findIndex(y => key(y) === k); return; } if (B.has(k) && eq(B.get(k), x)) return; out.splice(last + 1, 0, x); last++; });
+    return out;
+  }
+  const timed = p => Promise.race([p, wait(LIMIT).then(() => { throw Error("시간 초과") })]);
+  const rec = k => R[k] || (R[k] = { k, has: false, busy: null, reading: 0, fails: 0, since: 0 });
+  const fetch_ = async r => { const g = await timed(doc(r.k).getV()); r.srv = g ? g.data : undefined; r.v = g ? g.v : null; };
+  const landed = r => { if (r.lost && eq(r.srv, r.lost.out)) r.base = r.lost.mine; r.lost = null; };   // 지난번에 올라갔는데 답만 못 받은 경우
+  const keep = r => { r.stamp = Date.now() + "-" + Math.random(); return disk.put({ k: r.k, mine: r.mine, base: r.base, srv: r.srv, v: r.v, since: r.since, stamp: r.stamp }).then(() => true, () => false); };
+  const plan = (r, ms) => { clearTimeout(r.timer); r.timer = later(() => send(r), ms); };
+  async function read(k){   // 화면이 이 문서를 새로 쥘 때. 실패하면 오류 (올릴 것이 기기에 있으면 그것으로)
+    const r = rec(k); if (r.held) { r.held = false; r.part = undefined; }   // 새 화면이 쥐기 시작
+    if (r.readP) return clone(await r.readP);
+    return clone(await (r.readP = (async () => {
+      r.reading++;
+      try {
+        if (r.busy) await r.busy;
+        try { await fetch_(r); landed(r); } catch (e) { if (!r.has || r.v === undefined) throw e; }
+        r.held = true; if (!r.has) return r.base = r.srv;
+        const x = merge(r.base, r.mine, r.srv); r.base = r.srv; r.mine = x; keep(r); return x;
+      } finally { r.reading--; r.readP = null; if (r.has) plan(r, 500); }
+    })()));
+  }
+  async function peek(k){ const r = R[k]; if (r?.has) return clone(r.mine); const g = await timed(doc(k).getV()); return g ? g.data : undefined; }   // 훑어만 보기: 기준(base)을 안 건드림
+  function write(k, data, ms = 1000){   // 돌려주는 값: 기기에 남았는지
+    const r = rec(k), d = clone(data);
+    if (r.held) r.mine = d;
+    else {   // 화면이 아직 예전 것을 못 읽음 = data 는 일부. 기기에 남아 있던 것·서버 것에 더하기만 함
+      const at = r.has ? r.mine : r.srv; r.mine = merge(r.part, d, at); if (r.mine === undefined) r.mine = d;
+      if (!r.has) r.base = r.srv; r.part = d;
+    }
+    r.has = true; r.since = r.since || Date.now(); r.gen = (r.gen || 0) + 1;
+    const p = keep(r); if (!r.busy) plan(r, r.fails ? Math.max(ms, 3000) : ms); return p;
+  }
+  function send(r){
+    if (!r.has || r.busy || r.reading) return r.busy;
+    clearTimeout(r.timer);
+    return r.busy = (async () => {
+      const gen = r.gen, mine = r.mine; let out;
+      try {
+        for (let n = 0, stuck = 0; ; n++) {
+          if (n > 5) throw Error("다른 기기와 엇갈림");   // 잠시 뒤 다시
+          out = merge(r.base, mine, r.srv); if (out === undefined) out = mine;
+          const d = doc(r.k), used = r.v ?? null, nv = stuck < 2 ? await timed(d.setV(out, used)) : (await timed(d.set(out)), (await timed(d.getV()))?.v ?? null);   // stuck = 서버 문서가 안 바뀌었는데도 조건부 쓰기가 안 먹힘 → 그냥 올림
+          if (nv) { r.srv = out; r.v = nv; r.lost = null; break; }
+          await fetch_(r); stuck = r.v === used ? stuck + 1 : 0; landed(r);
+        }
+        r.base = mine; r.fails = 0;
+        if (r.gen === gen) { r.has = false; r.mine = undefined; r.since = 0; await disk.del(r.k, r.stamp).catch(() => {}); if (opt.drop?.(r.k) && !r.has) delete R[r.k]; }
+        else { r.since = Date.now(); keep(r); }
+      } catch (e) { r.err = String(e?.message || e); r.lost = { mine, out }; r.fails++; }
+      r.busy = null;
+      if (r.has) plan(r, r.fails ? Math.min(30000, 3000 * 2 ** (r.fails - 1)) * (0.7 + Math.random() * 0.6) : 300);
+    })();
+  }
+  return {
+    read, peek, write, merge,
+    has: k => !!R[k]?.has,
+    async boot(pre){ for (const e of await disk.all().catch(() => [])) if (e.k.startsWith(pre) && !R[e.k]?.has) { R[e.k] = { ...rec(e.k), mine: e.mine, base: e.base, srv: e.srv, v: e.v, since: e.since, stamp: e.stamp, has: true, gen: 1 }; plan(R[e.k], 200); } },
+    flush: () => Object.values(R).filter(r => r.has).map(r => { r.fails = 0; return send(r) }),
+    unsent: (ms = 6000) => Object.values(R).filter(r => r.has && Date.now() - r.since > ms).length,
+  };
+}
+function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 것만. 지울 때는 그 사이 새로 쓴 것이 아닌지(stamp) 확인
+  const db = new Promise((ok, no) => { const q = indexedDB.open("hito-safe", 1); q.onupgradeneeded = () => q.result.createObjectStore("q", { keyPath: "k" }); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => no(q.error || Error("막힘")); });
+  db.catch(() => {});
+  const run = async f => { const t = (await db).transaction("q", "readwrite"), s = t.objectStore("q"); let r; f(s, v => r = v); return new Promise((ok, no) => { t.oncomplete = () => ok(r); t.onerror = t.onabort = () => no(t.error || Error("기기 저장 실패")); }); };
+  return {
+    put: e => run(s => s.put(e)),
+    del: (k, stamp) => run(s => { const g = s.get(k); g.onsuccess = () => { if (g.result?.stamp === stamp) s.delete(k); }; }),
+    all: () => run((s, set) => { const g = s.getAll(); g.onsuccess = () => set(g.result); }),
+  };
+}
+// ===== 안전 저장 끝 =====
 (() => {
   const FLAG = "hito.textbook", q = new URLSearchParams(location.search);
   let fromPush = false;   // 알림을 눌러 새로 열렸으면 선택 화면 없이 HiTo로 (새 버전이면 주소가 한 번 더 바뀌어서 잠깐 기억해 둠)
@@ -3816,15 +3917,15 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
     const [c, u, listen, sample] = window.claude?.use ? await Promise.all(["db", "user", "stt", "sample"].map(n => window.claude.use(n))).catch(() => []) : [];
     if (!c || !u) return resolveReady(null);
     const id = await u.id().catch(() => null);
-    const col = "textbook", stCol = `users/${id}/textbook_state`, timers = {}, pending = {};
-    const saving = {}, flush = sub => { clearTimeout(timers[sub]); const v = pending[sub]; if (!v) return; delete pending[sub]; saving[sub] = v; c.collection(stCol).doc(sub).set({ cards: v }).then(() => { if (saving[sub] === v) delete saving[sub] }, () => { if (saving[sub] !== v) return; delete saving[sub]; if (!pending[sub]) { pending[sub] = v; timers[sub] = setTimeout(() => flush(sub), 5000) } }) };   // 저장이 실패하면 5초 뒤 다시
-    addEventListener("pagehide", () => Object.keys(pending).forEach(flush));
-    addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(pending).forEach(flush) });
-    const inkCol = `users/${id}/textbook_ink`, inkT = {}, inkP = {}, inkL = {};   // inkP = 저장 대기, inkL = 저장 중
-    const inkDoc = (sub, key) => (sub + "__" + key).replace(/[^\w가-힣]/g, "_");
-    const inkFlush = k => { clearTimeout(inkT[k]); const s = inkP[k]; if (!s) return; delete inkP[k]; inkL[k] = s; c.collection(inkCol).doc(k).set({ s }).then(() => { if (inkL[k] === s) delete inkL[k] }, () => { if (inkL[k] !== s) return; delete inkL[k]; if (!inkP[k]) { inkP[k] = s; inkT[k] = setTimeout(() => inkFlush(k), 5000) } }) };   // 저장이 실패하면 5초 뒤 다시
-    addEventListener("pagehide", () => Object.keys(inkP).forEach(inkFlush));
-    addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(inkP).forEach(inkFlush) });
+    const col = "textbook", stCol = `users/${id}/textbook_state`, inkCol = `users/${id}/textbook_ink`;
+    const inkDoc = (sub, key) => (sub + "__" + key).replace(/[^\w가-힣]/g, "_"), stK = sub => stCol + "\n" + sub, inkK = x => inkCol + "\n" + x;
+    const safe = hitoSafe(k => {   // 조건부 쓰기(setV)가 없는 저장소(claude.ai)에서는 그냥 씀
+      const i = k.indexOf("\n"), d = c.collection(k.slice(0, i)).doc(k.slice(i + 1));
+      return d.setV ? d : { getV: async () => { const g = await d.get(), x = g.data(); return x === undefined || x === null ? null : { data: x, v: "-" } }, setV: async x => { await d.set(x); return "-" }, set: x => d.set(x) };
+    }, hitoDisk(), { drop: k => k.includes("\n사진_") });
+    if (id) { await safe.boot(`users/${id}/`); navigator.storage?.persist?.().catch(() => {}); }   // 지난번에 못 올린 것부터 이어서
+    addEventListener("pagehide", () => safe.flush()); addEventListener("online", () => safe.flush());
+    addEventListener("visibilitychange", () => safe.flush());
     const idx = id ? await c.collection(col).doc("index").get().catch(() => null) : null;
     if (!idx?.exists || !idx.data()?.subjects?.length){
       try { localStorage.removeItem(FLAG) } catch {}
@@ -3836,23 +3937,24 @@ Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(
       load: sub => c.collection(col).doc(sub).get().then(d => d.data()),
       last: sub => lsSet("hito.textbook.last", sub),
       lastId: () => lsGet("hito.textbook.last"),
-      state: sub => c.collection(stCol).doc(sub).get().then(d => d.data()?.cards || {}).catch(() => ({})),
-      stateGet: async sub => ({ ...(pending[sub] || saving[sub] || (await c.collection(stCol).doc(sub).get()).data()?.cards || {}) }),   // 읽기 실패는 오류 그대로, 저장 대기 중이면 그 값
-      save(sub, cards){ pending[sub] = { ...cards }; clearTimeout(timers[sub]); timers[sub] = setTimeout(() => flush(sub), 800) },
+      state: sub => safe.peek(stK(sub)).then(d => d?.cards || {}).catch(() => ({})),   // 훑어만 봄 (고쳐서 저장할 것은 stateGet)
+      stateGet: async sub => (await safe.read(stK(sub)))?.cards || {},   // 읽기 실패는 오류 그대로
+      save: (sub, cards) => safe.write(stK(sub), { cards }, 800),
       pos: (sub, code) => lsSet("hito.textbook.pos." + sub, code),
       posOf: sub => lsGet("hito.textbook.pos." + sub),
       // 손필기: 카드마다 문서 하나 (s = 획 목록 {c 색, w 굵기, p "x,y,…" 카드 폭 비율 ×10000})
-      ink: (sub, key) => c.collection(inkCol).doc(inkDoc(sub, key)).get().then(d => d.data()?.s || []).catch(() => []),
-      photo: async id => { const u = (await c.collection(inkCol).doc("사진_" + id).get()).data()?.u; if (!u) throw Error("사진 없음"); return u },
-      photoSave: (id, u) => c.collection(inkCol).doc("사진_" + id).set({ u }),
+      ink: true,
+      photo: async id => { const u = (await safe.peek(inkK("사진_" + id)))?.u; if (!u) throw Error("사진 없음"); return u },
+      async photoSave(id, u){ const k = inkK("사진_" + id); if (!await safe.write(k, { u }, 0)) while (safe.has(k)) await new Promise(r => setTimeout(r, 1000)) },   // 기기에 남으면 바로 끝, 못 남기면 서버에 올라갈 때까지
       async photoRead(file){   // 긴 변 1600px JPEG 로 줄임
         const m = await decode(file), w0 = m.width, h0 = m.height, f = Math.min(1, 1600 / Math.max(w0, h0)), cv = document.createElement("canvas");
         cv.width = Math.round(w0 * f); cv.height = Math.round(h0 * f);
         const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(m, 0, 0, cv.width, cv.height);
         return { url: cv.toDataURL("image/jpeg", .8), w: cv.width, h: cv.height };
       },
-      inkGet: async (sub, key) => { const k = inkDoc(sub, key); return inkP[k] || inkL[k] || (await c.collection(inkCol).doc(k).get()).data()?.s || null },   // 없으면 null, 읽기 실패는 오류 그대로
-      inkSave(sub, key, s){ const k = inkDoc(sub, key); inkP[k] = s; clearTimeout(inkT[k]); inkT[k] = setTimeout(() => inkFlush(k), 1200) },
+      inkGet: async (sub, key) => (await safe.read(inkK(inkDoc(sub, key))))?.s || null,   // 없으면 null, 읽기 실패는 오류 그대로
+      inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
+      unsent: () => safe.unsent(), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
       // 말한 내용을 카드 정답과 견주어 빈칸마다 O / △ / X / - (말 안 함) + 짚을 점
@@ -3878,7 +3980,7 @@ notes에는 O가 아닌 칸마다 무엇이 빠졌거나 틀렸는지 15자 안�
 {"ids":[12,40,41]} 형식으로만 답해라.
 <q>${q}</q>
 <cards>${JSON.stringify(list)}</cards>`, { modelTier: "complex", effort: "low", label: "textbook_search" }).catch(() => null))?.ids || [] : null,
-      close(){ Object.keys(pending).forEach(flush); frame?.remove(); frame = null; gate?.remove(); gate = null; showGate(openBook) },
+      close(){ safe.flush(); frame?.remove(); frame = null; gate?.remove(); gate = null; showGate(openBook) },
     };
     resolveReady(ready);
     if (!skip) showGate(openBook);
