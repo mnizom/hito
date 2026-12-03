@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1795846040469">
+<meta name="hito-build" content="1796299509136">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2220,7 +2220,14 @@ body.side #memo { width: calc(220px + max(0px, (100vw - 1360px) / 2) - 24px); }
 body:not(.solo) #sel, body:not(.solo) .nav { display: none; }   /* 공부 홈에서는 과목 선택·카드 번호 이동(‹ 0701 ›) 없음 */
 .card.more { margin-top: 18px; }
 #qv .card { position: relative; }
-body.fixw #qv .card { width: var(--cw); zoom: var(--cz); padding: var(--cpad) !important; font-size: var(--cfs); }   /* 화면 폭이 줄어도 카드는 전체 화면 때 폭 그대로 통째로 줄임: 글줄·손글씨 자리 그대로 (사용자 2026-11-28) */
+body.fixw #view #qv { width: var(--cw); max-width: none; margin: 0 0 var(--cm); padding-left: 12px !important; padding-right: 12px !important; transform: scale(var(--cz)); transform-origin: 0 0; position: relative; z-index: 3; }   /* 카드는 원래 폭 그대로 그리고 통째로 줄임: 글줄·손글씨 자리 그대로 (zoom 은 사파리에서 펜 좌표가 어긋날 수 있어 transform) (사용자 2026-12-03) */
+body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
+@media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
+  body.split:not(.solo) #app { width: 50vw; grid-template-columns: minmax(0, 1fr); }
+  body.split:not(.solo) #side, body.split:not(.solo) #exT, body.split:not(.solo) #olT { display: none; }
+  body.split:not(.solo) #view { grid-column: 1; min-height: 80vh; }
+  body.split.memo:not(.solo) #memo { display: block; left: 50vw; width: auto; }
+}
 #qv .card > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 #inkbar { display: none; position: fixed; left: 0; top: 0; gap: 8px; z-index: 40; }   /* 도구함: 펜을 한 자리에 꾹 누르면 그 자리에 (사용자 2026-11-10) */
 #inkbar.show { display: flex; }
@@ -2242,7 +2249,7 @@ body.fixw #qv .card { width: var(--cw); zoom: var(--cz); padding: var(--cpad) !i
 tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
-</style></head><body>
+</style></head><body class="split">
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span id="dday"></span><span class="l2"><button id="hmT">홈</button><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="flT">흐름</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
@@ -2450,12 +2457,12 @@ function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove(
 function inkOn(box, card) {
   if (!tb.ink) return;
   const cv = document.createElement("canvas"); cv.className = "ink"; box.append(cv);
-  const st = { box, cv, card, strokes: card.ink || [] };
+  const st = { box, cv, card, strokes: card.ink || [] }, U = card.unit || 1;   // U = 좌표 1 이 칸 폭의 몇 배인지 (메모장만 1/3)
   const draw = () => {
     const w = box.offsetWidth, h = box.offsetHeight, r = devicePixelRatio || 1;
     if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + "px"; cv.style.height = h + "px"; }
     const g = cv.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
-    st.strokes.forEach(s => inkStroke(g, s, w));
+    st.strokes.forEach(s => inkStroke(g, s, w * U));
   };
   st.draw = draw; card.inkSt = st;
   const ro = new ResizeObserver(draw); ro.observe(box); if (!card.keep) INK.ros.push(ro);
@@ -2473,9 +2480,9 @@ function inkOn(box, card) {
     if (INK.act !== st) { inkAct(st); INK.penAt = Date.now(); e.preventDefault(); return; }   // 펜으로 한 번 터치해야 이 카드(포스트잇)에 써짐 (사용자 2026-11-10)
     e.preventDefault(); e.stopPropagation(); try { box.setPointerCapture(e.pointerId); } catch {}
     INK.penAt = Date.now();
-    const at_ = ev => { const rc = box.getBoundingClientRect(), w = rc.width || box.offsetWidth; return [(ev.clientX - rc.left) / w, (ev.clientY - rc.top) / w]; };
+    const at_ = ev => { const rc = box.getBoundingClientRect(), w = (rc.width || box.offsetWidth) * U; return [(ev.clientX - rc.left) / w, (ev.clientY - rc.top) / w]; };
     const erase = ev => {
-      const [x, y] = at_(ev), lim = 12 / box.offsetWidth;
+      const [x, y] = at_(ev), lim = 12 / (box.offsetWidth * U);
       const hit = st.strokes.filter(s => { for (let k = 0; k < s.p.length; k += 2) if (Math.hypot(s.p[k] - x, s.p[k + 1] - y) < lim) return true; return false; });
       if (!hit.length) return;
       hit.forEach(s => INK.hist.push({ st, s, del: true, i: st.strokes.indexOf(s) }));
@@ -2483,7 +2490,7 @@ function inkOn(box, card) {
     };
     let s = null;
     if (INK.tool === "erase") erase(e);
-    else { s = { c: INK.color, w: INK_W / box.offsetWidth, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
+    else { s = { c: INK.color, w: INK_W / (box.offsetWidth * U), p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
     const me = INK.cur;
     const move = ev => {
       INK.penAt = Date.now();
@@ -2491,7 +2498,7 @@ function inkOn(box, card) {
       const ce = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = ce.length ? ce : [ev];
       if (!s) { evs.forEach(erase); return; }
       evs.forEach(x => s.p.push(...at_(x)));
-      const g = cv.getContext("2d"), w = box.offsetWidth, n = s.p.length;
+      const g = cv.getContext("2d"), w = box.offsetWidth * U, n = s.p.length;
       g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
       g.beginPath(); g.moveTo(s.p[Math.max(0, n - 2 * evs.length - 2)] * w, s.p[Math.max(1, n - 2 * evs.length - 1)] * w);
       for (let k = Math.max(0, n - 2 * evs.length); k < n; k += 2) g.lineTo(s.p[k] * w, s.p[k + 1] * w);
@@ -3080,9 +3087,9 @@ function setMemo(sub) {
   memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   const pad = document.createElement("div"); pad.id = "memopad"; memoEl.append(pad);
-  const card = { key: "메모", sub: "메모_" + sub, keep: true };
+  const card = { key: "메모", sub: "메모_" + sub, keep: true, unit: 1 / 3 };   // 메모장이 세 배쯤 넓어져도 예전 필기는 쓰던 크기 그대로 왼쪽 위에 (사용자 2026-12-03)
   const grow = () => {
-    const w = pad.offsetWidth || 1, view = memoEl.clientHeight || innerHeight;
+    const w = (pad.offsetWidth || 1) * card.unit, view = memoEl.clientHeight || innerHeight;
     let y = 0; (card.ink || []).forEach(st => { for (let k = 1; k < st.p.length; k += 2) if (st.p[k] > y) y = st.p[k]; });
     const h = Math.max(view, Math.ceil(y * w + view)); if (Math.abs(pad.offsetHeight - h) > 4) pad.style.height = h + "px";
   };
@@ -3239,24 +3246,20 @@ function drawRafl() {
     });
   });
 }
-// 아이패드에서 앱 폭이 줄어도 카드 비율 그대로 (사용자 2026-11-28): 전체 화면일 때 카드 폭·여백·글씨 크기를 방향별로 기억 → 좁아지면 그 폭으로 그리고 통째로 축소
+// 카드 비율 그대로 (사용자 2026-11-28, 반반 화면 2026-12-03): 기준 폭 = 예전 배치(카드 가운데, 옆 칸 220px 씩)에서 전체 화면일 때의 카드 폭. 늘 그 폭으로 그리고 지금 칸에 맞춰 통째로 줄임
 function cardFit() {
   const ot = screen.orientation?.type || (Math.abs(window.orientation || 0) === 90 ? "landscape" : "portrait"), land = String(ot).startsWith("landscape");
-  const fw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), key = "hito.cardW." + (land ? "l" : "p");
-  const cs = getComputedStyle(qv), avail = qv.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const fw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), avail = viewEl.clientWidth;
   if (avail < 100) return;   // 카드 화면이 숨어 있을 때(휴대폰 목차 화면)는 그대로
-  if (innerWidth >= fw - 2) {
-    bc.remove("fixw");
-    const c = qv.querySelector(".card"); if (c) { const p = getComputedStyle(c); lsSet(key, JSON.stringify({ w: avail, pad: p.padding, fs: p.fontSize })); }
-    return;
-  }
-  let rec = null; try { rec = JSON.parse(lsGet(key)) } catch {}
-  if (!rec?.w || rec.w <= avail + 1) { bc.remove("fixw"); return; }
-  qv.style.setProperty("--cw", rec.w + "px"); qv.style.setProperty("--cz", avail / rec.w); qv.style.setProperty("--cpad", rec.pad); qv.style.setProperty("--cfs", rec.fs);
+  if (fw <= 700 || bc.contains("solo")) { bc.remove("fixw"); return; }
+  const w = Math.min(920, fw - (bc.contains("side") ? 440 : 0)) - 40 + 24, z = avail / w, big = fw >= 900 || matchMedia("(min-width: 760px) and (pointer: fine)").matches;
+  const set = (k, v) => { if (qv.style.getPropertyValue(k) !== v) qv.style.setProperty(k, v); };
+  set("--cw", w + "px"); set("--cz", String(z)); set("--cpad", big ? "30px 36px 16px" : "22px 20px 10px"); set("--cfs", big ? "16.5px" : "15.5px");
   bc.add("fixw");
+  set("--cm", Math.round(qv.offsetHeight * (z - 1)) + "px");   // 줄어든 만큼 아래 빈자리 없앰
 }
 { let q = 0; const fit = () => { if (!q) q = requestAnimationFrame(() => { q = 0; cardFit(); }); };
-  new ResizeObserver(fit).observe(qv); new MutationObserver(fit).observe(qv, { childList: true }); addEventListener("orientationchange", fit); }
+  const ro = new ResizeObserver(fit); ro.observe(qv); ro.observe(viewEl); new MutationObserver(fit).observe(qv, { childList: true }); addEventListener("orientationchange", fit); }
 load("공부홈").then(h => {
   if (!h?.subjects?.length) return startSolo();
   home = h;
