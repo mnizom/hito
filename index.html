@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796301445507">
+<meta name="hito-build" content="1796302137866">
   <script type="module" crossorigin src="./assets/index-DAxaUDlm.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2225,6 +2225,25 @@ body:not(.solo) #sel, body:not(.solo) .nav { display: none; }   /* 공부 홈에
 #qv .card { position: relative; }
 body.fixw #view #qv { width: var(--cw); max-width: none; margin: 0 0 var(--cm); padding-left: 12px !important; padding-right: 12px !important; transform: scale(var(--cz)); transform-origin: 0 0; position: relative; z-index: 3; }   /* 카드는 원래 폭 그대로 그리고 통째로 줄임: 글줄·손글씨 자리 그대로 (zoom 은 사파리에서 펜 좌표가 어긋날 수 있어 transform) (사용자 2026-12-03) */
 body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
+#jbar, #jmemo { display: none; }
+@media (min-width: 701px) {   /* JBL 한 문제씩 + 문제 메모장: 카드 위 (사용자 2026-12-03) */
+  body.split:not(.solo) #jbar:not([hidden]) { display: flex; align-items: center; gap: 4px; position: sticky; top: 0; z-index: 4; margin-right: 6px; padding: max(6px, env(safe-area-inset-top)) 6px 6px 16px; background: var(--bg); }   /* 카드를 내려도 문제 줄은 위에 남음 */
+  body.split:not(.solo) #jmemo:not([hidden]) { display: block; padding: 2px 12px 4px 10px; }
+}
+#jprev, #jnext { width: 34px; height: 38px; flex: none; display: grid; place-items: center; color: var(--ink); }
+#jprev:disabled, #jnext:disabled { opacity: .25; }
+#jprev svg, #jnext svg { width: 18px; height: 18px; stroke-width: 2.2; }
+#jno { width: 76px; height: 36px; padding: 0 4px; border: 0; border-radius: 12px; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface); box-shadow: var(--shadow); outline: none; user-select: text; -webkit-user-select: text; }
+#jno:focus { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+#jno.none { box-shadow: inset 0 0 0 1.5px var(--a); }
+#jbar .ex { flex: 1; gap: 8px; padding: 0 0 0 10px; }
+#jbar .ex .c { width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; letter-spacing: 0; }
+#jbar .ex .c:not(.done):not(.again) { background: var(--surface); box-shadow: var(--shadow); }
+#jbar .ex .c.shown { box-shadow: inset 0 0 0 1.5px var(--ink-2); font-size: 15px; }
+#jbar .ex .go { margin-left: 0; width: 40px; height: 36px; color: var(--ink); }
+#jbar .ex .go svg { width: 16px; height: 16px; }
+.jpad { position: relative; height: 190px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.jpad > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 @media (min-width: 701px) {   /* 반반 화면: 왼쪽 절반 카드, 오른쪽 절반 과목 메모장. 목차·JBL 은 자리를 정할 때까지 숨김 — body 의 split 을 빼면 예전 배치 (사용자 2026-12-03) */
   body.split:not(.solo) #app { width: 50vw; grid-template-columns: minmax(0, 1fr); }
   body.split:not(.solo) #side, body.split:not(.solo) #exT, body.split:not(.solo) #olT { display: none; }
@@ -2255,6 +2274,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 </style></head><body class="split">
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span id="dday"></span><span class="l2"><button id="hmT">홈</button><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="flT">흐름</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
+<div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div>
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
 <select id="sel" aria-label="과목"></select>
 <div class="nav"><button id="prev" class="round" aria-label="이전 카드"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="카드 코드"><button id="next" class="round" aria-label="다음 카드"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div>
@@ -2576,7 +2596,7 @@ async function addPhoto(file, st, x, y) {
   const f = await tb.photoRead(file).catch(() => null); if (!f || !st?.box.isConnected) return;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), m = new Image(); m.src = f.url; await m.decode().catch(() => {});
   PICS[id] = { img: m, st: new Set() };
-  const [w, h] = st.view(), z = st.zoom(), vh = Math.min(h, innerHeight / z), f1 = Math.min(1, w * 0.45 / f.w, vh * 0.6 / f.h), iw = f.w * f1, ih = f.h * f1, k = st.px(), o = st.org(), q = st.at({ clientX: x, clientY: y });
+  const [w, h] = st.view(), z = st.zoom(), vh = st.tall ? innerHeight : Math.min(h, innerHeight / z), f1 = Math.min(1, w * 0.45 / f.w, vh * 0.6 / f.h), iw = f.w * f1, ih = f.h * f1, k = st.px(), o = st.org(), q = st.at({ clientX: x, clientY: y });
   const cx = Math.max(iw / 2, Math.min(w - iw / 2, (q[0] - o[0]) * k)), cy = Math.max(ih / 2, Math.min(Math.max(ih / 2, h - ih / 2), (q[1] - o[1]) * k));
   const s = { i: id, c: "", w: 0, wait: true, p: [o[0] + (cx - iw / 2) / k, o[1] + (cy - ih / 2) / k, o[0] + (cx + iw / 2) / k, o[1] + (cy + ih / 2) / k] };
   st.strokes.push(s); INK.hist.push({ st, s }); selSet(st, [s]);   // 바로 옮기고 크기를 바꿀 수 있게 골라 둠
@@ -2914,7 +2934,7 @@ function drawSubs() {
 }
 async function pickSub(s) {
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
-  exsEl.textContent = "";
+  exsEl.textContent = ""; items = []; jblGo(null);
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), tb.state("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
@@ -2922,6 +2942,7 @@ async function pickSub(s) {
   freq = {}; items.forEach(it => new Set(it.c || []).forEach(x => freq[x] = (freq[x] || 0) + 1));
   items.forEach(it => exsEl.append(exRow(it)));
   exsEl.scrollTop = 0;
+  { const k = tb.posOf("공부홈.문항." + s.sub); jblGo(items.find(x => x.k === k) || items[0]); }
   await goTab(s.merged || (tab === "basic" && s.basic) ? "basic" : "deep", false);
 }
 function exRow(it) {   // 기출 한 줄: [번호] 답 · 완료 · 다시 ▶ (JBL 과 카드 별 드롭박스가 같이 씀)
@@ -2931,6 +2952,32 @@ function exRow(it) {   // 기출 한 줄: [번호] 답 · 완료 · 다시 ▶ (
   const go = document.createElement("button"); go.className = "go"; go.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M7 4v16l13-8z\\"/></svg>"; go.setAttribute("aria-label", "연관 카드"); go.onclick = () => openEx(it); row.append(go);
   paintRow(it, row); return row;
 }
+// JBL 한 문제씩 (사용자 2026-12-03): 홈 버튼 아래 ‹ [연도문항번호] › 답 완료 다시 ▶, 그 아래 문항마다 따로인 문제 메모장. 번호는 직접 입력, 마지막 문항은 과목마다 기억
+const jbar = document.getElementById("jbar"), jmemo = document.getElementById("jmemo"), jno = document.getElementById("jno"), jprev = document.getElementById("jprev"), jnext = document.getElementById("jnext"), jcards = {};
+let jit = null;
+function jblGo(it) {
+  jit = it || null; jbar.hidden = jmemo.hidden = !it; jbar.querySelector(".ex")?.remove();
+  if (SEL.st && jmemo.contains(SEL.st.box)) selClear();
+  jmemo.textContent = ""; jno.classList.remove("none"); if (!it) return;
+  const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); jbar.append(row);
+  jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
+  if (!tb.ink) { jmemo.hidden = true; return; }
+  const pad = document.createElement("div"), id = hs.sub + "|" + it.k, card = jcards[id] || (jcards[id] = { key: it.k, sub: "문제_" + hs.sub, keep: true }); pad.className = "jpad"; jmemo.append(pad);
+  const grow = () => {   // 맨 아래 필기 밑에 늘 쓸 자리가 남게 길어짐
+    const w = pad.offsetWidth; if (!w) return;
+    let y = 0; (card.ink || []).forEach(s => { for (let k = 1; k < s.p.length; k += 2) if (s.p[k] > y) y = s.p[k]; });
+    const h = Math.ceil(y * w + 70); if (h > pad.offsetHeight + 2) pad.style.height = h + "px";
+  };
+  inkOn(pad, card); card.onSave = grow;
+  const st = card.inkSt, d0 = st.draw; st.tall = true; st.draw = () => { grow(); d0(); }; st.draw();
+}
+const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblGo(it); };
+jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
+const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
+jno.onfocus = () => jno.select();
+jno.oninput = () => { jno.classList.remove("none"); const it = jfind(); if (it && it !== jit) { jblGo(it); jno.blur(); } };
+jno.onkeydown = e => { if (e.key !== "Enter" || e.isComposing) return; if (jfind()) jno.blur(); else { jno.classList.add("none"); jno.select(); } };
+jno.onblur = () => { jno.classList.remove("none"); if (jit) jno.value = jit.k; };   // 없는 번호면 보던 번호로
 // 카드 오른쪽 위 별: 누르면 카드 오른쪽 공백에 이 카드에 연결된 기출 번호 드롭박스 (사용자 2026-11-23). 펜으로 눌러도 필기 안 됨
 function starCorner(box, c) {
   const n = (c && c.code && freq[c.code]) || 0; if (n < 1) return;
@@ -2987,7 +3034,7 @@ function markHx() {
   if (hxJump && first) { hxJump = false; const f = first; setTimeout(() => scrollTo(0, f.getBoundingClientRect().top + scrollY - innerHeight / 3), 0); }
 }
 function openEx(it) {
-  act = it; hxJump = true;
+  act = it; hxJump = true; if (jit !== it) jblGo(it);   // 카드 별에서 연 기출도 위 문제 줄에
   exsEl.querySelectorAll(".ex.cur").forEach(r => r.classList.remove("cur"));
   const jr = [...exsEl.children].find(r => r.dataset.k === it.k); if (jr) jr.classList.add("cur");
   goTab(hs.merged || (hs.basic && it.b.length) ? "basic" : "deep", true).then(mCard);
@@ -3084,7 +3131,7 @@ viewEl.addEventListener("touchstart", e => {
   sw0 = null;
   if (!bc.contains("flow") || e.touches.length !== 1 || e.defaultPrevented) return;
   const t = e.touches[0];
-  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr")) return;
+  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr, #jbar, #jmemo")) return;
   sw0 = { x: t.clientX, y: t.clientY, at: Date.now() };
 }, { passive: true });
 viewEl.addEventListener("touchend", e => {
