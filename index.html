@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796443181999">
+<meta name="hito-build" content="1796443388213">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2269,6 +2269,12 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar .ex .c.pass { background: var(--ink-2); color: var(--surface); }
 .jq { padding: 0 4px 6px; font-size: 14px; line-height: 1.5; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); }
 .jo { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; border-radius: 10px; text-align: left; font-size: 14px; line-height: 1.4; color: var(--ink); background: transparent; word-break: keep-all; overflow-wrap: anywhere; }
+.jo { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.jo span { flex: 1; min-width: 0; }
+.jox { flex: none; display: flex; gap: 4px; align-self: center; font-style: normal; }
+.jox button { width: 26px; height: 24px; border-radius: 7px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
+.jox button[data-m="O"].on { background: #2f6fdf; color: #fff; }
+.jox button[data-m="X"].on { background: #e5383b; color: #fff; }
 .jo b { flex: none; width: 1.2em; text-align: center; font-weight: 700; color: var(--ink-2); }
 .jo.sel { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .jo.ok { background: rgba(31, 157, 85, .15); } .jo.ok b { color: #1f9d55; }
@@ -3132,7 +3138,7 @@ function drawSubs() {
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
-  exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub);
+  exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub); oxLoad(s.sub);
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
@@ -3178,12 +3184,24 @@ function pickN(it, n) {
 function jPanel(it) {
   jmemo.textContent = ""; const t = chStem[hs.sub]?.[it.k], v = chMap[hs.sub]?.[it.k] || [];
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
-  [1, 2, 3, 4, 5].forEach(n => { const b = document.createElement("button"), i = document.createElement("b"), x = document.createElement("span"); b.className = "jo"; b.dataset.n = n; i.textContent = n; x.textContent = v[n - 1] || ""; b.append(i, x); b.onclick = () => pickN(it, String(n)); jmemo.append(b); });
+  [1, 2, 3, 4, 5].forEach(n => {
+    const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), ox = document.createElement("i"); b.className = "jo"; b.dataset.n = n; b.setAttribute("role", "button"); i.textContent = n; x.textContent = v[n - 1] || ""; ox.className = "jox";
+    ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; c.dataset.m = m; c.setAttribute("aria-label", n + "번 " + m); c.onclick = e => { e.stopPropagation(); oxSet(it, n, m); }; ox.append(c); });
+    b.append(i, x, ox); b.onclick = () => pickN(it, String(n)); jmemo.append(b);
+  });
   jPaint(it);
+}
+// 선지마다 O·X: 답을 고르기 전에 맞다/틀리다를 적어 봄 (사용자 2026-12-05). 상태 "선지OX_<과목>" {문항: "O.X.."}, 같은 것을 다시 누르면 지움
+let oxMap = {}, oxSub = null;
+function oxLoad(sub) { oxSub = sub; oxMap = {}; stateSafe("선지OX_" + sub).then(v => { if (oxSub !== sub) return; oxMap = v || {}; if (jit) jPaint(jit); }); }
+function oxSet(it, n, m) {
+  const a = (oxMap[it.k] || ".....").split(""); a[n - 1] = a[n - 1] === m ? "." : m; const t = a.join("");
+  if (t === ".....") delete oxMap[it.k]; else oxMap[it.k] = t; tb.save("선지OX_" + hs.sub, oxMap); jPaint(it);
 }
 function jPaint(it) {
   const p = picks[it.k], num = p && /^[1-5]$/.test(String(p));
-  jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
+  const ox = oxMap[it.k] || "";
+  jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.querySelectorAll(".jox button").forEach(c => c.classList.toggle("on", ox[n - 1] === c.dataset.m)); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
