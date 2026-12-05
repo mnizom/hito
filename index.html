@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796439992748">
+<meta name="hito-build" content="1796440252276">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3149,8 +3149,9 @@ function jblGo(it) {
   if (qSub !== hs.sub) setQ(hs.sub); else qNow?.go(it.k);
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
-const chMap = {};   // 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
-function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(q => { chMap[sub] = q || {}; chFill(); }, () => { delete chMap[sub]; }); }
+const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
+const chMapNote = 0;   // 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
+function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFill(); }, () => { delete chMap[sub]; }); }
 function chFill() { qNow?.draw(); }
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblTo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
@@ -3558,8 +3559,17 @@ function qText(g, sub, q, X0, Y0, k, w, h, css) {
     g.globalAlpha = 0.35; g.strokeStyle = ink2; g.lineWidth = 1; g.strokeRect(x, y, cw, ch);
     if (far) { g.globalAlpha = far * (now ? 1 : 0.7); g.fillStyle = now ? "#b45309" : ink2; g.textAlign = "center"; g.font = "600 " + Math.min(ch * 0.62, cw * 0.3) + "px " + MEMO_F; g.fillText(no, x + cw / 2, y + ch * 0.53); }
     if (!near) continue;
-    const L = x + QX * k, T = y + QY * k, v = chMap[sub]?.[no];
+    const L = x + QX * k, T = y + QY * k, v = chMap[sub]?.[no], st = chStem[sub]?.[no];
     g.globalAlpha = near; g.textAlign = "left"; g.fillStyle = "#b45309"; g.font = "700 " + 0.019 * k + "px " + MEMO_F; g.fillText(no, L, y + 0.019 * k);
+    if (st) {   // 문제: 번호 옆부터 구분선 위까지. 길면 글씨를 줄여 그 안에 맞춤
+      const id = sub + no + "t"; let l = qLines[id];
+      if (!l || l.t !== st) {
+        const a = document.createElement("canvas").getContext("2d"); a.font = "500 100px " + MEMO_F; let fs = 0.016, o;
+        for (; ; fs *= 0.9) { o = []; const W = 0.93 / fs * 100; String(st).split("\\n").forEach(p => { let b = ""; [...p].forEach(ch => { if (a.measureText(b + ch).width > W && b) { o.push(b); b = ch; } else b += ch; }); o.push(b); }); if ((o.length + 1) * fs * 1.15 <= 0.09 || fs < 0.004) break; }
+        l = qLines[id] = { t: st, l: o, f: fs };
+      }
+      g.fillStyle = ink; g.font = "500 " + l.f * k + "px " + MEMO_F; l.l.forEach((z, n) => g.fillText(z, L + (n ? 0 : 0.07 * k), y + (0.019 + n * l.f * 1.15) * k, (n ? 0.955 : 0.885) * k));
+    }
     g.globalAlpha = near * 0.4; g.beginPath(); g.moveTo(x, T + 0.065 * k); g.lineTo(x + cw, T + 0.065 * k); g.stroke(); g.globalAlpha = near;
     for (let i = 0; i < 5; i++) {
       const m = T + (0.0865 + i * 0.043) * k, t = v && v[i]; g.fillStyle = ink2; g.textAlign = "center"; g.font = "600 " + 0.02 * k + "px " + MEMO_F; g.fillText(i + 1, L + 0.018 * k, m); if (!t) continue;
@@ -4184,7 +4194,7 @@ function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 
       },
       inkGet: async (sub, key) => (await safe.read(inkK(inkDoc(sub, key))))?.s || null,   // 없으면 null, 읽기 실패는 오류 그대로
       inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
-      choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data()?.q || null),
+      choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data() || null),
       unsent: () => safe.unsent(), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
