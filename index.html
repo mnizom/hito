@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796439667883">
+<meta name="hito-build" content="1796439992748">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2160,6 +2160,7 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #qv .lk { display: none; }
 .lkg { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; padding: 5px 11px; border-radius: 8px; background: #fff1e2; color: #b45309; font-size: 15px; font-weight: 600; white-space: nowrap; opacity: .55; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 .lkg.ok { opacity: 1; }
+.shotg { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; transform-origin: 50% 50%; background: #fff center / 100% 100% no-repeat; outline: 1.5px dashed #2f6fdf; opacity: .8; box-shadow: 0 6px 18px rgba(0,0,0,.18); }   /* 카드에서 노트로 끄는 중 */
 .star.sc.on { background: var(--accent-soft); }
 .star.sc.zero { color: var(--ink-2); }
 .cx { float: left; width: 26px; height: 26px; margin: -8px 6px 0 -10px; padding: 0; border-radius: 999px; font-size: 19px; line-height: 24px; text-align: center; color: var(--ink-2); background: none; }   /* 카드 왼쪽 위 닫기 (사용자 2026-11-25) */
@@ -2576,12 +2577,13 @@ function lkCorner(box, c) {   // 카드 오른쪽 위 손잡이: 과목노트로
   });
   box.append(b);
 }
-const SEL = { st: null, items: [], loop: null, drag: false };
-function selSet(st, items, loop) { const o = SEL.st; SEL.st = st; SEL.items = items || []; SEL.loop = loop || null; if (o && o !== st) o.draw(); st?.draw(); }
+const SEL = { st: null, items: [], loop: null, drag: false, shot: null };   // shot = 카드에서 올가미로 두른 내용 {p 자리(카드 좌표), url 그림, r 화면 px}
+function selSet(st, items, loop, shot) { const o = SEL.st; SEL.st = st; SEL.items = items || []; SEL.loop = loop || null; SEL.shot = shot || null; if (o && o !== st) o.draw(); st?.draw(); }
 const selClear = () => { if (SEL.st) selSet(null); };
+const selAll = () => SEL.shot ? SEL.items.concat([{ p: SEL.shot.p }]) : SEL.items;
 function selRange(items) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; items.forEach(s => { for (let k = 0; k < s.p.length; k += 2) { a = Math.min(a, s.p[k]); c = Math.max(c, s.p[k]); b = Math.min(b, s.p[k + 1]); d = Math.max(d, s.p[k + 1]); } }); return [a, b, c, d]; }
 function selBox(st) {   // 화면 안 px: 네모, 크기·지우기 손잡이 자리
-  const r = selRange(SEL.items), k = st.px(), o = st.org(), [w, h] = st.view(), z = st.zoom(), m = 8 / z, min = 48 / z;
+  const r = selRange(selAll()), k = st.px(), o = st.org(), [w, h] = st.view(), z = st.zoom(), m = 8 / z, min = 48 / z;
   let a = (r[0] - o[0]) * k - m, b = (r[1] - o[1]) * k - m, c = (r[2] - o[0]) * k + m, d = (r[3] - o[1]) * k + m;
   if (c - a < min) { const x = (min - c + a) / 2; a -= x; c += x; } if (d - b < min) { const x = (min - d + b) / 2; b -= x; d += x; }
   const e = 14 / z, hx = Math.max(e, Math.min(c, w - e)); let y0 = Math.max(e, Math.min(b, h - e)), y1 = Math.max(e, Math.min(d, h - e));
@@ -2592,10 +2594,10 @@ function selDraw(st, g) {
   if (SEL.st !== st) return;
   const r = devicePixelRatio || 1, z = st.zoom(); g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.lineWidth = 1.4 / z; g.strokeStyle = "#2f6fdf"; g.setLineDash([6 / z, 5 / z]); g.lineCap = "butt";
   if (SEL.loop) { const k = st.px(), o = st.org(), p = SEL.loop; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo((p[i] - o[0]) * k, (p[i + 1] - o[1]) * k); g.stroke(); }
-  if (SEL.items.length) {
+  if (SEL.items.length || SEL.shot) {
     const q = selBox(st);
     if (q.on) {
-      g.strokeRect(q.a, q.b, q.c - q.a, q.d - q.b); g.setLineDash([]); g.lineCap = "round"; g.lineWidth = 1.8 / z;
+      g.strokeRect(q.a, q.b, q.c - q.a, q.d - q.b); g.setLineDash([]); if (!SEL.items.length) { g.restore(); return; } g.lineCap = "round"; g.lineWidth = 1.8 / z;
       const dot = (y, col) => { g.fillStyle = col; g.beginPath(); g.arc(q.hx, y, 11 / z, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.beginPath(); };
       const t = 4 / z, x = q.hx;
       dot(q.y0, "#e5383b"); g.moveTo(x - t, q.y0 - t); g.lineTo(x + t, q.y0 + t); g.moveTo(x + t, q.y0 - t); g.lineTo(x - t, q.y0 + t); g.stroke();
@@ -2605,10 +2607,10 @@ function selDraw(st, g) {
   g.restore();
 }
 function selHit(st, ev) {
-  if (SEL.st !== st || !SEL.items.length) return "";
+  if (SEL.st !== st || !(SEL.items.length || SEL.shot)) return "";
   const q = selBox(st); if (!q.on) return "";
   const p = st.at(ev), k = st.px(), o = st.org(), x = (p[0] - o[0]) * k, y = (p[1] - o[1]) * k, R = 18 / st.zoom(), d0 = Math.hypot(x - q.hx, y - q.y0), d1 = Math.hypot(x - q.hx, y - q.y1);
-  if (Math.min(d0, d1) < R) return d0 < d1 ? "del" : "size";
+  if (SEL.items.length && Math.min(d0, d1) < R) return d0 < d1 ? "del" : "size";
   return x > q.a && x < q.c && y > q.b && y < q.d ? "move" : "";
 }
 const selTouch = s => { s.n = -1; s.b = null; s.d = true; };   // 자리가 바뀐 획: 그림 경로·범위 다시, 저장할 묶음 표시
@@ -2630,11 +2632,18 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
     selClear(); inkSave(st); return true;
   }
   SEL.drag = true; try { st.box.setPointerCapture(e.pointerId); } catch {}
-  const from = items.map(s => ({ s, p: s.p.slice(), w: s.w })), R = selRange(items), p0 = st.at(e), id = e.pointerId; let moved = false, raf = 0;
+  const from = items.map(s => ({ s, p: s.p.slice(), w: s.w })), R = selRange(items.length ? items : selAll()), p0 = st.at(e), id = e.pointerId, shot = SEL.shot, card = st.fixed && st.box.closest("#qv"); let moved = false, raf = 0, tgt = null, gh = null;
+  const back = () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; selTouch(f.s); });
   const move = ev => {
     if (ev.pointerId !== id) return; INK.penAt = Date.now();
     const p = st.at(ev); let dx = p[0] - p0[0], dy = p[1] - p0[1];
     if (!moved && Math.hypot(dx, dy) * st.px() * st.zoom() < 3) return; moved = true;
+    if (card && h === "move") {   // 카드에서 노트 위로 끌면 노트에 복사 (카드 필기는 제자리)
+      tgt = noteAt(ev);
+      if (tgt) { if (!gh) { gh = shotGhost(st, items, shot); back(); st.draw(); } gh.style.transform = "translate(" + ev.clientX + "px," + ev.clientY + "px) translate(-50%,-50%) scale(" + gh._f(tgt) + ")"; return; }
+      if (gh) { gh.remove(); gh = null; }
+      if (!items.length) return;
+    }
     if (h === "move") {
       if (st.fixed) { const k = st.px(), [w, hh] = st.view(), cx = (R[0] + R[2]) / 2, cy = (R[1] + R[3]) / 2; dx = Math.max(-cx, Math.min(w / k - cx, dx)); dy = Math.max(-cy, Math.min(hh / k - cy, dy)); }   // 카드 밖으로 잃어버리지 않게
       if (st.limit) { dx = Math.max(-R[0], Math.min(st.limit - R[2], dx)); dy = Math.max(-R[1], Math.min(st.limitY - R[3], dy)); }
@@ -2648,8 +2657,10 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
   const up = ev => {
     if (ev.pointerId !== id) return;
     ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => st.box.removeEventListener(n, i ? up : move));
-    SEL.drag = false; INK.penAt = Date.now();
+    SEL.drag = false; INK.penAt = Date.now(); if (gh) { gh.remove(); gh = null; }
+    if (tgt) { back(); st.draw(); if (ev.type === "pointerup") shotDrop(st, items, shot, tgt, ev); return; }
     if (!moved) { if (h === "move" && ev.type === "pointerup" && items.length === 1 && items[0].l && (ev.pointerType !== "pen" || INK.tool !== "lasso")) { selClear(); lkOpen(items[0]); } return; }   // 막 놓은 제목을 그대로 누르면 카드 열기
+    if (!items.length) return;
     INK.hist.push({ st, undo: () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; selTouch(f.s); }) });
     st.draw(); inkSave(st);
   };
@@ -2675,9 +2686,89 @@ function lasso(st, e) {   // 펜으로 둘러 그리기. 절반 넘게 들어온
       if (solid(s)) return inside((s.p[0] + s.p[2]) / 2, (s.p[1] + s.p[3]) / 2);
       let n = 0; for (let k = 0; k < s.p.length; k += 2) if (inside(s.p[k], s.p[k + 1])) n++; return n * 4 >= s.p.length;
     });
-    if (hit.length) selSet(st, hit); else selClear();
+    const box = st.fixed && Math.max(r[2] - r[0], r[3] - r[1]) * px >= 10 && st.box.closest("#qv") ? st.box : null;
+    if (!box) { if (hit.length) selSet(st, hit); else selClear(); return; }
+    const B = box.getBoundingClientRect(), W = B.width, poly = p.map((v, i) => i % 2 ? B.top + v * W : B.left + v * W), sh = { p: r };
+    selSet(st, hit, null, sh);
+    cardShot(box, poly).then(o => { if (SEL.shot !== sh) return; if (!o) { if (hit.length) selSet(st, hit); else selClear(); return; } Object.assign(sh, o, { p: [(o.r[0] - B.left) / W, (o.r[1] - B.top) / W, (o.r[2] - B.left) / W, (o.r[3] - B.top) / W] }); st.draw(); });
   };
   ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => st.box.addEventListener(n, i ? up : move));
+}
+// 카드 내용 뜨기 (사용자 2026-12-05): 올가미 안에 가운데가 들어온 글자·그림만, 화면에 놓인 자리 그대로 캔버스에 다시 그림 (웹 글꼴 그대로, 사파리에서 막히는 방법 안 씀)
+const SHOT_SKIP = "canvas, button, input, textarea, select, .lk, .star, .ctl, .crumb, .hxn, .exdd, .mode, .wr";
+async function cardShot(box, poly) {
+  const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) if ((poly[i + 1] > y) !== (poly[j + 1] > y) && x < (poly[j] - poly[i]) * (y - poly[i + 1]) / (poly[j + 1] - poly[i + 1]) + poly[i]) c = !c; return c; };
+  const PB = selRange([{ p: poly }]), B = box.getBoundingClientRect(), z = B.width / (box.offsetWidth || 1), ops = [], wait = [], U = [Infinity, Infinity, -Infinity, -Infinity];
+  const grow = r => { U[0] = Math.min(U[0], r.left); U[1] = Math.min(U[1], r.top); U[2] = Math.max(U[2], r.right); U[3] = Math.max(U[3], r.bottom); };
+  const mid = r => inside((r.left + r.right) / 2, (r.top + r.bottom) / 2), near = r => r.right > PB[0] && r.left < PB[2] && r.bottom > PB[1] && r.top < PB[3];
+  const see = c => { const m = /rgba?\\(([^)]+)\\)/.exec(c); if (!m) return c && c !== "transparent"; const a = m[1].split(",").map(parseFloat); return a.length < 4 || a[3] > 0.01; };
+  const mg = document.createElement("canvas").getContext("2d"), font = cs => cs.fontStyle + " " + cs.fontWeight + " " + parseFloat(cs.fontSize) * z + "px " + cs.fontFamily;
+  const base = (f, r) => { mg.font = f; const m = mg.measureText("가Ag"), a = m.fontBoundingBoxAscent || m.actualBoundingBoxAscent || r.height * 0.8, d = m.fontBoundingBoxDescent || m.actualBoundingBoxDescent || r.height * 0.2; return r.top + (r.height - a - d) / 2 + a; };
+  const text = (t, f, col, r, deco) => { const y = base(f, r); ops.push(g => { g.font = f; g.fillStyle = col; g.textBaseline = "alphabetic"; g.fillText(t, r.left, y); if (deco) { g.fillRect(r.left, /line-through/.test(deco) ? y - parseFloat(f.split("px")[0].split(" ").pop()) * 0.3 : y + 1.5, r.width, Math.max(0.8, z)); } }); };
+  const firstRect = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const m = /\\S/.exec(n.data); if (!m) continue; const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + 1); const r = rg.getClientRects()[0]; if (r) return r; } return null; };
+  const walk = el => {
+    if (el.matches(SHOT_SKIP)) return;
+    const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return;
+    const rects = [...el.getClientRects()].filter(near);
+    if (el !== box && see(cs.backgroundColor) && !/255, 196, 0/.test(cs.backgroundColor)) rects.forEach(r => { const c = cs.backgroundColor; ops.push(g => { g.fillStyle = c; g.fillRect(r.left, r.top, r.width, r.height); }); });   // 근거 형광은 뺌
+    if (el !== box) [["Top", r => [r.left, r.top, r.right, r.top]], ["Bottom", r => [r.left, r.bottom, r.right, r.bottom]], ["Left", r => [r.left, r.top, r.left, r.bottom]], ["Right", r => [r.right, r.top, r.right, r.bottom]]].forEach(([k, f]) => {
+      const w = parseFloat(cs["border" + k + "Width"]) * z, c = cs["border" + k + "Color"]; if (!w || cs["border" + k + "Style"] === "none" || !see(c)) return;
+      rects.forEach(r => { const [a, b, c2, d] = f(r); ops.push(g => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d); g.stroke(); }); });
+    });
+    if (el.tagName === "IMG") { const r = el.getBoundingClientRect(); if (near(r) && el.naturalWidth) { const v = { left: Math.max(r.left, PB[0]), top: Math.max(r.top, PB[1]), right: Math.min(r.right, PB[2]), bottom: Math.min(r.bottom, PB[3]) }; if (mid(v)) { grow(v); let x = r.left, y = r.top, w = r.width, h = r.height; if (cs.objectFit === "contain") { const f = Math.min(w / el.naturalWidth, h / el.naturalHeight); x += (w - el.naturalWidth * f) / 2; y += (h - el.naturalHeight * f) / 2; w = el.naturalWidth * f; h = el.naturalHeight * f; } ops.push(g => g.drawImage(el, x, y, w, h)); } } return; }
+    if (el.tagName.toLowerCase() === "svg") {   // 그림: 계산된 모양을 속성으로 옮겨 그림 파일로 만들어 그림
+      const r = el.getBoundingClientRect(); if (!near(r)) return; const v = { left: Math.max(r.left, PB[0]), top: Math.max(r.top, PB[1]), right: Math.min(r.right, PB[2]), bottom: Math.min(r.bottom, PB[3]) }; if (!mid(v)) return; grow(v);
+      const c = el.cloneNode(true), a = [el, ...el.querySelectorAll("*")], b = [c, ...c.querySelectorAll("*")];
+      a.forEach((x, i) => { const q = getComputedStyle(x); b[i].setAttribute("style", ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "text-anchor", "dominant-baseline", "visibility", "display"].map(k => k + ":" + q.getPropertyValue(k)).join(";") + ";font-family:" + q.fontFamily + ",Apple SD Gothic Neo,sans-serif"); });
+      c.setAttribute("width", r.width / z); c.setAttribute("height", r.height / z); c.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const m = new Image(); wait.push(new Promise(ok => { m.onload = m.onerror = ok; })); m.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c));
+      ops.push(g => { if (m.naturalWidth) g.drawImage(m, r.left, r.top, r.width, r.height); }); return;
+    }
+    const pc = getComputedStyle(el, "::before"), pt = (pc.content.match(/"([^"]*)"/g) || []).map(x => x.slice(1, -1)).join("");
+    if (pt && pc.display !== "none") { const r0 = firstRect(el); if (r0 && mid(r0)) { const f = font(pc); mg.font = f; const w = (parseFloat(pc.width) || mg.measureText(pt).width / z) * z + (parseFloat(pc.marginRight) || 0) * z, rr = { left: r0.left - w, top: r0.top, right: r0.left, bottom: r0.bottom, width: w, height: r0.height }; grow(rr); text(pt, f, pc.color, rr); } }
+    el.childNodes.forEach(n => {
+      if (n.nodeType === 1) return walk(n);
+      if (n.nodeType !== 3 || !see(cs.color)) return;
+      const f = font(cs), deco = /underline|line-through/.test(cs.textDecorationLine) ? cs.textDecorationLine : "", re = /\\S+/g; let m;
+      while ((m = re.exec(n.data))) {
+        const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rs = [...rg.getClientRects()].filter(r => r.width > 0);
+        if (rs.length === 1) { if (mid(rs[0])) { grow(rs[0]); text(m[0], f, cs.color, rs[0], deco); } continue; }
+        for (let i = 0; i < m[0].length; i++) { rg.setStart(n, m.index + i); rg.setEnd(n, m.index + i + 1); const r = rg.getClientRects()[0]; if (r && mid(r)) { grow(r); text(m[0][i], f, cs.color, r, deco); } }
+      }
+    });
+  };
+  walk(box); if (!(U[2] > U[0])) return null;
+  await Promise.all(wait);
+  const pd = 6 * z; U[0] = Math.max(B.left, U[0] - pd); U[1] = Math.max(B.top, U[1] - pd); U[2] = Math.min(B.right, U[2] + pd); U[3] = Math.min(B.bottom, U[3] + pd);
+  const w = U[2] - U[0], h = U[3] - U[1], S = Math.min(4, 2400 / w, 2400 / h), cv = document.createElement("canvas"); cv.width = Math.round(w * S); cv.height = Math.round(h * S);
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.setTransform(S, 0, 0, S, -U[0] * S, -U[1] * S); g.beginPath(); g.rect(U[0], U[1], w, h); g.clip();
+  ops.forEach(o => { try { o(g); } catch {} });
+  let url = cv.toDataURL("image/png"); if (url.length > 700000) url = cv.toDataURL("image/jpeg", 0.9);
+  return { url, r: U, w: cv.width, h: cv.height };
+}
+const noteAt = ev => [qNow, memoNow].find(n => { if (!n?.box.isConnected) return false; const r = n.box.getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; }) || null;
+function shotPlace(st, items, shot, tgt) {   // 화면 px 네모 U, 노트에서 줄일 배율 f
+  const B = st.box.getBoundingClientRect(), W = B.width, U = shot?.r ? shot.r.slice() : [Infinity, Infinity, -Infinity, -Infinity];
+  if (items.length) { const r = selRange(items); U[0] = Math.min(U[0], B.left + r[0] * W); U[1] = Math.min(U[1], B.top + r[1] * W); U[2] = Math.max(U[2], B.left + r[2] * W); U[3] = Math.max(U[3], B.top + r[3] * W); }
+  const w = U[2] - U[0] || 1, h = U[3] - U[1] || 1, [vw, vh] = tgt.view(), k = tgt.px(), cell = tgt === qNow ? (QW * k < 0.45 * vw ? [QW * k, QH * k] : null) : MEMO_W[1] * k < 0.45 * Math.min(vw, vh) ? [MEMO_W[1] * k, MEMO_H[1] * k] : null;   // 전체를 보고 있으면 놓는 칸 하나(중단원 칸, 문항 칸)에 맞춤
+  const [cw, ch] = cell || [vw, vh]; return { B, W, U, w, h, f: Math.min(1, 0.9 * cw / w, 0.9 * ch / h) };
+}
+function shotGhost(st, items, shot) {
+  const gh = document.createElement("div"), B = st.box.getBoundingClientRect(); gh.className = "shotg";
+  const U = shot?.r || (() => { const r = selRange(items); return [B.left + r[0] * B.width, B.top + r[1] * B.width, B.left + r[2] * B.width, B.top + r[3] * B.width]; })();
+  gh.style.width = U[2] - U[0] + "px"; gh.style.height = U[3] - U[1] + "px"; if (shot?.url) gh.style.backgroundImage = "url(" + JSON.stringify(shot.url) + ")";
+  gh._f = tgt => shotPlace(st, items, shot, tgt).f; document.body.append(gh); return gh;
+}
+function shotDrop(st, items, shot, tgt, ev) {   // 노트에 복사: 카드 내용 그림 + 그 위 필기 (카드는 그대로)
+  const { B, W, U, w, h, f } = shotPlace(st, items, shot, tgt), k = tgt.px(), P = tgt.at(ev), sw = w * f / k, sh = h * f / k;
+  const X = Math.max(0, Math.min(tgt.limit - sw, P[0] - sw / 2)), Y = Math.max(0, Math.min(tgt.limitY - sh, P[1] - sh / 2)), to = (x, y) => [X + (x - U[0]) * f / k, Y + (y - U[1]) * f / k], add = [];
+  if (shot?.url) {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), m = new Image(); m.src = shot.url; PICS[id] = { img: m, st: new Set() }; m.decode?.().then(() => tgt.draw(), () => {});
+    const s = { i: id, c: "", w: 0, wait: true, p: [...to(shot.r[0], shot.r[1]), ...to(shot.r[2], shot.r[3])] }; add.push(s);
+    const send = () => tb.photoSave(id, shot.url).then(() => { delete s.wait; inkSave(tgt); }, () => setTimeout(send, 5000)); send();
+  }
+  items.forEach(s => { const n = { ...s, p: s.p.map((v, i) => i % 2 ? 0 : 0) }; delete n.b; delete n.path; delete n.n; delete n.k; delete n.d; n.p = []; for (let i = 0; i < s.p.length; i += 2) n.p.push(...to(B.left + s.p[i] * W, B.top + s.p[i + 1] * W)); n.w = s.w * W * f / k; add.push(n); });
+  tgt.strokes.push(...add); INK.hist.push({ st: tgt, undo: () => { tgt.strokes = tgt.strokes.filter(x => !add.includes(x)); } }); inkAct(tgt); selSet(tgt, add); inkSave(tgt);
 }
 async function addPhoto(file, st, x, y) {
   const f = await tb.photoRead(file).catch(() => null); if (!f || !st?.box.isConnected) return;
