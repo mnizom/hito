@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796440252276">
+<meta name="hito-build" content="1796441052984">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2241,13 +2241,13 @@ body.fixw #view #qv { width: var(--cw); max-width: none; margin: 0 0 var(--cm); 
 body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar, #jmemo { display: none; }
 @media (min-width: 701px) {   /* JBL 한 문제씩 + 문제 메모장: 오른쪽 위, 무한 캔버스 위 (사용자 2026-12-03). 메모장은 높이 고정, 길어지면 안에서 스크롤 → 캔버스 자리가 안 움직임 */
-  body.split { --jt: max(8px, env(safe-area-inset-top)); --hv: calc(100dvh - var(--jt) - 12px); --rw: min(calc(50vw - 12px), calc(var(--hv) - 198px)); --lx: calc(100vw - 12px - var(--rw)); --qh: min(calc(var(--hv) - var(--rw) - 8px), calc(var(--rw) * 0.6)); --jb: calc(var(--jt) + 44px); --jh: 38px; --hh: 0px; }   /* 왼쪽 = 머리줄 ▸ 문제 줄(--jb) ▸ 카드, 오른쪽 = 문제노트(--qh) ▸ 정사각형 과목노트(한 변 --rw) (사용자 2026-12-05). --hh = 왼쪽 위 고정된 부분 높이 */
-  body.split:not(.solo):has(#jbar:not([hidden])) { --hh: calc(var(--jb) + var(--jh) + 6px); }
-  body.split:not(.solo):has(#jbar:not([hidden]))::before { content: ""; position: fixed; left: 0; top: 0; width: calc(var(--lx) - 3px); height: var(--hh); background: var(--bg); z-index: 4; }   /* 카드가 문제 줄 뒤로 올라가도 안 비치게 */
+  body.split { --jt: max(8px, env(safe-area-inset-top)); --lx: 50vw; --jb: calc(var(--jt) + 44px); --jh: 38px; --hh: 0px; }   /* 왼쪽 = 머리줄 ▸ 문제 줄(--jb) ▸ 문제·선지(#jmemo) ▸ 카드, 오른쪽 = 과목노트만 화면 높이 끝까지 (사용자 2026-12-05). --hh = 왼쪽 위 고정된 부분 높이 (JS 가 --jhh 로 잼) */
+  body.split:not(.solo):has(#jbar:not([hidden])) { --hh: var(--jhh, calc(var(--jb) + var(--jh) + 6px)); }
+  body.split:not(.solo):has(#jbar:not([hidden]))::before { content: ""; position: fixed; left: 0; top: 0; width: calc(var(--lx) - 3px); height: var(--hh); background: var(--bg); z-index: 4; }   /* 카드가 문제 뒤로 올라가도 안 비치게 */
   body.split:not(.solo):has(#jbar:not([hidden])) #hd { position: fixed; left: 0; top: 0; width: var(--lx); z-index: 5; padding: var(--jt) 12px 0 22px; }
   body.split:not(.solo) #jbar:not([hidden]) { display: flex; align-items: center; gap: 4px; position: fixed; left: 12px; width: calc(var(--lx) - 24px); top: var(--jb); height: var(--jh); z-index: 5; }
-  body.split:not(.solo) #jmemo:not([hidden]) { display: block; position: fixed; left: var(--lx); width: var(--rw); top: var(--jt); height: var(--qh); z-index: 4; overflow: hidden; border-radius: 5px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent), var(--shadow); }
-  body.split.memo:not(.solo) #memo { top: calc(var(--jt) + var(--qh) + 8px); bottom: auto; height: var(--rw); border-radius: 5px; }
+  body.split:not(.solo) #jmemo:not([hidden]) { display: block; position: fixed; left: 12px; width: calc(var(--lx) - 24px); top: calc(var(--jb) + var(--jh) + 6px); max-height: 44vh; z-index: 5; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 10px 10px 8px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 35%, transparent); }
+  body.split.memo:not(.solo) #memo { top: var(--jt); bottom: 12px; height: auto; border-radius: 5px; }
   body.split:not(.solo) #app { padding-top: var(--hh); }
   body.split:not(.solo):has(#qv .card.more) #app { padding-bottom: 45vh; }   /* 여러 장일 때 마지막 카드도 문제 줄 바로 아래까지 올라오게 */
   body.split:not(.solo) #hd .l { max-width: calc(var(--lx) - 18px); }
@@ -2262,6 +2262,13 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #jbar .ex .c { width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; letter-spacing: 0; }
 #jbar .ex .c:not(.done):not(.again) { background: var(--surface); box-shadow: var(--shadow); }
 #jbar .ex .c.shown { box-shadow: inset 0 0 0 1.5px var(--ink-2); font-size: 15px; }
+#jbar .ex .c.pass { background: var(--ink-2); color: var(--surface); }
+.jq { padding: 0 4px 6px; font-size: 14px; line-height: 1.5; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); }
+.jo { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; border-radius: 10px; text-align: left; font-size: 14px; line-height: 1.4; color: var(--ink); background: transparent; word-break: keep-all; overflow-wrap: anywhere; }
+.jo b { flex: none; width: 1.2em; text-align: center; font-weight: 700; color: var(--ink-2); }
+.jo.sel { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.jo.ok { background: rgba(31, 157, 85, .15); } .jo.ok b { color: #1f9d55; }
+.jo.bad { background: rgba(229, 56, 59, .13); } .jo.bad b { color: #e5383b; }
 #jbar .ex .go { margin-left: 0; width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--surface); background: var(--ink); }
 #jbar > [hidden] { display: none; }
 #jbar #subdd { flex: 0 1 auto; min-width: 0; max-width: none; height: 36px; margin-right: 4px; }
@@ -3141,18 +3148,34 @@ let jit = null, hxOn = false;   // hxOn = 해설을 켜 둠: 문제를 넘기면
 const jblTo = it => { jblGo(it); if (!hxOn) return; qv.querySelectorAll(".hxn").forEach(e => e.remove()); qv.querySelectorAll(".hx-a, .hx-o").forEach(e => e.classList.remove("hx-a", "hx-o")); openEx(it); };   // 앞 문제의 근거 표시는 지움 (연결 카드가 없는 문제에서 안 남게)
 function jblGo(it) {
   jit = it || null; jmemo.hidden = !it; jbar.hidden = false; jprev.hidden = jno.hidden = jnext.hidden = !it; jbar.querySelector(".ex")?.remove();
-  jno.classList.remove("none"); if (!it) return setQ();
+  jno.classList.remove("none"); if (!it) return;
   const i = items.indexOf(it), row = exRow(it); row.querySelector("b").remove(); row.querySelector(".go").textContent = "해설"; row.querySelector(".go").setAttribute("aria-label", "해설"); jnext.after(row);
   { const g = row.querySelector(".go"), p = () => { g.classList.toggle("on", hxOn); g.setAttribute("aria-pressed", hxOn); }; p(); g.onclick = () => { if (hxOn && act === it && olSel.some(j => (it.c || []).includes(deck[j]?.code))) hxOn = false; else { hxOn = true; openEx(it); } p(); }; }   // 켠 채로 다른 카드를 보다가 누르면 해설로 돌아옴
   jno.value = it.k; jprev.disabled = i < 1; jnext.disabled = i >= items.length - 1; tb.pos("공부홈.문항." + hs.sub, it.k);
-  if (!tb.ink) { jmemo.hidden = true; return; }
-  if (qSub !== hs.sub) setQ(hs.sub); else qNow?.go(it.k);
+  { const c = document.createElement("button"); c.className = "c"; c.dataset.m = "p"; c.textContent = "패스"; c.onclick = () => { if (picks[it.k] !== "p") pickN(it, "p"); jblStep(1); }; row.querySelector(".go").before(c); paintRow(it, row); }   // 패스: 표시하고 다음 문제로
+  jPanel(it);
+}
+// 문제 풀기 (사용자 2026-12-05): 문제 줄 아래에 문제와 선지 1~5. 선지를 누르면 그 번호로 답함 = 맞으면 완료, 틀리면 다시 (picks 에 번호), 정답은 초록. 같은 번호를 다시 누르면 취소
+function pickN(it, n) {
+  if (picks[it.k] === n) delete picks[it.k]; else picks[it.k] = n;
+  tb.save("기출_" + hs.sub, picks); solvedMark(hs.sub + "|" + it.k, picks[it.k]);
+  document.querySelectorAll(".ex").forEach(r => { if (r.dataset.k === it.k) paintRow(it, r); }); if (jit === it) jPaint(it);
+}
+function jPanel(it) {
+  jmemo.textContent = ""; const t = chStem[hs.sub]?.[it.k], v = chMap[hs.sub]?.[it.k] || [];
+  if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
+  [1, 2, 3, 4, 5].forEach(n => { const b = document.createElement("button"), i = document.createElement("b"), x = document.createElement("span"); b.className = "jo"; b.dataset.n = n; i.textContent = n; x.textContent = v[n - 1] || ""; b.append(i, x); b.onclick = () => pickN(it, String(n)); jmemo.append(b); });
+  jPaint(it);
+}
+function jPaint(it) {
+  const p = picks[it.k], num = p && /^[1-5]$/.test(String(p));
+  jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
-const chMapNote = 0;   // 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
+// chMap = 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
 function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFill(); }, () => { delete chMap[sub]; }); }
-function chFill() { qNow?.draw(); }
+function chFill() { if (jit) jPanel(jit); }
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblTo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
 const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
@@ -3186,7 +3209,7 @@ function paintRow(it, row) {   // 답 = 누르면 정답 번호, 완료 = 청록
   row.querySelectorAll(".c").forEach(c => {
     const m = c.dataset.m;
     if (m === "ans") c.textContent = c.classList.contains("shown") ? String(it.a).replace(/\\s+/g, "") : c.dataset.t;
-    c.classList.toggle("done", m === "o" && mk === "o"); c.classList.toggle("again", m === "x" && mk === "x");
+    c.classList.toggle("done", m === "o" && mk === "o"); c.classList.toggle("again", m === "x" && mk === "x"); c.classList.toggle("pass", m === "p" && picks[it.k] === "p");
   });
 }
 function choose(it, m) {
@@ -3307,7 +3330,8 @@ async function srRun() {
 // 손가락으로 카드를 옆으로 밀면 이전·다음 카드 (애플펜슬은 그대로 필기). 여러 장이면 민 카드만 제자리에서 바뀜 (사용자 2026-12-03, 흐름 버튼 없앰)
 let sw0 = null;
 const viewEl = document.getElementById("view");
-const headH = () => Math.max(20, document.body.classList.contains("split") && !document.body.classList.contains("solo") && innerWidth > 700 && !jbar.hidden ? jbar.getBoundingClientRect().bottom + 10 : 0);   // 왼쪽 위에 고정된 문제 줄까지의 높이
+const headH = () => Math.max(20, document.body.classList.contains("split") && !document.body.classList.contains("solo") && innerWidth > 700 && !jbar.hidden ? (jmemo.hidden ? jbar : jmemo).getBoundingClientRect().bottom + 10 : 0);   // 왼쪽 위에 고정된 문제 줄·문제까지의 높이
+new ResizeObserver(() => { const b = !jmemo.hidden && jmemo.offsetHeight ? jmemo.getBoundingClientRect().bottom + 8 : 0; if (b) document.body.style.setProperty("--jhh", b + "px"); else document.body.style.removeProperty("--jhh"); }).observe(jmemo);
 function swipeCard(k, d) {
   if (!olSel.length) { const j = step(d); if (j >= 0) show(j); return; }   // 다 닫은 빈 화면
   let j = olSel[k]; do j = step(d, j); while (j >= 0 && olSel.includes(j));   // 이미 열려 있는 카드는 건너뜀
@@ -3596,7 +3620,7 @@ function memoWrap(t) {   // 칸 가운데 제목: 칸 폭에 맞는 글씨 크�
 }
 // q = {C 열 수, k [문항번호…]} 가 있으면 선지판 (qText 가 그림), 없으면 과목노트
 function memoMake(sub, q) {
-  const PL = q ? q.C * QW : MEMO_L, ZM = q ? 24 : MEMO_Z, docKey = k => +k ? "메모" + (+k + 1) : "메모", posKey = (q ? "선지자리." : "메모자리2.") + sub; let PH = q ? Math.ceil(q.k.length / q.C) * QH : MEMO_L;   // PL·PH = 종이 가로·세로
+  const PL = q ? q.C * QW : MEMO_L, ZM = q ? 24 : MEMO_Z, docKey = k => +k ? "메모" + (+k + 1) : "메모", posKey = (q ? "선지자리." : "메모자리2.") + sub; let PH = q ? Math.ceil(q.k.length / q.C) * QH : MEMO_L, PHi = 0;   // PH = 종이 세로: 과목노트는 칸(12) 아래로 화면 높이까지 빈 종이 (사용자 2026-12-05 "높이 다 쓰고"), 그 아래에 쓴 것이 있으면 거기까지(PHi)   // PL·PH = 종이 가로·세로
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = q ? "qpad" : "memopad"; cv.className = "ink"; box.append(cv);
   const st = { box, cv, card: q ? { key: "메모", sub: "선지_" + sub } : { key: "메모", sub: "메모_" + sub }, strokes: [] }, saved = {};
   let base = q ? {} : memoBase(sub), mine = {}, names = {}, hasName = [], namesOk = false, pick = null, hold = 0, ready = null;   // names = 칸 제목 {"단계:가로,세로": 글} = 미리 든 것(base) + 고친 것(mine, 지운 칸은 ""). pick = 꾹 누른 칸
@@ -3609,6 +3633,7 @@ function memoMake(sub, q) {
   const zMin = () => q ? 3 / PL : Math.max(1, Math.min(box.clientWidth, box.clientHeight)) / (MEMO_L * (box.clientWidth || 1) / 3);   // 한 장이 다 보이는 배율
   const fix = () => {   // 종이 밖으로 못 나감. 종이가 칸보다 작으면 가로는 가운데, 세로는 위
     if (!box.clientWidth || !box.clientHeight) return;
+    if (!q) PH = Math.max(MEMO_L, MEMO_L * box.clientHeight / box.clientWidth, PHi);
     cam.z = Math.min(ZM, Math.max(zMin(), cam.z)); const k = S();
     [["x", box.clientWidth, PL], ["y", box.clientHeight, PH]].forEach(([a, n, M]) => { const v = n / k; cam[a] = v >= M - 1e-6 ? (a === "y" ? 0 : (M - v) / 2) : Math.max(0, Math.min(M - v, cam[a])); });
   };
@@ -3639,7 +3664,7 @@ function memoMake(sub, q) {
     if (q) qText(g, sub, q, X0, Y0, k, w, h, css); else {
     rule(3, 0.2 * ramp(px[3], 0.07 * V, 0.16 * V) + 0.25 * ramp(px[3], 0.2 * V, 0.5 * V), 0.9); rule(2, 0.22 * ramp(px[2], 0.07 * V, 0.16 * V) + 0.35 * ramp(px[2], 0.16 * V, 0.4 * V), 1);   // 작은 칸의 선일수록 연하고, 확대해야 보임
     rule(1, 0.16 + 0.3 * ramp(px[1], 0.12 * V, 0.25 * V), 1); rule(0, 0.75, 1.6);
-    g.globalAlpha = 0.9; g.lineWidth = 1.8; g.strokeRect(X0, Y0, L, L); }
+    g.globalAlpha = 0.9; g.lineWidth = 1.8; g.strokeRect(X0, Y0, L, PH * k); g.beginPath(); g.moveTo(Math.max(0, X0), Y0 + L); g.lineTo(Math.min(w, X0 + L), Y0 + L); g.stroke(); }
     if (pick) { const c = px[pick.lv], d = py[pick.lv]; g.globalAlpha = 0.14; g.fillStyle = "#ef8a1f"; g.fillRect(X0 + pick.a * c, Y0 + pick.b * d, c, d); }
     g.globalAlpha = 1;
     g.setTransform(r * k, 0, 0, r * k, -cam.x * k * r, -cam.y * k * r); g.lineCap = g.lineJoin = "round";
@@ -3696,10 +3721,10 @@ function memoMake(sub, q) {
     all.forEach((v, k) => { saved[k] = v.map(x => { const m = mineL.get(inkId(x)); if (!m || dup.has(m)) return inkDec(x); dup.add(m); return m; }).filter(s => s.p.length > 1); saved[k].forEach(s => { s.k = k; bounds(s); old.push(s); }); last = k; });
     let out = false;
     if (q) old.forEach(s => { PH = Math.max(PH, s.b[3] + 0.02); });
-    else { const n = old.length; old = old.filter(s => s.b[1] < MEMO_L); out = old.length < n; }   // 종이가 세로로 길던 하루(2026-12-04) 동안 칸 아래 빈 자리에 쓴 것은 지움 (사용자 2026-12-05 "그 필기 지워도 돼")
+    else old.forEach(s => { PHi = Math.max(PHi, s.b[3] + 0.1); });
     if (!q && old.length) {   // 한계를 두기 전 종이 밖에 쓴 필기: 전체를 통째로 안으로 옮김 (한 장보다 넓으면 줄임)
-      const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, 1e-6), MEMO_L / Math.max(d - b, 1e-6)), in_ = a >= -0.001 && b >= -0.001 && c <= MEMO_L + 0.001 && d <= MEMO_L + 0.001;
-      if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, Math.min(MEMO_L - (d - b) * f, b))]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
+      const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, 1e-6), 1e9), in_ = a >= -0.001 && b >= -0.001 && c <= MEMO_L + 0.001;
+      if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, b)]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
     st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; draw(); st.onLoad();
     if ((out || st.strokes.length > old.length) && !penDown) st.save();   // 불러오는 동안 쓴 획
