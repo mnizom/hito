@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796623404620">
+<meta name="hito-build" content="1796625464117">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2619,9 +2619,17 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
     }
     fit();
   };
+  const place = () => { const k2 = st.px(), o2 = st.org(); ta.style.left = Math.max(4, (s.p[0] - o2[0]) * k2 - 4) + "px"; ta.style.top = ((s.p[1] - o2[1]) * k2 - 3 - (TX_GAP - TX_LH) / 2 * f) + "px"; };
+  const mg = document.createElement("canvas").getContext("2d"); mg.font = TX_FONT(100);
+  const follow = () => {   // 치는 자리(줄은 늘 가운데, 가로는 가운데 40% 밖으로 나가면 다시 가운데)
+    if (!st.center) return; const L = ta.value.slice(0, ta.selectionStart).split("\\n"), x = s.p[0] + mg.measureText(L[L.length - 1]).width / 100 * s.w, y = s.p[1] + (L.length - 0.5) * TX_GAP * s.w;
+    const k2 = st.px(), sx = (x - st.org()[0]) * k2, W = st.view()[0]; st.center(x, y, sx > W * 0.3 && sx < W * 0.7); place();
+  };
+  let raf = 0; const loop = () => { place(); raf = requestAnimationFrame(loop); };
+  ta.addEventListener("input", follow); ta.addEventListener("keyup", ev => { if (ev.key.startsWith("Arrow") || ev.key === "Home" || ev.key === "End") follow(); }); ta.addEventListener("click", follow);
   fit(); s.edit = true; st.draw(); let fin = false;
   const end = ok => {
-    if (fin) return; fin = true; ta.remove(); delete s.edit; INK.penAt = Date.now();
+    if (fin) return; fin = true; cancelAnimationFrame(raf); ta.remove(); delete s.edit; INK.penAt = Date.now();
     const t = ta.value.replace(/\\s+$/, "");
     if (!ok || t === s.tx) { st.draw(); return; }
     if (!t) { const i = st.strokes.indexOf(s); if (i >= 0) { st.strokes.splice(i, 1); INK.hist.push({ st, s, del: true, i }); inkSave(st); } st.draw(); return; }
@@ -2642,7 +2650,7 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
   };
   ta.onblur = () => end(true);
   ["pointerdown", "touchstart"].forEach(n => ta.addEventListener(n, ev => ev.stopPropagation()));
-  st.box.parentNode.append(ta); ta.focus(); const n = ta.value.length; ta.setSelectionRange(n, n);
+  st.box.parentNode.append(ta); ta.focus(); const n = ta.value.length; ta.setSelectionRange(n, n); follow(); loop(); setTimeout(follow, 350);   // 화면 키보드가 올라온 뒤 한 번 더
 }
 function lkAt(st, e, pad = 5) { const p = st.at(e), m = pad / st.px(); return st.strokes.filter(s => s.l && p[0] > s.p[0] - m && p[0] < s.p[2] + m && p[1] > s.p[1] - m && p[1] < s.p[3] + m).pop(); }
 async function lkOpen(s) {
@@ -3887,6 +3895,10 @@ function memoMake(sub, q) {
   // 이동·확대
   const stop = st.stop = () => { cancelAnimationFrame(glide); glide = 0; };
   const pan = (dx, dy) => { const k = S(); cam.x -= dx / k; cam.y -= dy / k; fix(); paint(); keep(); };
+  st.center = (x, y, onlyY) => {   // 글 입력 중: 치는 자리를 보이는 칸 가운데로, 배율은 그대로 (사용자 2026-12-07)
+    const k = S(), r = box.getBoundingClientRect(), vv = window.visualViewport, top = Math.max(r.top, 0), bot = Math.min(r.bottom, vv ? vv.offsetTop + vv.height : innerHeight);
+    const sy = top - r.top + Math.max(40, bot - top) / 2; cam.y = y - sy / k; if (!onlyY) cam.x = x - box.clientWidth / 2 / k; stop(); fix(); paint(); keep();
+  };
   const zoom = (f, px, py) => {   // (px, py) 화면 자리를 붙잡고 f 배
     const k0 = S(), x = cam.x + px / k0, y = cam.y + py / k0;
     cam.z = Math.min(ZM, Math.max(zMin(), cam.z * f));
