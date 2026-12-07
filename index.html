@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796626876155">
+<meta name="hito-build" content="1796628318532">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2198,7 +2198,8 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memopad, #qpad { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #memopath { position: absolute; left: 10px; bottom: 14px; max-width: calc(100% - 70px); padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 12px; font-weight: 600; white-space: pre; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: .92; }
 #memopath:empty { display: none; }
-#memotext { position: absolute; z-index: 3; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 6px; outline: 2px solid var(--accent); background: color-mix(in srgb, var(--surface) 92%, transparent); resize: none; overflow: hidden; white-space: pre; }   /* 노트 글 입력 (2026-12-07) */
+#memotext { position: absolute; z-index: 3; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; resize: none; overflow: hidden; white-space: pre; -webkit-appearance: none; appearance: none; }   /* 테두리·채우기 없이 커서만 (사용자 2026-12-07) */
+#memotext:focus, #memotext:focus-visible { outline: none; box-shadow: none; background: transparent; }   /* 노트 글 입력 (2026-12-07) */
 #memoname { position: absolute; z-index: 3; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; outline: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; box-shadow: var(--shadow); user-select: text; -webkit-user-select: text; }
 #memofit, #qfit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofit svg, #qfit svg { width: 16px; height: 16px; }
@@ -2548,8 +2549,8 @@ function placeRes() {   // 이번 채점 결과를 칸 바로 아래에: 표시 
 const INK = { tool: "pen", hist: [], ros: [], penAt: 0, color: "#2f6fdf" }, INK_W = 1.2;   // 펜 굵기 1.6 → 1.2 (사용자 2026-11-23)
 const INK_COLORS = [["파랑", "#2f6fdf"], ["빨강", "#e5383b"], ["초록", "#1f9d55"], ["노랑", "#f2c200"], ["핑크", "#ff5fa2"], ["검정", "#1f1b24"]];
 try { INK.color = localStorage.getItem("hito.ink.color") || INK.color; } catch {}
-const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.p.map(v => Math.round(v * 10000)).join(",") });
-const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
+const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.p.map(v => Math.round(v * 10000)).join(",") });
+const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
 function inkStroke(g, s, w) {
   const p = s.p; if (p.length < 2) return;
   g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
@@ -2558,7 +2559,7 @@ function inkStroke(g, s, w) {
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
   g.stroke();
 }
-const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || ""].join("|");   // 저장 모양의 획이 같은 것인지
+const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || "", x.g || ""].join("|");   // 저장 모양의 획이 같은 것인지
 function inkSave(st) { if (st.save) return st.save(); const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.filter(s => !s.wait).map(inkEnc)); st.card.onSave?.(); } }
 function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove("inkon"); INK.act = st; st.box.classList.add("inkon"); }
 // 사진: 획 목록에 {i 사진 번호, p [왼쪽, 위, 오른쪽, 아래]} 로 같이 들어감. 그림 자체는 문서 "사진_<번호>" 하나씩. 늘 글씨 아래에 그림 (사용자 2026-12-03)
@@ -2597,13 +2598,14 @@ function txSize(s) {   // 글에 맞춰 네모 크기 (왼쪽 위는 그대로)
   const L = s.tx.split("\\n"), w = Math.max(...L.map(z => g.measureText(z).width)) / f;
   s.p = [s.p[0], s.p[1], s.p[0] + Math.max(w, 0.5) * s.w, s.p[1] + L.length * TX_LH * s.w];
 }
+const txGid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // 함께 만든 줄 묶음 (상자) 번호
 function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면 고치기, 빈 곳이면 새 글. grp = 올가미로 고른 같은 크기 줄들 = 한 상자로 고치기 (사용자 2026-12-07)
   const open = document.getElementById("memotext"); if (open) { open.blur(); return; }
   const P = st.at(e); if (P[0] < 0 || P[1] < 0 || P[0] > st.limit || P[1] > st.limitY) return;
   const k = st.px(), o = st.org(), old = st.strokes.filter(s => s.tx && P[0] > s.p[0] && P[0] < s.p[2] && P[1] > s.p[1] && P[1] < s.p[3]).pop();
   const sp = (() => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); return g.measureText(" ").width / 100; })();   // 빈칸 하나 폭 (글씨 크기 1 기준)
-  const G = grp && grp.length ? grp.slice().sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]) : old ? [old] : [];
-  const s = G[0] || { tx: "", c: INK.color, w: 16 / k, p: [P[0], P[1] - 8 / k, P[0], P[1]] }, was = G.map(x => ({ x, tx: x.tx, p: x.p.slice() }));
+  const G = (grp && grp.length ? grp : old ? (old.g ? st.strokes.filter(x => x.tx && x.g === old.g) : [old]) : []).slice().sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]);   // 같은 상자(g)로 만든 줄은 함께 엶, 따로 떼어 옮긴 줄은 제 상자 (사용자 2026-12-07)
+  const s = G[0] || { tx: "", c: INK.color, w: 16 / k, p: [P[0], P[1] - 8 / k, P[0], P[1]] }, was = G.map(x => ({ x, tx: x.tx, p: x.p.slice(), g: x.g }));
   let ax = s.p[0], ay = s.p[1], text = s.tx;
   if (G.length > 1) {   // 줄 자리로 들여쓰기·빈 줄을 되살림
     ax = Math.min(...G.map(x => x.p[0])); ay = Math.min(...G.map(x => x.p[1])); const rows = [];
@@ -2642,10 +2644,11 @@ function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면
     if (!ok || t === text) { st.draw(); return; }
     const gone = G.filter(x => x !== s || !t).map(x => [st.strokes.indexOf(x), x]).filter(z => z[0] >= 0).sort((a, b) => b[0] - a[0]);   // 한 상자로 고친 다른 줄들은 지우고 다시 놓음
     gone.forEach(z => st.strokes.splice(z[0], 1));
-    const back = () => { gone.slice().reverse().forEach(z => st.strokes.splice(Math.min(z[0], st.strokes.length), 0, z[1])); was.forEach(z => { z.x.tx = z.tx; z.x.p = z.p; selTouch(z.x); }); };
+    const back = () => { gone.slice().reverse().forEach(z => st.strokes.splice(Math.min(z[0], st.strokes.length), 0, z[1])); was.forEach(z => { z.x.tx = z.tx; z.x.p = z.p; z.x.g = z.g; selTouch(z.x); }); };
     if (!t) { if (gone.length) { INK.hist.push({ st, undo: back }); inkSave(st); } st.draw(); return; }
     const old = G.length > 0, x0 = ax, y0 = ay, L = t.split("\\n").map((z, i) => [z.replace(/\\s+$/, ""), i]).filter(([z]) => z.replace(/^ *(• |- |\\d+[.)] )?/, "").trim()), add = [];   // 줄마다 따로 놓음 → 올가미로 한 줄씩 옮길 수 있음 (사용자 2026-12-07)
-    L.forEach(([z, i], j) => { const it = j ? { tx: "", c: s.c, w: s.w, p: [] } : s, n = /^ */.exec(z)[0].length; it.tx = z.slice(n); it.p = [Math.min(st.limit - s.w, x0 + n * sp * s.w), y0 + i * TX_GAP * s.w, x0, 0]; txSize(it); if (j) add.push(it); });
+    const gid = (G.length && G.every(x => x.g && x.g === G[0].g) && G[0].g) || txGid();
+    L.forEach(([z, i], j) => { const it = j ? { tx: "", c: s.c, w: s.w, p: [] } : s, n = /^ */.exec(z)[0].length; it.g = gid; it.tx = z.slice(n); it.p = [Math.min(st.limit - s.w, x0 + n * sp * s.w), y0 + i * TX_GAP * s.w, x0, 0]; txSize(it); if (j) add.push(it); });
     if (old) selTouch(s); else st.strokes.push(s);
     st.strokes.push(...add);
     INK.hist.push({ st, undo: () => { add.concat(old ? [] : [s]).forEach(x => { const i = st.strokes.indexOf(x); if (i >= 0) st.strokes.splice(i, 1); }); back(); } });
@@ -2755,7 +2758,7 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
     selClear(); inkSave(st); return true;
   }
   SEL.drag = true; try { st.box.setPointerCapture(e.pointerId); } catch {}
-  const from = items.map(s => ({ s, p: s.p.slice(), w: s.w })), R = selRange(items.length ? items : selAll()), p0 = st.at(e), id = e.pointerId, shot = SEL.shot, card = st.fixed && st.box.closest("#qv"); let moved = false, raf = 0, tgt = null, gh = null;
+  const from = items.map(s => ({ s, p: s.p.slice(), w: s.w, g: s.g })), R = selRange(items.length ? items : selAll()), p0 = st.at(e), id = e.pointerId, shot = SEL.shot, card = st.fixed && st.box.closest("#qv"); let moved = false, raf = 0, tgt = null, gh = null;
   const back = () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; selTouch(f.s); });
   const move = ev => {
     if (ev.pointerId !== id) return; INK.penAt = Date.now();
@@ -2788,7 +2791,8 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
     }
     if (!moved) { if (h === "move" && ev.type === "pointerup" && items.length === 1 && items[0].l && (ev.pointerType !== "pen" || INK.tool !== "lasso")) { selClear(); lkOpen(items[0]); } return; }   // 막 놓은 제목을 그대로 누르면 카드 열기
     if (!items.length) return;
-    INK.hist.push({ st, undo: () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; selTouch(f.s); }) });
+    new Set(items.filter(x => x.tx && x.g).map(x => x.g)).forEach(g => { const mine = items.filter(x => x.g === g); if (mine.length < st.strokes.filter(x => x.g === g).length) { const n = txGid(); mine.forEach(x => { x.g = n; selTouch(x); }); } });   // 상자에서 일부 줄만 떼어 옮기면 그 줄들은 따로 상자
+    INK.hist.push({ st, undo: () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; f.s.g = f.g; selTouch(f.s); }) });
     st.draw(); inkSave(st);
   };
   ["pointermove", "pointerup", "pointercancel"].forEach((n, i) => st.box.addEventListener(n, i ? up : move));
