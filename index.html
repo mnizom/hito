@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796610241259">
+<meta name="hito-build" content="1796616291019">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3713,7 +3713,7 @@ function memoMake(sub, q) {
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = q ? "qpad" : "memopad"; cv.className = "ink"; box.append(cv);
   const st = { box, cv, card: q ? { key: "메모", sub: "선지_" + sub } : { key: "메모", sub: "메모_" + sub }, strokes: [] }, saved = {};
   let base = q ? {} : memoBase(sub), mine = {}, names = {}, hasName = [], namesOk = false, pick = null, hold = 0, ready = null;   // names = 칸 제목 {"단계:가로,세로": 글} = 미리 든 것(base) + 고친 것(mine, 지운 칸은 ""). pick = 꾹 누른 칸
-  const named = () => { names = { ...base, ...mine }; hasName = [0, 1, 2, 3].map(lv => Object.keys(names).some(k => k[0] == lv && names[k])); };
+  const named = () => { names = Object.fromEntries(Object.entries({ ...base, ...mine }).filter(([k]) => k[0] !== "0"));   /* 대단원 제목은 안 보임 (사용자 2026-12-07 "대단원 제목 다 지워"), 저장된 것은 그대로 */ hasName = [0, 1, 2, 3].map(lv => Object.keys(names).some(k => k[0] == lv && names[k])); };
   named();
   if (!q) stateSafe("칸제목9_" + sub).then(v => { mine = v;   // 칸 제목은 2026-12-05 다 지움("다 지워"): 새로 쓰는 것만 "칸제목9_<과목>". 예전 "칸제목_"·"칸제목8_" 문서는 그대로 둠
     const del = Object.entries(MEMO_DEL[sub] || {}).filter(([k, t]) => mine[k] === t); del.forEach(([k]) => delete mine[k]); namesOk = true; named(); draw(); if (del.length) tb.save("칸제목9_" + sub, mine); });   // 예전 4×4 때 쓴 제목: 가장 작던 칸은 지금 소단원 칸과 자리가 같아 그대로 씀
@@ -3753,7 +3753,7 @@ function memoMake(sub, q) {
     const rule = (lv, al, lw) => { const c = px[lv], d = py[lv]; if (al <= 0.01) return; g.globalAlpha = al; g.lineWidth = lw; g.beginPath(); for (let a = Math.max(1, Math.ceil(-X0 / c)); a * c < L - 1 && X0 + a * c < w; a++) { g.moveTo(X0 + a * c, Math.max(0, Y0)); g.lineTo(X0 + a * c, Math.min(h, Y0 + L)); } for (let a = Math.max(1, Math.ceil(-Y0 / d)); a * d < L - 1 && Y0 + a * d < h; a++) { g.moveTo(Math.max(0, X0), Y0 + a * d); g.lineTo(Math.min(w, X0 + L), Y0 + a * d); } g.stroke(); };
     if (q) qText(g, sub, q, X0, Y0, k, w, h, css); else {
     rule(3, 0.2 * ramp(px[3], 0.07 * V, 0.16 * V) + 0.25 * ramp(px[3], 0.2 * V, 0.5 * V), 0.9); rule(2, 0.22 * ramp(px[2], 0.07 * V, 0.16 * V) + 0.35 * ramp(px[2], 0.16 * V, 0.4 * V), 1);   // 작은 칸의 선일수록 연하고, 확대해야 보임
-    rule(1, 0.16 + 0.3 * ramp(px[1], 0.12 * V, 0.25 * V), 1); rule(0, 0.75, 1.6);
+    rule(1, 0.16 + 0.3 * ramp(px[1], 0.12 * V, 0.25 * V), 1);   // 대단원 8칸 굵은 선 없앰 (사용자 2026-12-07)
     g.globalAlpha = 0.9; g.lineWidth = 1.8; g.strokeRect(X0, Y0, L, PH * k); g.beginPath(); g.moveTo(Math.max(0, X0), Y0 + L); g.lineTo(Math.min(w, X0 + L), Y0 + L); g.stroke(); }
     if (pick) { const c = px[pick.lv], d = py[pick.lv]; g.globalAlpha = 0.14; g.fillStyle = "#ef8a1f"; g.fillRect(X0 + pick.a * c, Y0 + pick.b * d, c, d); }
     g.globalAlpha = 1;
@@ -3855,7 +3855,7 @@ function memoMake(sub, q) {
     const x = cam.x + p.x / S(), y = cam.y + p.y / S(); if (x < 0 || y < 0 || x >= MEMO_L || y >= MEMO_L) return null;
     const V = Math.min(box.clientWidth, box.clientHeight), m = MEMO_W[1] * S(), low = m < 0.45 * V ? 1 : m < 1.8 * V ? 2 : 3, cell = lv => ({ lv, a: Math.floor(x / MEMO_W[lv]), b: Math.floor(y / MEMO_H[lv]) }), u = cell(low - 1);
     u.up = true; const head = p.y - Math.max(0, (u.b * MEMO_H[u.lv] - cam.y) * S()) < 24;   // 윗단계 이름 자리를 누르면 윗단계, 아니면 칸. 대단원 이름이 없으면 대단원부터
-    return head || (!u.lv && !names["0:" + u.a + "," + u.b]) ? u : cell(low);
+    return u.lv && head ? u : cell(low);   // 대단원 칸은 제목을 안 씀 (2026-12-07)
   }
   function nameEdit() {
     const c = pick = ready; ready = null; if (!c) return;
