@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796626683164">
+<meta name="hito-build" content="1796626817122">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2971,7 +2971,7 @@ function inkOn(box, card) {
   });
 }
 function inkTool(t, col) {
-  selClear();
+  if (t !== "text") selClear();   // 글자 도구로 바꿀 때는 올가미로 고른 것을 남김 → 눌러서 한 상자로 고치기 (사용자 2026-12-07)
   INK.tool = t; if (col) { INK.color = col; try { localStorage.setItem("hito.ink.color", col); } catch {} }
   document.getElementById("inkerase").classList.toggle("on", t === "erase"); document.getElementById("inklasso").classList.toggle("on", t === "lasso"); document.getElementById("inktext").classList.toggle("on", t === "text");
   document.querySelectorAll("#inkcols button").forEach(b => b.classList.toggle("on", t === "pen" && b.dataset.c === INK.color));
