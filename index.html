@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796625464117">
+<meta name="hito-build" content="1796625661398">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2605,17 +2605,17 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
   const f = Math.max(13, Math.min(40, s.w * k)), ta = document.createElement("textarea"); ta.id = "memotext"; ta.value = s.tx; ta.spellcheck = false;
   ta.style.cssText = "left:" + Math.max(4, (s.p[0] - o[0]) * k - 4) + "px;top:" + Math.max(4, (s.p[1] - o[1]) * k - 3 - (TX_GAP - TX_LH) / 2 * f) + "px;font:" + TX_FONT(f) + ";line-height:" + TX_GAP + ";color:" + (s.c || "#1f1b24");
   const fit = () => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(f); const L = ta.value.split("\\n"); ta.style.width = Math.max(120, Math.max(...L.map(z => g.measureText(z).width)) + f) + "px"; ta.style.height = (L.length * f * TX_GAP + 8) + "px"; };
-  // 들여쓰기·머리말 (사용자 2026-12-07): Tab = 들여쓰기(빈칸 4), Shift+Tab = 내어쓰기, 엔터 = 윗줄 들여쓰기·머리말(• / 1.) 이어감, 빈 머리말 줄에서 엔터 = 머리말 끝, 줄 처음 "- " = •
+  // 들여쓰기·머리말 (사용자 2026-12-07): Tab = 들여쓰기(빈칸 4), Shift+Tab = 내어쓰기, 엔터 = 윗줄 들여쓰기·머리말(• / 1.) 이어감, 빈 머리말 줄에서 엔터 = 머리말 끝, 줄 처음 "* " = •, "- " 는 그대로 줄표 머리말
   const IND = "    ", set = (v, c) => { ta.value = v; ta.setSelectionRange(c, c); };
   const lineAt = c => { const v = ta.value, a = v.lastIndexOf("\\n", c - 1) + 1, z = v.indexOf("\\n", c); return [a, v.slice(a, c), v.slice(a, z < 0 ? v.length : z)]; };
   ta.oninput = ev => {
     const v = ta.value, c = ta.selectionStart;
     if ((ev.inputType === "insertLineBreak" || ev.inputType === "insertParagraph") && v[c - 1] === "\\n") {
-      const [a, prev] = lineAt(c - 1), m = /^( *)(• |\\d+[.)] )?(.*)$/.exec(prev), ind = m[1], mk = m[2] || "";
+      const [a, prev] = lineAt(c - 1), m = /^( *)(• |- |\\d+[.)] )?(.*)$/.exec(prev), ind = m[1], mk = m[2] || "";
       if (mk && !m[3].trim()) set(v.slice(0, a) + ind + v.slice(c), a + ind.length);
       else { const d = parseInt(mk), nx = mk && d ? (d + 1) + mk.slice(String(d).length) : mk; set(v.slice(0, c) + ind + nx + v.slice(c), c + ind.length + nx.length); }
     } else if (ev.inputType === "insertText" && ev.data === " ") {
-      const [a, cur] = lineAt(c), m = /^( *)[-*] $/.exec(cur); if (m) set(v.slice(0, a) + m[1] + "• " + v.slice(c), a + m[1].length + 2);
+      const [a, cur] = lineAt(c), m = /^( *)\\* $/.exec(cur); if (m) set(v.slice(0, a) + m[1] + "• " + v.slice(c), a + m[1].length + 2);
     }
     fit();
   };
@@ -2633,7 +2633,7 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
     const t = ta.value.replace(/\\s+$/, "");
     if (!ok || t === s.tx) { st.draw(); return; }
     if (!t) { const i = st.strokes.indexOf(s); if (i >= 0) { st.strokes.splice(i, 1); INK.hist.push({ st, s, del: true, i }); inkSave(st); } st.draw(); return; }
-    const x0 = s.p[0], y0 = s.p[1], L = t.split("\\n").map((z, i) => [z.replace(/\\s+$/, ""), i]).filter(([z]) => z.trim()), add = [];   // 줄마다 따로 놓음 → 올가미로 한 줄씩 옮길 수 있음 (사용자 2026-12-07)
+    const x0 = s.p[0], y0 = s.p[1], L = t.split("\\n").map((z, i) => [z.replace(/\\s+$/, ""), i]).filter(([z]) => z.replace(/^ *(• |- |\\d+[.)] )?/, "").trim()), add = [];   // 줄마다 따로 놓음 → 올가미로 한 줄씩 옮길 수 있음 (사용자 2026-12-07)
     const sp = (() => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); return g.measureText(" ").width / 100; })();   // 줄 앞 빈칸 = 그만큼 오른쪽에서 시작
     L.forEach(([z, i], j) => { const it = j ? { tx: "", c: s.c, w: s.w, p: [] } : s, n = /^ */.exec(z)[0].length; it.tx = z.slice(n); it.p = [Math.min(st.limit - s.w, x0 + n * sp * s.w), y0 + i * TX_GAP * s.w, x0, 0]; txSize(it); if (j) add.push(it); });
     if (old) selTouch(s); else st.strokes.push(s);
@@ -3889,6 +3889,11 @@ function memoMake(sub, q) {
       if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, b)]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
     st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; draw(); st.onLoad();
+    if (!q) stateSafe("머리말바_" + sub).then(v => {   // 한 번만: 그동안 "- " 로 쳐서 • 로 바뀌어 있던 줄을 다시 줄표로 (사용자 2026-12-07 "지금까지 쓴 것도 바로")
+      if (v && v.done) return; let n = 0;
+      st.strokes.forEach(x => { if (x.tx && x.tx.startsWith("• ")) { x.tx = "- " + x.tx.slice(2); txSize(x); selTouch(x); n++; } });
+      if (n) { st.save(); draw(); } tb.save("머리말바_" + sub, { done: 1, n });
+    });
     if ((out || st.strokes.length > old.length) && !penDown) st.save();   // 불러오는 동안 쓴 획
   };
   st.ready = new Promise(r => { st.onLoad = r; }); load();
