@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796626817122">
+<meta name="hito-build" content="1796626876155">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2741,8 +2741,10 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
   const h = selHit(st, e);
   if (!h) {
     if (e.pointerType !== "pen") return false;
-    const same = SEL.st === st; selClear(); if (INK.tool === "lasso" || !same) return false;
-    INK.penAt = Date.now(); e.preventDefault(); return true;   // 사진을 놓은 뒤 바깥을 누름 = 놓기만, 점은 안 찍음
+    const same = SEL.st === st; if (INK.tool === "lasso" || !same) { selClear(); return false; }
+    INK.penAt = Date.now(); e.preventDefault();   // 사진을 놓은 뒤 바깥을 누름 = 놓기만, 점은 안 찍음
+    { const id = e.pointerId, t0 = Date.now(), up = ev => { if (ev.pointerId !== id) return; document.removeEventListener("pointerup", up, true); document.removeEventListener("pointercancel", up, true); if (Date.now() - t0 < 500) selClear(); }; document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true); }   // 꾹 누름(도구함 열기)이면 고른 것을 남김 (2026-12-07)
+    return true;
   }
   e.preventDefault(); e.stopPropagation(); INK.penAt = Date.now();
   const items = SEL.items;
