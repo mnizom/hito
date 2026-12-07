@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796622587647">
+<meta name="hito-build" content="1796622785277">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3925,11 +3925,19 @@ function memoMake(sub, q) {
     if (e.pointerType === "pen") return penStart(e);
     if (e.pointerType === "mouse" && e.button) return;
     if (penDown || Date.now() - INK.penAt < 500) return;   // 쓰는 중에 닿은 손바닥은 무시
+    if (e.pointerType === "mouse" && INK.tool === "lasso") { inkAct(st); stop(); try { box.setPointerCapture(e.pointerId); } catch {} lasso(st, e); return; }   // 마우스: 올가미 도구면 끌기 = 올가미 (사용자 2026-12-07)
+    const txOpen = !!document.getElementById("memotext");
     tapOk = !SEL.st && document.activeElement?.id !== "memoname"; stop(); document.activeElement?.blur?.(); try { box.setPointerCapture(e.pointerId); } catch {}
+    if (e.pointerType === "mouse" && INK.tool === "text" && !q) {   // 마우스: 글자 도구면 딸깍 = 글 놓기·고치기, 끌기는 그대로 노트 이동. 입력 중이던 것은 끝내기만
+      tapOk = false; const id = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+      const up = ev => { if (ev.pointerId !== id) return; box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); if (!txOpen && ev.type === "pointerup" && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) { inkAct(st); txEdit(st, ev); } };
+      box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+    }
     if (!T.size) moved = 0; else moved = 99;
     T.set(e.pointerId, loc(e)); vx = vy = 0; unhold(); ready = null;
     if (T.size === 1 && namesOk) { const id = e.pointerId, p = loc(e); hold = setTimeout(() => { if (!T.has(id) || T.size > 1 || moved >= 6) return; const c = cellAt(p); if (!c) return; T.clear(); ready = pick = c; draw(); }, 500); }
   });
+  box.addEventListener("contextmenu", e => { e.preventDefault(); showTools(e.clientX, e.clientY); });   // 마우스 오른쪽 클릭 = 도구함 (펜 꾹 누르기와 같음)
   box.addEventListener("pointermove", e => {
     const o = T.get(e.pointerId); if (!o) return;
     const n = loc(e);
