@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796626186857">
+<meta name="hito-build" content="1796626274860">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2602,7 +2602,7 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
   const P = st.at(e); if (P[0] < 0 || P[1] < 0 || P[0] > st.limit || P[1] > st.limitY) return;
   const k = st.px(), o = st.org(), old = st.strokes.filter(s => s.tx && P[0] > s.p[0] && P[0] < s.p[2] && P[1] > s.p[1] && P[1] < s.p[3]).pop();
   const s = old || { tx: "", c: INK.color, w: 16 / k, p: [P[0], P[1] - 8 / k, P[0], P[1]] }, before = old && { tx: old.tx, p: old.p.slice() };
-  const f = Math.max(13, Math.min(40, s.w * k)), ta = document.createElement("textarea"); ta.id = "memotext"; ta.value = s.tx; ta.spellcheck = false;
+  const f = s.w * k, ta = document.createElement("textarea"); ta.id = "memotext"; ta.value = s.tx; ta.spellcheck = false;
   ta.style.cssText = "left:" + Math.max(4, (s.p[0] - o[0]) * k - 4) + "px;top:" + Math.max(4, (s.p[1] - o[1]) * k - 3 - (TX_GAP - TX_LH) / 2 * f) + "px;font:" + TX_FONT(f) + ";line-height:" + TX_GAP + ";color:" + (s.c || "#1f1b24");
   const fit = () => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(f); const L = ta.value.split("\\n"); ta.style.width = Math.max(120, Math.max(...L.map(z => g.measureText(z).width)) + f) + "px"; ta.style.height = (L.length * f * TX_GAP + 8) + "px"; };
   // 들여쓰기·머리말 (사용자 2026-12-07): Tab = 들여쓰기(빈칸 4), Shift+Tab = 내어쓰기, 엔터 = 윗줄 들여쓰기·머리말(• / 1.) 이어감, 빈 머리말 줄에서 엔터 = 머리말 끝, 줄 처음 "* " = •, "- " 는 그대로 줄표 머리말
