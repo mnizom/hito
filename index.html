@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796452903566">
+<meta name="hito-build" content="1796610241259">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2022,6 +2022,25 @@ body.side #side { display: flex; flex-direction: column; }
 #unsv[hidden] { display: none; }
 #arT.on { background: var(--b-soft); color: var(--b); box-shadow: none; cursor: default; font-variant-numeric: tabular-nums; }
 #arT[hidden], .solo #arT { display: none; }
+#pmT { height: 34px; margin: -3px 0; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; white-space: nowrap; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }   /* 명제 묶음 켜고 끄기 (사용자 2026-12-07) */
+#pmT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+#pmT[hidden], .solo #pmT { display: none; }
+#prop { display: none; }
+body.propon:not(.solo) #prop { display: block; position: fixed; left: 12px; width: calc(var(--lx, 100vw) - 24px); top: calc(var(--jb, 56px) + var(--jh, 0px) + 6px); bottom: 12px; z-index: 6; overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 28px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 35%, transparent); }
+#prop h4 { margin: 16px 0 4px; padding-bottom: 3px; border-bottom: 1.5px solid var(--ink); font-size: 15px; }
+#prop h5 { margin: 10px 0 2px; font-size: 13.5px; color: var(--b); }
+#prop h6 { margin: 7px 0 1px; font-size: 13.5px; }
+#prop label { display: flex; align-items: flex-start; gap: 8px; padding: 2px 0; font-size: 13.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+#prop input { flex: none; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--ink); }
+#prop.wait input { opacity: .35; }
+#prop label.no span { color: #8a5a00; }
+#prop label input:checked + span { color: var(--ink-2); }
+#prop .t { font-style: normal; font-size: 10.5px; color: var(--ink-2); opacity: .75; white-space: nowrap; }
+#jmemo s.jw { text-decoration: none; }   /* 답을 고르면 틀린 곳 줄 + 고친 문장 (사용자 2026-12-07) */
+#jmemo.ans s.jw { text-decoration: line-through; text-decoration-color: #e5383b; text-decoration-thickness: 1.5px; color: #e5383b; }
+.jf { display: none; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+#jmemo.ans .jf { display: block; }
+.jf em { font-style: normal; font-weight: 700; color: var(--b); }
 @media (max-width: 700px) { #arT { padding: 0 10px; font-size: 12.5px; } }
 #hd .l2 { display: flex; align-items: center; gap: 8px; }
 #hd { align-items: flex-start !important; }
@@ -2335,9 +2354,9 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 </style></head><body class="split">
-<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+<button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="pmT" hidden aria-pressed="false">명제</button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
-<div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div>
+<div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div><div id="prop" hidden></div>
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
 <select id="sel" aria-label="과목"></select>
 <div class="nav"><button id="prev" class="round" aria-label="이전 카드"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="카드 코드"><button id="next" class="round" aria-label="다음 카드"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div>
@@ -3138,7 +3157,7 @@ function drawSubs() {
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
-  exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub); oxLoad(s.sub);
+  exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub); oxLoad(s.sub); propFill();
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
@@ -3185,7 +3204,7 @@ function jPanel(it) {
   jmemo.textContent = ""; const t = chStem[hs.sub]?.[it.k], v = chMap[hs.sub]?.[it.k] || [];
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
   [1, 2, 3, 4, 5].forEach(n => {
-    const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), ox = document.createElement("i"); b.className = "jo"; b.dataset.n = n; b.setAttribute("role", "button"); i.textContent = n; x.textContent = v[n - 1] || ""; ox.className = "jox";
+    const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), ox = document.createElement("i"); b.className = "jo"; b.dataset.n = n; b.setAttribute("role", "button"); i.textContent = n; fixText(x, v[n - 1] || "", chFix[hs.sub]?.[it.k]?.[n - 1]); ox.className = "jox";
     ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; c.dataset.m = m; c.setAttribute("aria-label", n + "번 " + m); c.onclick = e => { e.stopPropagation(); oxSet(it, n, m); }; ox.append(c); });
     b.append(i, x, ox); b.onclick = () => pickN(it, String(n)); jmemo.append(b);
   });
@@ -3200,14 +3219,24 @@ function oxSet(it, n, m) {
 }
 function jPaint(it) {
   const p = picks[it.k], num = p && /^[1-5]$/.test(String(p));
-  const ox = oxMap[it.k] || "";
+  const ox = oxMap[it.k] || ""; jmemo.classList.toggle("ans", !!p && p !== "p");
   jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.querySelectorAll(".jox button").forEach(c => c.classList.toggle("on", ox[n - 1] === c.dataset.m)); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
 // chMap = 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
-function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFill(); }, () => { delete chMap[sub]; }); }
-function chFill() { if (jit) jPanel(jit); }
+function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFix[sub] = d?.f || {}; chProp[sub] = d?.m || null; chFill(); }, () => { delete chMap[sub]; }); }
+function chFill() { if (jit) jPanel(jit); propFill(); }
+// 고친 선지 (사용자 2026-12-07): chFix = 과목 → {문항: [[틀린부분, 고친문장, 고친부분] ×5]}. 답을 고르면(#jmemo.ans) 틀린부분 빨간 줄 + 아래에 고친 문장
+const chFix = {}, chProp = {};
+function fixText(x, t, f) {
+  const w = f && f[0], i = w ? t.indexOf(w) : -1;
+  if (i < 0) x.textContent = t; else { const s = document.createElement("s"); s.className = "jw"; s.textContent = w; x.append(t.slice(0, i), s, t.slice(i + w.length)); }
+  if (!f || !f[1]) return;
+  const d = document.createElement("div"), c = f[1], y = f[2], j = y ? c.indexOf(y) : -1; d.className = "jf";
+  if (j < 0) d.textContent = c; else { const e = document.createElement("em"); e.textContent = y; d.append(c.slice(0, j), e, c.slice(j + y.length)); }
+  x.append(d);
+}
 const jblStep = d => { const it = items[items.indexOf(jit) + d]; if (it) jblTo(it); };
 jprev.onclick = () => jblStep(-1); jnext.onclick = () => jblStep(1);
 const jfind = () => items.find(x => x.k === jno.value.replace(/[^0-9]/g, ""));
@@ -3247,7 +3276,7 @@ function paintRow(it, row) {   // 답 = 누르면 정답 번호, 완료 = 청록
 function choose(it, m) {
   if (rowMark(it) === m) delete picks[it.k]; else picks[it.k] = m;
   tb.save("기출_" + hs.sub, picks); solvedMark(hs.sub + "|" + it.k, picks[it.k]);
-  document.querySelectorAll(".ex").forEach(r => { if (r.dataset.k === it.k) paintRow(it, r); }); jProg();   // JBL·드롭박스 같은 번호 함께
+  document.querySelectorAll(".ex").forEach(r => { if (r.dataset.k === it.k) paintRow(it, r); }); if (jit === it) jPaint(it); jProg();   // JBL·드롭박스 같은 번호 함께
 }
 // 근거 하이라이트: ▶로 연 기출(act)의 h = {카드 코드: [[칸, 선지], …]}. 칸 "rN" = 카드 본문 N번째 표 행, 숫자 N = N번째 글 줄(.ln). 정답 근거는 진하게, 다른 선지 근거는 연하게 + 선지 번호 (사용자 2026-11-23)
 let hxJump = false;
@@ -3378,7 +3407,7 @@ viewEl.addEventListener("touchstart", e => {
   sw0 = null;
   if (e.touches.length !== 1 || e.defaultPrevented || Date.now() - INK.penAt < 500) return;   // 쓰는 중에 닿은 손바닥은 무시
   const t = e.touches[0];
-  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr, .exdd, #jbar, #jmemo") || wide(e.target)) return;
+  if (t.touchType === "stylus" || e.target.closest("input, textarea, select, .wr, .exdd, #jbar, #jmemo, #prop") || wide(e.target)) return;
   const k = [...qv.querySelectorAll(".card")].indexOf(e.target.closest(".card"));
   if (k < 0 && olSel.length > 1) return;
   sw0 = { x: t.clientX, y: t.clientY, at: Date.now(), k: Math.max(0, k) };
@@ -3466,7 +3495,7 @@ const hcards = {}, hcard = k => hcards[k] || (hcards[k] = { key: k, sub: "플래
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 let hday = null, hplan = null, hatEl = {};
 // 국시실 도착: 홈의 "국시실 출석"과 같은 기록(플래너.출석). 도착 뒤 완료·다시를 누른 문제를 날마다 셈 (모든 과목, 같은 문제는 한 번, 표시를 끄면 빠짐). 저장 "푼문제_<날짜>" {"과목|문항": "o"|"x"}
-const arT = document.getElementById("arT"); let solv = {}, solvDay = "", solvOk = false;
+const arT = document.getElementById("arT"), pmT = document.getElementById("pmT"); let solv = {}, solvDay = "", solvOk = false;
 const today_ = () => ymd(new Date()), arrived = () => hplan && (hplan.출석 || {})[today_()];
 function arrive() {
   if (!hplan || arrived()) return;
@@ -3483,11 +3512,38 @@ function solvedMark(k, m) {
   tb.save("푼문제_" + solvDay, Object.fromEntries(Object.entries(solv).filter(x => x[1]))); drawAr();
 }
 function drawAr() {
-  solvLoad(); arT.hidden = !hplan; if (!hplan) return;
+  solvLoad(); arT.hidden = pmT.hidden = !hplan; if (!hplan) return;
   const a = arrived(), n = Object.values(solv).filter(Boolean).length;
   arT.classList.toggle("on", !!a); arT.textContent = a ? n + "문제" : "국시실 도착";
 }
 arT.onclick = arrive;
+// 명제 (사용자 2026-12-07): 도착 왼쪽 버튼 → 왼쪽 칸(문제 줄 아래)에 기출 선지로 만든 명제 묶음 (교과서 목차 순). 줄마다 체크 = 노트에 정리함, 상태 "명제체크_<과목>" {체크키: 1}
+const propEl = document.getElementById("prop"); let pchk = {}, pchkSub = null, pchkOk = false;
+function propSet(on) { document.body.classList.toggle("propon", on); pmT.setAttribute("aria-pressed", on); propEl.hidden = !on; if (on) propFill(); }
+pmT.onclick = () => { const on = !document.body.classList.contains("propon"); propSet(on); tb.pos("명제켬", on ? "1" : "0"); };
+function propFill() {
+  if (!document.body.classList.contains("propon") || !hs) return;
+  const sub = hs.sub, m = chProp[sub];
+  if (pchkSub !== sub) {
+    pchkSub = sub; pchk = {}; pchkOk = false; propEl.classList.add("wait");
+    stateSafe("명제체크_" + sub).then(v => { if (pchkSub !== sub) return; pchk = v || {}; pchkOk = true; propEl.classList.remove("wait"); propEl.querySelectorAll("input").forEach(c => { c.checked = !!pchk[c.dataset.h]; c.disabled = false; }); });
+  }
+  if (propEl.dataset.sub === sub && propEl.childElementCount) return;
+  propEl.dataset.sub = sub; propEl.textContent = ""; propEl.scrollTop = 0; if (!m) return;
+  let ch = null, sec = null;
+  m.forEach(([c, ct, s, t, ps]) => {
+    if (c !== ch) { ch = c; sec = null; const h = document.createElement("h4"); h.textContent = c + ". " + ct; propEl.append(h); }
+    if (s !== sec) { sec = s; const h = document.createElement("h5"); h.textContent = s; propEl.append(h); }
+    const h = document.createElement("h6"); h.textContent = t; propEl.append(h);
+    ps.forEach(([txt, k, src, no]) => {
+      const l = document.createElement("label"), i = document.createElement("input"), sp = document.createElement("span"), tg = document.createElement("i");
+      i.type = "checkbox"; i.dataset.h = k; i.checked = !!pchk[k]; i.disabled = !pchkOk;
+      i.onchange = () => { if (!pchkOk) return; if (i.checked) pchk[k] = 1; else delete pchk[k]; tb.save("명제체크_" + sub, pchk); };
+      if (no) l.className = "no"; tg.className = "t"; tg.textContent = src; sp.append(txt + " ", tg); l.append(i, sp); propEl.append(l);
+    });
+  });
+}
+propSet(tb.posOf("명제켬") === "1");
 { const d = document.createElement("button"); d.id = "unsv"; d.setAttribute("aria-label", "저장 안 됨"); d.hidden = true; d.onclick = () => tb.kick?.(); document.body.append(d); if (tb.unsent) setInterval(() => { d.hidden = !tb.unsent(); }, 1500); }   // 서버에 못 올린 것이 있을 때만 빨간 점 (기기에는 남아 있음). 누르면 바로 다시 올림
 stateSafe("플래너").then(v => { hplan = v; drawAr(); });
 // 날짜가 바뀌면 새로고침 없이: D-day·날짜·도착 버튼·열려 있는 홈 (사용자 2026-12-03). 10초마다, 앱으로 돌아올 때 확인
