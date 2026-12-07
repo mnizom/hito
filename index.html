@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796625661398">
+<meta name="hito-build" content="1796626186857">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2621,9 +2621,9 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
   };
   const place = () => { const k2 = st.px(), o2 = st.org(); ta.style.left = Math.max(4, (s.p[0] - o2[0]) * k2 - 4) + "px"; ta.style.top = ((s.p[1] - o2[1]) * k2 - 3 - (TX_GAP - TX_LH) / 2 * f) + "px"; };
   const mg = document.createElement("canvas").getContext("2d"); mg.font = TX_FONT(100);
-  const follow = () => {   // 치는 자리(줄은 늘 가운데, 가로는 가운데 40% 밖으로 나가면 다시 가운데)
+  const follow = () => {   // 치는 줄을 늘 세로 가운데로, 가로는 안 움직임
     if (!st.center) return; const L = ta.value.slice(0, ta.selectionStart).split("\\n"), x = s.p[0] + mg.measureText(L[L.length - 1]).width / 100 * s.w, y = s.p[1] + (L.length - 0.5) * TX_GAP * s.w;
-    const k2 = st.px(), sx = (x - st.org()[0]) * k2, W = st.view()[0]; st.center(x, y, sx > W * 0.3 && sx < W * 0.7); place();
+    st.center(x, y, true); place();   // 높이만 가운데 (사용자 2026-12-07)
   };
   let raf = 0; const loop = () => { place(); raf = requestAnimationFrame(loop); };
   ta.addEventListener("input", follow); ta.addEventListener("keyup", ev => { if (ev.key.startsWith("Arrow") || ev.key === "Home" || ev.key === "End") follow(); }); ta.addEventListener("click", follow);
