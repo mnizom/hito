@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796622785277">
+<meta name="hito-build" content="1796623202581">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2584,7 +2584,7 @@ function lkDraw(g, s, st) {   // 화면 px 로 그림 (좌표 그대로면 글�
   g.fillStyle = "#b45309"; g.font = LK_FONT(h); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s.t, x + w / 2, y + h * 0.53, w - h * 0.5); g.restore();
 }
 // 타이핑 글 (사용자 2026-12-07): 과목노트에 {tx 글(줄바꿈 \\n), c 색, w 글씨 크기(노트 좌표), p 네모}. 크기 = 놓을 때 화면 16px. 옮기기·크기·지우기는 올가미, 글자 도구로 누르면 고침
-const TX_LH = 1.3, TX_FONT = f => "500 " + f + 'px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif';
+const TX_LH = 1.3, TX_GAP = 1.8, TX_FONT = f => "500 " + f + 'px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif';
 function txDraw(g, s, st) {
   if (s.edit) return;
   const k = st.px(), o = st.org(), r = devicePixelRatio || 1, f = s.w * k; if (f < 1.2) return;
@@ -2603,8 +2603,8 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
   const k = st.px(), o = st.org(), old = st.strokes.filter(s => s.tx && P[0] > s.p[0] && P[0] < s.p[2] && P[1] > s.p[1] && P[1] < s.p[3]).pop();
   const s = old || { tx: "", c: INK.color, w: 16 / k, p: [P[0], P[1] - 8 / k, P[0], P[1]] }, before = old && { tx: old.tx, p: old.p.slice() };
   const f = Math.max(13, Math.min(40, s.w * k)), ta = document.createElement("textarea"); ta.id = "memotext"; ta.value = s.tx; ta.spellcheck = false;
-  ta.style.cssText = "left:" + Math.max(4, (s.p[0] - o[0]) * k - 4) + "px;top:" + Math.max(4, (s.p[1] - o[1]) * k - 3) + "px;font:" + TX_FONT(f) + ";line-height:" + TX_LH + ";color:" + (s.c || "#1f1b24");
-  const fit = () => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(f); const L = ta.value.split("\\n"); ta.style.width = Math.max(120, Math.max(...L.map(z => g.measureText(z).width)) + f) + "px"; ta.style.height = (L.length * f * TX_LH + 8) + "px"; };
+  ta.style.cssText = "left:" + Math.max(4, (s.p[0] - o[0]) * k - 4) + "px;top:" + Math.max(4, (s.p[1] - o[1]) * k - 3 - (TX_GAP - TX_LH) / 2 * f) + "px;font:" + TX_FONT(f) + ";line-height:" + TX_GAP + ";color:" + (s.c || "#1f1b24");
+  const fit = () => { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(f); const L = ta.value.split("\\n"); ta.style.width = Math.max(120, Math.max(...L.map(z => g.measureText(z).width)) + f) + "px"; ta.style.height = (L.length * f * TX_GAP + 8) + "px"; };
   ta.oninput = fit; fit(); s.edit = true; st.draw(); let fin = false;
   const end = ok => {
     if (fin) return; fin = true; ta.remove(); delete s.edit; INK.penAt = Date.now();
@@ -2612,7 +2612,7 @@ function txEdit(st, e) {   // 글자 도구로 노트를 누름: 글 위면 고�
     if (!ok || t === s.tx) { st.draw(); return; }
     if (!t) { const i = st.strokes.indexOf(s); if (i >= 0) { st.strokes.splice(i, 1); INK.hist.push({ st, s, del: true, i }); inkSave(st); } st.draw(); return; }
     const x0 = s.p[0], y0 = s.p[1], L = t.split("\\n").map((z, i) => [z.replace(/\\s+$/, ""), i]).filter(([z]) => z.trim()), add = [];   // 줄마다 따로 놓음 → 올가미로 한 줄씩 옮길 수 있음 (사용자 2026-12-07)
-    L.forEach(([z, i], j) => { const it = j ? { tx: "", c: s.c, w: s.w, p: [] } : s; it.tx = z; it.p = [x0, y0 + i * TX_LH * s.w, x0, 0]; txSize(it); if (j) add.push(it); });
+    L.forEach(([z, i], j) => { const it = j ? { tx: "", c: s.c, w: s.w, p: [] } : s; it.tx = z; it.p = [x0, y0 + i * TX_GAP * s.w, x0, 0]; txSize(it); if (j) add.push(it); });
     if (old) selTouch(s); else st.strokes.push(s);
     st.strokes.push(...add);
     INK.hist.push({ st, undo: () => { add.concat(old ? [] : [s]).forEach(x => { const i = st.strokes.indexOf(x); if (i >= 0) st.strokes.splice(i, 1); }); if (old) { s.tx = before.tx; s.p = before.p; selTouch(s); } } });
