@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796700497372">
+<meta name="hito-build" content="1796702746345">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3922,7 +3922,7 @@ function memoMake(sub, q) {
   const hid = st.hid = s => { if (q || s.ed) return false; if (s.bx) return s._m === "hid"; const o = own(s); return !!o && o._m !== "open"; };
   const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); sorted.forEach(b => { const o = own(b); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); };
   const boxAt = (x, y) => { let o = null; for (const b of boxes()) if (b._m && b._m !== "hid" && inR(b, x, y) && (!o || area(b) < area(o))) o = b; return o; };
-  const tf = (b, k) => Math.max(12, Math.min(18, (b.p[2] - b.p[0]) * k * 0.045));   // 펼친 박스 제목 글씨 (화면 px)
+  const tf = (b, k) => Math.min(Math.max(12, Math.min(18, (b.p[2] - b.p[0]) * k * 0.045)), 0.35 * k / 1.9);   // 펼친 박스 제목 글씨 (화면 px). 정렬의 제목 줄(0.35)을 넘지 않게 → 멀리서 봐도 안쪽 박스와 안 겹침
   const grab = P => { const k = S(), b = boxAt(P[0], P[1]); if (!b) return null; const c = 22 / k; if (P[0] > b.p[2] - c && P[1] > b.p[3] - c) return { b, how: "size" }; return b._m === "title" || P[1] < b.p[1] + tf(b, k) * 1.9 / k ? { b, how: "move" } : null; };
   const clip = (b, x, y) => { const [cx, cy] = mid2(b), hw = (b.p[2] - b.p[0]) / 2, hh = (b.p[3] - b.p[1]) / 2, dx = x - cx, dy = y - cy, t = Math.min(1, 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh, 1e-9)); return [cx + dx * t, cy + dy * t]; };
   const ends = e => { boxes(); const i = e.ed.indexOf(">"), A = BM[e.ed.slice(0, i)], B = BM[e.ed.slice(i + 1)]; return A && B && A._m !== "hid" && B._m !== "hid" ? [A, B] : null; };
@@ -3947,7 +3947,7 @@ function memoMake(sub, q) {
       if (b._m === "hid") return; const [x, y, bw, bh] = scr(b, k); if (x > w || y > h || x + bw < 0 || y + bh < 0) return;
       g.lineWidth = b === hl ? 3 : 1.4; g.strokeStyle = b === hl ? "#ef8a1f" : line; rr(g, x, y, bw, bh, Math.min(10, bw * 0.06, bh * 0.06)); g.stroke();
       if (!b.t || bw < 24) return; g.fillStyle = ink;
-      if (b._m === "open") { const f = tf(b, k); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; g.fillText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); return; }
+      if (b._m === "open") { const f0 = tf(b, k), f = Math.max(9, f0); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; if (f0 < 9) { g.save(); g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); g.restore(); } g.fillText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); return; }   // 제목 줄보다 작아지면 9px + 흰 테두리
       const m = memoWrap(b.t), n = m.l.length, f = Math.min(m.f * bw, bh * 0.8 / (n * 1.25), 26); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "center";
       m.l.forEach((z, i) => g.fillText(z, x + bw / 2, y + bh / 2 + (i - (n - 1) / 2) * f * 1.25, bw * 0.92));
     });
@@ -4054,7 +4054,10 @@ function memoMake(sub, q) {
       const gw = cw.reduce((a, v) => a + v, 0) + G * (cw.length - 1);
       lay.set(b, { o, C, cw, rh, gw }); sz.set(b, [P * 2 + gw, BAND + P * 2 + rh.reduce((a, v) => a + v, 0) + G * (rh.length - 1)]);
     };
-    for (let d = Math.max(...dep.values()); d >= 0; d--) { const lv = all.filter(b => dep.get(b) === d); lv.forEach(natural); const W = Math.max(...lv.map(b => sz.get(b)[0])), H = Math.max(...lv.map(b => sz.get(b)[1])); lv.forEach(b => sz.set(b, [W, H])); }
+    for (let d = Math.max(...dep.values()); d >= 0; d--) {   // 같은 층위: 폭은 모두 같게, 높이는 빈 박스끼리만 같게 (안에 글·박스가 든 것은 제 높이, 같은 줄은 격자에서 맞춰짐) (2026-12-08)
+      const lv = all.filter(b => dep.get(b) === d); lv.forEach(natural); const W = Math.max(...lv.map(b => sz.get(b)[0])), em = lv.filter(b => !kid(b).length && !loose.has(b)), H = em.length ? Math.max(...em.map(b => sz.get(b)[1])) : 0;
+      lv.forEach(b => { const [w, h] = sz.get(b), full = kid(b).length || loose.has(b); sz.set(b, [W, full ? h : H]); });
+    }
     const mark = s => rec.push([s, s.p.slice()]);
     const place = (b, x, y) => {
       const dx = x - b.p[0], dy = y - b.p[1], [w, h] = sz.get(b);
@@ -4063,8 +4066,9 @@ function memoMake(sub, q) {
       const L = lay.get(b); if (!L) return; let yy = y + BAND + P;
       L.rh.forEach((r, ri) => { let xx = x + (w - L.gw) / 2; /* 격자는 가로 가운데 */ L.cw.forEach((c, ci) => { const ch = L.o[ri * L.C + ci]; if (ch) place(ch, xx, yy); xx += c + G; }); yy += r + G; });
     };
-    const tops = kid(null), C = Math.ceil(Math.sqrt(tops.length)), M = 0.3;
-    tops.forEach((t, i) => { const [w, h] = sz.get(t); place(t, M + (i % C) * (w + G * 2), M + Math.floor(i / C) * (h + G * 2)); });
+    const tops = kid(null), C = Math.ceil(Math.sqrt(tops.length)), M = 0.3, tw = [], th = [];   // 맨 위도 격자: 칸 폭 = 그 열 최대, 줄 높이 = 그 줄 최대
+    tops.forEach((t, i) => { const [w, h] = sz.get(t); tw[i % C] = Math.max(tw[i % C] || 0, w); th[Math.floor(i / C)] = Math.max(th[Math.floor(i / C)] || 0, h); });
+    tops.forEach((t, i) => { let x = M, y = M; for (let c = 0; c < i % C; c++) x += tw[c] + G * 2; for (let r = 0; r < Math.floor(i / C); r++) y += th[r] + G * 2; place(t, x, y); });
   }
   const undoRec = rec => () => rec.slice().reverse().forEach(([s, p]) => { s.p = p; selTouch(s); });
   if (!q) st.tidy = () => {   // 정렬 버튼 (사용자 2026-12-08)
