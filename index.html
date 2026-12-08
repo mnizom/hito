@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796697706403">
+<meta name="hito-build" content="1796698229654">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3897,19 +3897,56 @@ function memoMake(sub, q) {
     if (prev && prev.length > 2) { g.strokeStyle = line; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); for (let i = 0; i < prev.length; i += 2) g.lineTo((prev[i] - cam.x) * k, (prev[i + 1] - cam.y) * k); g.stroke(); g.setLineDash([]); }
     g.restore();
   }
-  function boxName(b) {   // 박스 제목 입력
+  function boxName(b, chain) {   // 박스 제목 입력. chain = 연속 만들기 중 (B 로 시작, 사용자 2026-12-08): Enter = 옆에 다음 박스, 빈 칸 Enter·Esc = 끝(빈 새 박스는 지움, Esc 는 친 것은 남김). Tab = 안에 박스, Shift+Tab = 한 단계 위 (언제나)
     document.getElementById("memoname")?.blur();
     const k = S(), W = box.clientWidth, w = Math.min(W - 16, Math.max(200, (b.p[2] - b.p[0]) * k)), x = (b.p[0] - cam.x) * k, y = (b.p[1] - cam.y) * k, inp = document.createElement("input"); let fin = false;
     inp.id = "memoname"; inp.type = "text"; inp.autocomplete = "off"; inp.value = b.t || ""; inp.setAttribute("aria-label", "박스 제목");
     inp.style.cssText = "width:" + w + "px;left:" + Math.max(8, Math.min(W - w - 8, x)) + "px;top:" + Math.max(8, Math.min(box.clientHeight - 46, y)) + "px";
-    const end = ok => {
+    const end = (ok, next) => {
       if (fin) return; fin = true; inp.remove(); const t = inp.value.replace(/\\s+/g, " ").trim();
+      if (chain && !b.t && (!ok || !t)) { dropBox(b); draw(); return; }   // 연속 중 빈 새 박스 = 끝
       if (ok && t !== (b.t || "") && st.strokes.includes(b)) { const t0 = b.t; b.t = t; selTouch(b); INK.hist.push({ st, undo: () => { b.t = t0; selTouch(b); } }); st.save(); }
-      draw();
+      draw(); if (ok && t && next) next();
     };
-    inp.onkeydown = ev => { if (ev.key === "Enter" && !ev.isComposing) end(true); if (ev.key === "Escape") end(false); }; inp.onblur = () => end(true);
+    const act = e => {
+      if (e.key === "Enter") end(true, chain ? () => chainNext(b) : null);
+      else if (e.key === "Tab") end(true, e.shiftKey ? () => chainNext(own(b) || b) : () => chainIn(b));
+      else end(true);   // Esc = 친 것은 남기고 끝
+    };
+    inp.onkeydown = ev => {
+      if (ev.key !== "Enter" && ev.key !== "Tab" && ev.key !== "Escape") return;
+      if (ev.key === "Tab") ev.preventDefault();
+      if (ev.isComposing || ev.keyCode === 229) { if (ev.key !== "Escape") { const e = { key: ev.key, shiftKey: ev.shiftKey }; inp.addEventListener("compositionend", () => setTimeout(() => act(e)), { once: true }); } return; }   // 한글 조합 중: 글자가 들어간 뒤에
+      act(ev);
+    };
+    inp.onblur = () => end(true);
     ["pointerdown", "touchstart"].forEach(n => inp.addEventListener(n, ev => ev.stopPropagation()));
     memoEl.append(inp); inp.focus(); inp.select();
+  }
+  const dropBox = b => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); INK.hist = INK.hist.filter(h => h.s !== b && h.b !== b); st.save(); };
+  const seeBox = b => {   // 새 박스가 화면 밖이면 그쪽으로 (배율은 그대로)
+    const k = S(), W = box.clientWidth, H = box.clientHeight; if ((b.p[0] - cam.x) * k >= 0 && (b.p[2] - cam.x) * k <= W && (b.p[1] - cam.y) * k >= 0 && (b.p[3] - cam.y) * k <= H - 50) return;
+    const [cx, cy] = mid2(b); cam.x = cx - W / 2 / k; cam.y = cy - H / 2 / k; fix(); keep();
+  };
+  function putBox(par, x, y, w, h, L) {   // 겹치면 옆으로, 끝에 닿으면 아랫줄(L 부터). 감싸는 박스는 겹침이 아님. par 가 모자라면 par 와 그 바깥 박스들을 아래로 늘림
+    const k = S(), g = 16 / k, Rr = par ? par.p[2] - (par.p[2] - par.p[0]) * 0.04 : PL;
+    const hit = () => boxes().some(o => o !== par && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
+    for (let n = 0; n < 300 && hit(); n++) { x += w + g; if (x + w > Rr) { x = L; y += h + g; } }
+    x = Math.max(0, Math.min(PL - w, x)); y = Math.max(0, y); if (y + h > PH) { PHi = Math.max(PHi, y + h + 0.3); PH = Math.max(PH, PHi); }
+    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }, grown = [];
+    for (let c = b, a = par; a; c = a, a = own(a)) { const need = c.p[3] + (a.p[2] - a.p[0]) * 0.03; if (need <= a.p[3]) break; grown.push([a, a.p.slice()]); a.p = [a.p[0], a.p[1], a.p[2], need]; selTouch(a); if (need > PH) { PHi = Math.max(PHi, need + 0.3); PH = Math.max(PH, PHi); } }
+    st.strokes.push(b); INK.hist.push({ st, b, undo: () => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); grown.forEach(([a, p]) => { a.p = p; selTouch(a); }); } });
+    inkAct(st); st.save(); seeBox(b); draw(); return b;
+  }
+  const inner = (par, k) => { const pw = par.p[2] - par.p[0], m = pw * 0.04; return [par.p[0] + m, par.p[1] + tf(par, k) * 1.9 / k + m]; };   // 박스 안 첫 자리
+  function chainNext(b) {   // b 옆에 같은 크기, 같은 단계
+    const k = S(), par = own(b), w = b.p[2] - b.p[0], h = b.p[3] - b.p[1];
+    const nb = par ? putBox(par, ...inner(par, k), w, h, inner(par, k)[0]) : putBox(null, b.p[2] + 16 / k, b.p[1], w, h, b._L ?? b.p[0]);
+    if (!par) nb._L = b._L ?? b.p[0]; boxName(nb, true);
+  }
+  function chainIn(b) {   // b 안에 첫 박스 (b 폭의 45% 이하)
+    const k = S(), w = Math.min(220 / k, (b.p[2] - b.p[0]) * 0.42), h = w * 140 / 220, [x, y] = inner(b, k);
+    boxName(putBox(b, x, y, w, h, x), true);
   }
   if (!q) st.boxPick = (p, hit, inside) => {   // 올가미 (사용자 2026-12-08): 박스 테두리에 조금이라도 닿거나 박스를 다 두르면 그 박스 + 안에 든 것 전부. 바깥 박스는 그 테두리를 건드렸을 때만
     const k = S(), m = 7 / k, out = new Set(hit);
@@ -3921,17 +3958,14 @@ function memoMake(sub, q) {
     });
     return [...out];
   };
-  st.newBox = pt => {   // 기본 박스: 화면 220×140px, 펼친 박스 안이면 그 박스의 45% 안쪽에. 같은 자리에 또 만들면 조금씩 비껴서
+  st.newBox = pt => {   // B = 기본 박스 (사용자 2026-12-08): 화면 220×140px, 펼친 박스 안이면 그 박스 폭의 45% 이하로 안쪽에. 겹치면 옆으로. 바로 제목 + 연속 만들기
     const k = S(), r = box.getBoundingClientRect(), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
     const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let x = cam.x + (inside ? pt[0] - r.left : W / 2 - 110) / k, y = cam.y + (inside ? pt[1] - r.top : H / 2 - 70) / k, w = 220 / k, h = 140 / k;
-    const par = boxAt(x, y);
-    if (par && par._m === "open") { const pw = par.p[2] - par.p[0], band = tf(par, k) * 1.9 / k, ph = par.p[3] - par.p[1] - band, m = Math.min(pw, ph) * 0.04; w = Math.min(w, pw * 0.45); h = Math.min(h, ph * 0.45); x = cl(x, par.p[0] + m, par.p[2] - m - w); y = cl(y, par.p[1] + band + m, par.p[3] - m - h); }
-    x = cl(x, 0, PL - w); y = cl(y, 0, PH - h);
-    { const g = 16 / k, L = par && par._m === "open" ? par.p[0] + Math.min(par.p[2] - par.p[0], 1e9) * 0.04 : 0, Rr = par && par._m === "open" ? par.p[2] - (par.p[2] - par.p[0]) * 0.04 : PL, x0 = x;   // 겹치면 옆으로, 끝에 닿으면 아랫줄 (감싸는 박스는 겹침이 아님)
-      const hit = () => boxes().some(o => o !== par && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
-      for (let n = 0; n < 80 && hit(); n++) { x += w + g; if (x + w > Rr) { x = Math.max(L, Math.min(x0, Rr - w)); y += h + g; } if (y + h > PH) break; } }
-    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }; st.strokes.push(b); INK.hist.push({ st, s: b }); inkAct(st); st.save(); draw(); boxName(b);
+    const par0 = boxAt(x, y), par = par0 && par0._m === "open" ? par0 : null;
+    if (par) { const pw = par.p[2] - par.p[0], [ix, iy] = inner(par, k); w = Math.min(w, pw * 0.42); h = w * 140 / 220; x = cl(x, ix, par.p[2] - pw * 0.04 - w); y = Math.max(y, iy); }
+    x = cl(x, 0, PL - w);
+    boxName(putBox(par, x, y, w, h, x), true);
   };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
   const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
