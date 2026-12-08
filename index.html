@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796698229654">
+<meta name="hito-build" content="1796698806261">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3824,7 +3824,7 @@ function memoWrap(t) {   // 칸 가운데 제목: 칸 폭에 맞는 글씨 크�
 }
 // q = {C 열 수, k [문항번호…]} 가 있으면 선지판 (qText 가 그림), 없으면 과목노트
 function memoMake(sub, q) {
-  const PL = q ? q.C * QW : MEMO_L, ZM = q ? 24 : MEMO_Z, docKey = k => +k ? "메모" + (+k + 1) : "메모", posKey = (q ? "선지자리." : "메모자리2.") + sub; let PH = q ? Math.ceil(q.k.length / q.C) * QH : MEMO_L, PHi = 0;   // PH = 종이 세로: 과목노트는 칸(12) 아래로 화면 높이까지 빈 종이 (사용자 2026-12-05 "높이 다 쓰고"), 그 아래에 쓴 것이 있으면 거기까지(PHi)   // PL·PH = 종이 가로·세로
+  let PL = q ? q.C * QW : MEMO_L, PLi = 0; const ZM = q ? 24 : MEMO_Z, docKey = k => +k ? "메모" + (+k + 1) : "메모", posKey = (q ? "선지자리." : "메모자리2.") + sub; let PH = q ? Math.ceil(q.k.length / q.C) * QH : MEMO_L, PHi = 0;   // PH = 종이 세로: 과목노트는 칸(12) 아래로 화면 높이까지 빈 종이 (사용자 2026-12-05 "높이 다 쓰고"), 그 아래에 쓴 것이 있으면 거기까지(PHi)   // PL·PH = 종이 가로·세로
   const box = document.createElement("div"), cv = document.createElement("canvas"); box.id = q ? "qpad" : "memopad"; cv.className = "ink"; box.append(cv);
   const st = { box, cv, card: q ? { key: "메모", sub: "선지_" + sub } : { key: "메모", sub: "노트_" + sub }, strokes: [] }, saved = {};
   let base = {}, mine = {}, names = {}, hasName = [], namesOk = !q, pick = null, hold = 0, ready = null;   // names = 칸 제목 {"단계:가로,세로": 글} = 미리 든 것(base) + 고친 것(mine, 지운 칸은 ""). pick = 꾹 누른 칸
@@ -3834,10 +3834,10 @@ function memoMake(sub, q) {
   let cam = { x: 0, y: 0, z: 1e-4 }, back = null, loaded = false, last = 0, raf = 0, posT = 0, glide = 0, penDown = false;
   try { const v = JSON.parse(tb.posOf(posKey)); if (v && [v.x, v.y, v.z].every(Number.isFinite) && v.z > 0) cam = v; } catch {}
   const S = () => (box.clientWidth || 1) / 3 * cam.z;   // 좌표 1 이 화면 몇 px 인지
-  const zMin = () => q ? 3 / PL : Math.max(1, Math.min(box.clientWidth, box.clientHeight)) / (MEMO_L * (box.clientWidth || 1) / 3);   // 한 장이 다 보이는 배율
+  const zMin = () => q ? 3 / PL : Math.max(1e-3, Math.min((box.clientWidth || 1) / PL, (box.clientHeight || 1) / PH)) / ((box.clientWidth || 1) / 3);   // 종이 전체가 보이는 배율 (종이는 내용에 따라 커짐, 2026-12-08)   // 한 장이 다 보이는 배율
   const fix = () => {   // 종이 밖으로 못 나감. 종이가 칸보다 작으면 가로는 가운데, 세로는 위
     if (!box.clientWidth || !box.clientHeight) return;
-    if (!q) PH = Math.max(MEMO_L, MEMO_L * box.clientHeight / box.clientWidth, PHi);
+    if (!q) { PL = Math.max(MEMO_L, PLi); PH = Math.max(MEMO_L, PL * box.clientHeight / box.clientWidth, PHi); }
     cam.z = Math.min(ZM, Math.max(zMin(), cam.z)); const k = S();
     [["x", box.clientWidth, PL], ["y", box.clientHeight, PH]].forEach(([a, n, M]) => { const v = n / k; cam[a] = v >= M - 1e-6 ? (a === "y" ? 0 : (M - v) / 2) : Math.max(0, Math.min(M - v, cam[a])); });
   };
@@ -3928,25 +3928,41 @@ function memoMake(sub, q) {
     const k = S(), W = box.clientWidth, H = box.clientHeight; if ((b.p[0] - cam.x) * k >= 0 && (b.p[2] - cam.x) * k <= W && (b.p[1] - cam.y) * k >= 0 && (b.p[3] - cam.y) * k <= H - 50) return;
     const [cx, cy] = mid2(b); cam.x = cx - W / 2 / k; cam.y = cy - H / 2 / k; fix(); keep();
   };
-  function putBox(par, x, y, w, h, L) {   // 겹치면 옆으로, 끝에 닿으면 아랫줄(L 부터). 감싸는 박스는 겹침이 아님. par 가 모자라면 par 와 그 바깥 박스들을 아래로 늘림
-    const k = S(), g = 16 / k, Rr = par ? par.p[2] - (par.p[2] - par.p[0]) * 0.04 : PL;
-    const hit = () => boxes().some(o => o !== par && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
-    for (let n = 0; n < 300 && hit(); n++) { x += w + g; if (x + w > Rr) { x = L; y += h + g; } }
-    x = Math.max(0, Math.min(PL - w, x)); y = Math.max(0, y); if (y + h > PH) { PHi = Math.max(PHi, y + h + 0.3); PH = Math.max(PH, PHi); }
-    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }, grown = [];
-    for (let c = b, a = par; a; c = a, a = own(a)) { const need = c.p[3] + (a.p[2] - a.p[0]) * 0.03; if (need <= a.p[3]) break; grown.push([a, a.p.slice()]); a.p = [a.p[0], a.p[1], a.p[2], need]; selTouch(a); if (need > PH) { PHi = Math.max(PHi, need + 0.3); PH = Math.max(PH, PHi); } }
-    st.strokes.push(b); INK.hist.push({ st, b, undo: () => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); grown.forEach(([a, p]) => { a.p = p; selTouch(a); }); } });
-    inkAct(st); st.save(); seeBox(b); draw(); return b;
+  function extent() {   // 종이 = 내용 오른쪽·아래 끝 + 여유 1.5 (화면 한 장 = 12). 끌어 놓을 때마다 조금씩 넓어짐
+    if (q) return; let R = 0, D = 0;
+    st.strokes.forEach(s => { if (s.ed || !s.p || s.p.length < 2) return; if (!s.b) bounds(s); R = Math.max(R, s.b[2]); D = Math.max(D, s.b[3]); });
+    PLi = R ? R + 1.5 : 0; PHi = D ? D + 1.5 : 0;
+  }
+  const contentsOf = b => { const A = area(b); return st.strokes.filter(s => s !== b && !s.ed && inR(b, ...ctr(s)) && (!s.bx || area(s) < A)); };
+  function growTo(a, R, D, rec, g) {   // a 를 오른쪽 R·아래 D 까지 늘림. 같은 단계에서 오른쪽·아래에 있던 박스(안에 든 것까지)는 그만큼 밀어냄. 바깥 박스도 모자라면 이어서
+    const o = a.p.slice(), dx = Math.max(0, R - o[2]), dy = Math.max(0, D - o[3]); if (dx < 1e-9 && dy < 1e-9) return;
+    const par = own(a), push = [];
+    boxes().forEach(x => { if (x === a || own(x) !== par) return; const right = dx > 0 && x.p[0] >= o[2] - 1e-6 && x.p[1] < o[3] + dy && x.p[3] > o[1], below = dy > 0 && x.p[1] >= o[3] - 1e-6 && x.p[0] < o[2] + dx && x.p[2] > o[0]; if (right || below) push.push([x, right ? dx : 0, below ? dy : 0, contentsOf(x)]); });
+    const mark = s => { if (!rec.some(r => r[0] === s)) rec.push([s, s.p.slice()]); };
+    mark(a); a.p = [o[0], o[1], o[2] + dx, o[3] + dy]; selTouch(a);
+    push.forEach(([x, ex, ey, inside]) => [x, ...inside].forEach(s => { mark(s); s.p = s.p.map((v, i) => v + (i % 2 ? ey : ex)); selTouch(s); }));
+    if (par) { let r = a.p[2], d = a.p[3]; push.forEach(([x]) => { r = Math.max(r, x.p[2]); d = Math.max(d, x.p[3]); }); growTo(par, r + g, d + g, rec, g); }
+  }
+  function putBox(par, x, y, w, h, L, cols) {   // 겹치면 옆으로, cols 칸(또는 par 폭) 넘으면 아랫줄(L 부터). par 안이면 par 의 다른 박스만 봄. par 가 모자라면 늘림
+    const k = S(), g = 16 / k, Rr = Math.max(par ? par.p[2] - g : 0, L + cols * (w + g) - g + 1e-9);
+    const mine = o => o !== par && (!par || (inR(par, ...mid2(o)) && area(o) < area(par))) && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05);
+    const hit = () => boxes().some(o => mine(o) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
+    for (let n = 0; n < 400 && hit(); n++) { x += w + g; if (x + w > Rr) { x = L; y += h + g; } }
+    x = Math.max(0, x); y = Math.max(0, y);
+    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }, rec = [];
+    if (par) growTo(par, x + w + g, y + h + g, rec, g);
+    st.strokes.push(b); INK.hist.push({ st, b, undo: () => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); rec.slice().reverse().forEach(([s, p]) => { s.p = p; selTouch(s); }); } });
+    inkAct(st); st.save(); fix(); seeBox(b); draw(); return b;
   }
   const inner = (par, k) => { const pw = par.p[2] - par.p[0], m = pw * 0.04; return [par.p[0] + m, par.p[1] + tf(par, k) * 1.9 / k + m]; };   // 박스 안 첫 자리
-  function chainNext(b) {   // b 옆에 같은 크기, 같은 단계
-    const k = S(), par = own(b), w = b.p[2] - b.p[0], h = b.p[3] - b.p[1];
-    const nb = par ? putBox(par, ...inner(par, k), w, h, inner(par, k)[0]) : putBox(null, b.p[2] + 16 / k, b.p[1], w, h, b._L ?? b.p[0]);
+  function chainNext(b) {   // b 옆에, 같은 단계
+    const k = S(), par = own(b), w = 220 / k, h = 140 / k;   // 늘 기본 크기 (옆 박스가 늘어나 있어도)
+    const nb = par ? putBox(par, ...inner(par, k), w, h, inner(par, k)[0], 3) : putBox(null, b.p[2] + 16 / k, b.p[1], w, h, b._L ?? b.p[0], 4);
     if (!par) nb._L = b._L ?? b.p[0]; boxName(nb, true);
   }
-  function chainIn(b) {   // b 안에 첫 박스 (b 폭의 45% 이하)
-    const k = S(), w = Math.min(220 / k, (b.p[2] - b.p[0]) * 0.42), h = w * 140 / 220, [x, y] = inner(b, k);
-    boxName(putBox(b, x, y, w, h, x), true);
+  function chainIn(b) {   // b 안에 박스: 크기는 늘 화면 220×140px (사용자 2026-12-08 "내 눈에는 일정한 크기, 단 캔버스 커지게"), b 가 늘어남
+    const k = S(), [x, y] = inner(b, k);
+    boxName(putBox(b, x, y, 220 / k, 140 / k, x, 3), true);
   }
   if (!q) st.boxPick = (p, hit, inside) => {   // 올가미 (사용자 2026-12-08): 박스 테두리에 조금이라도 닿거나 박스를 다 두르면 그 박스 + 안에 든 것 전부. 바깥 박스는 그 테두리를 건드렸을 때만
     const k = S(), m = 7 / k, out = new Set(hit);
@@ -3963,9 +3979,8 @@ function memoMake(sub, q) {
     const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     let x = cam.x + (inside ? pt[0] - r.left : W / 2 - 110) / k, y = cam.y + (inside ? pt[1] - r.top : H / 2 - 70) / k, w = 220 / k, h = 140 / k;
     const par0 = boxAt(x, y), par = par0 && par0._m === "open" ? par0 : null;
-    if (par) { const pw = par.p[2] - par.p[0], [ix, iy] = inner(par, k); w = Math.min(w, pw * 0.42); h = w * 140 / 220; x = cl(x, ix, par.p[2] - pw * 0.04 - w); y = Math.max(y, iy); }
-    x = cl(x, 0, PL - w);
-    boxName(putBox(par, x, y, w, h, x), true);
+    if (par) { const [ix, iy] = inner(par, k); x = Math.max(x, ix); y = Math.max(y, iy); }
+    boxName(putBox(par, x, y, w, h, par ? inner(par, k)[0] : x, par ? 3 : 4), true);
   };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
   const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
@@ -4073,7 +4088,7 @@ function memoMake(sub, q) {
   };
   const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
   st.save = () => {
-    layV++;   // 박스 소속 다시 잼
+    layV++; extent();   // 박스 소속·종이 크기 다시 잼
     if (!loaded) { tb.inkSave(st.card.sub, docKey(0), st.strokes.filter(s => !s.wait).map(inkEnc)); return; }   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
     const by = {}, size = {};
     st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + s.p.length; });
@@ -4103,10 +4118,10 @@ function memoMake(sub, q) {
     if (q) old.forEach(s => { PH = Math.max(PH, s.b[3] + 0.02); });
     else old.forEach(s => { PHi = Math.max(PHi, s.b[3] + 0.1); });
     if (!q && old.length) {   // 한계를 두기 전 종이 밖에 쓴 필기: 전체를 통째로 안으로 옮김 (한 장보다 넓으면 줄임)
-      const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, 1e-6), 1e9), in_ = a >= -0.001 && b >= -0.001 && c <= MEMO_L + 0.001;
+      const [a, b, c, d] = selRange(old), f = Math.min(1, MEMO_L / Math.max(c - a, 1e-6), 1e9), in_ = a >= -0.001 && b >= -0.001;   // 박스 노트는 종이가 오른쪽·아래로 커짐
       if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, b)]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
-    st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; layV++; draw(); st.onLoad();
+    st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; layV++; extent(); draw(); st.onLoad();
     if (!q) stateSafe("머리말바_" + sub).then(v => {   // 한 번만: 그동안 "- " 로 쳐서 • 로 바뀌어 있던 줄을 다시 줄표로 (사용자 2026-12-07 "지금까지 쓴 것도 바로")
       if (v && v.done) return; let n = 0;
       st.strokes.forEach(x => { if (x.tx && x.tx.startsWith("• ")) { x.tx = "- " + x.tx.slice(2); txSize(x); selTouch(x); n++; } });
@@ -4177,7 +4192,7 @@ function memoMake(sub, q) {
   const mid = () => { const a = [...T.values()].slice(0, 2), n = a.length; return { x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
   const loc = e => { const rc = box.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
   st.at = ev => { const p = loc(ev), k = S(); return [cam.x + p.x / k, cam.y + p.y / k]; };
-  st.limit = PL; Object.defineProperty(st, "limitY", { get: () => PH }); st.px = S; st.org = () => [cam.x, cam.y]; st.view = () => [box.clientWidth, box.clientHeight]; st.zoom = () => 1;
+  Object.defineProperty(st, "limit", { get: () => PL }); Object.defineProperty(st, "limitY", { get: () => PH }); st.px = S; st.org = () => [cam.x, cam.y]; st.view = () => [box.clientWidth, box.clientHeight]; st.zoom = () => 1;
   box.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch" && !T.size && (penDown || Date.now() - INK.penAt < 300)) return;
     if (!T.size && selDown(st, e)) { stop(); return; }
