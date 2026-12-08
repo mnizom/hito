@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796714246810">
+<meta name="hito-build" content="1796714314138">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2217,7 +2217,10 @@ body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(440px, 45%
 body.notefull.outon #memopad { left: min(440px, 45%); } body.notefull.outon #memopath { left: calc(min(440px, 45%) + 10px); }
 #memoouta { flex: 1; width: 100%; min-height: 0; overflow-y: auto; outline: 0; padding: 8px 10px; font: inherit; font-size: 16px; line-height: 1.7; color: var(--ink); user-select: text; -webkit-user-select: text; }
 #memoouta .ol { padding-left: calc(var(--d, 0) * 22px); white-space: pre-wrap; word-break: break-word; min-height: 1.7em; } #memoouta .ol.bx { font-weight: 700; } #memoouta .ol:not(.bx) { color: var(--ink-2); font-size: 15px; }
-#memoout[hidden], body:not(.notefull) #memoout, body:not(.notefull) #memooutT { display: none; }   /* 개요는 전체화면에서만 (사용자 2026-12-08) */
+#memoout[hidden] { display: none; }
+body.outon:not(.notefull) #memoout { display: flex; left: 0; top: 0; right: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; padding: 10px 6px 56px; }   /* 작은 화면: 개요가 노트 칸 전체 (사용자 2026-12-08) */
+body.outon:not(.notefull) #memocardT, body.outon:not(.notefull) #memotidy, body.outon:not(.notefull) #memocard, body.outon:not(.notefull) #memopath { display: none; }
+#memooutT, #memocardT, #memotidy, #memofull, #memofit { z-index: 4; }   /* 개요는 전체화면에서만 (사용자 2026-12-08) */
 #memoout .orow { display: flex; align-items: center; gap: 2px; }
 #memoout .odot { flex: none; width: 22px; height: 28px; padding: 0; text-align: center; color: var(--ink-2); font-size: 16px; }
 #memoout .oin { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 4px 6px; border-radius: 6px; font: inherit; font-size: 14px; color: var(--ink); user-select: text; -webkit-user-select: text; }
@@ -3789,7 +3792,7 @@ function outRead() {   // 줄 → [{bx, d, t}] (글 줄은 앞 빈칸 그대로)
   return olLines().map(l => ({ bx: l.classList.contains("bx"), d: +l.dataset.d || 0, t: l.textContent.replace(/\\u00a0/g, " ").replace(/\\s+$/, "") }));
 }
 function outDraw() {
-  if (memoOut.hidden || !memoNow?.outlineFull || !document.body.classList.contains("notefull") || outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
+  if (memoOut.hidden || !memoNow?.outlineFull || outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
   const rows = memoNow.outlineFull(); outSt = memoNow; outOld = rows.map(r => ({ ...r, t: r.b.t || "" })); outTa.textContent = "";
   rows.forEach(r => { outTa.append(olMake(true, r.d, r.b.t || "")); r.texts.forEach(t => outTa.append(olMake(false, r.d + 1, t))); });
   outNorm(); outText = JSON.stringify(outRead());
