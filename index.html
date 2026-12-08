@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796697204774">
+<meta name="hito-build" content="1796697505422">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3006,9 +3006,10 @@ document.getElementById("inkerase").onclick = () => { inkTool(INK.tool === "eras
 document.getElementById("inklasso").onclick = () => { inkTool(INK.tool === "lasso" ? "pen" : "lasso"); hideTools(); };
 document.getElementById("inktext").onclick = () => { inkTool(INK.tool === "text" ? "pen" : "text"); hideTools(); };
 document.getElementById("inkbox").onclick = () => { inkTool(INK.tool === "box" ? "pen" : "box"); hideTools(); };
-addEventListener("keydown", e => {   // B = 박스 펜 켜고 끄기 (사용자 2026-12-08). 한글 자판이어도 같은 자리 키, 글 입력 중·조합키는 무시
-  if (e.code !== "KeyB" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-  e.preventDefault(); inkTool(INK.tool === "box" ? "pen" : "box"); hideTools();
+let lastPt = null; addEventListener("pointermove", e => { lastPt = [e.clientX, e.clientY]; }, true); addEventListener("pointerdown", e => { lastPt = [e.clientX, e.clientY]; }, true);
+addEventListener("keydown", e => {   // B = 그리지 않고 기본 박스 하나 (사용자 2026-12-08): 마지막 손가락·펜·마우스 자리, 노트 밖이면 보이는 곳 가운데. 한글 자판도 같은 키, 글 입력 중·조합키는 무시
+  if (e.code !== "KeyB" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat || e.target.closest?.("input, textarea, select, [contenteditable]") || !memoNow?.newBox) return;
+  e.preventDefault(); hideTools(); memoNow.newBox(lastPt);
 });
 const inkFile = document.getElementById("inkfile"); let photoTo = null;
 document.getElementById("inkphoto").onclick = () => { photoTo = [INK.act?.box.isConnected ? INK.act : memoNow, ...(INK.toolAt || [0, 0])]; hideTools(); inkFile.value = ""; inkFile.click(); };
@@ -3909,6 +3910,18 @@ function memoMake(sub, q) {
     ["pointerdown", "touchstart"].forEach(n => inp.addEventListener(n, ev => ev.stopPropagation()));
     memoEl.append(inp); inp.focus(); inp.select();
   }
+  st.newBox = pt => {   // 기본 박스: 화면 220×140px, 펼친 박스 안이면 그 박스의 45% 안쪽에. 같은 자리에 또 만들면 조금씩 비껴서
+    const k = S(), r = box.getBoundingClientRect(), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+    const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    let x = cam.x + (inside ? pt[0] - r.left : W / 2 - 110) / k, y = cam.y + (inside ? pt[1] - r.top : H / 2 - 70) / k, w = 220 / k, h = 140 / k;
+    const par = boxAt(x, y);
+    if (par && par._m === "open") { const pw = par.p[2] - par.p[0], band = tf(par, k) * 1.9 / k, ph = par.p[3] - par.p[1] - band, m = Math.min(pw, ph) * 0.04; w = Math.min(w, pw * 0.45); h = Math.min(h, ph * 0.45); x = cl(x, par.p[0] + m, par.p[2] - m - w); y = cl(y, par.p[1] + band + m, par.p[3] - m - h); }
+    x = cl(x, 0, PL - w); y = cl(y, 0, PH - h);
+    { const g = 16 / k, L = par && par._m === "open" ? par.p[0] + Math.min(par.p[2] - par.p[0], 1e9) * 0.04 : 0, Rr = par && par._m === "open" ? par.p[2] - (par.p[2] - par.p[0]) * 0.04 : PL, x0 = x;   // 겹치면 옆으로, 끝에 닿으면 아랫줄 (감싸는 박스는 겹침이 아님)
+      const hit = () => boxes().some(o => o !== par && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
+      for (let n = 0; n < 80 && hit(); n++) { x += w + g; if (x + w > Rr) { x = Math.max(L, Math.min(x0, Rr - w)); y += h + g; } if (y + h > PH) break; } }
+    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }; st.strokes.push(b); INK.hist.push({ st, s: b }); inkAct(st); st.save(); draw(); boxName(b);
+  };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
   const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
   function boxPen(e) {
