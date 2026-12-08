@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796697070403">
+<meta name="hito-build" content="1796697204774">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3006,6 +3006,10 @@ document.getElementById("inkerase").onclick = () => { inkTool(INK.tool === "eras
 document.getElementById("inklasso").onclick = () => { inkTool(INK.tool === "lasso" ? "pen" : "lasso"); hideTools(); };
 document.getElementById("inktext").onclick = () => { inkTool(INK.tool === "text" ? "pen" : "text"); hideTools(); };
 document.getElementById("inkbox").onclick = () => { inkTool(INK.tool === "box" ? "pen" : "box"); hideTools(); };
+addEventListener("keydown", e => {   // B = 박스 펜 켜고 끄기 (사용자 2026-12-08). 한글 자판이어도 같은 자리 키, 글 입력 중·조합키는 무시
+  if (e.code !== "KeyB" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  e.preventDefault(); inkTool(INK.tool === "box" ? "pen" : "box"); hideTools();
+});
 const inkFile = document.getElementById("inkfile"); let photoTo = null;
 document.getElementById("inkphoto").onclick = () => { photoTo = [INK.act?.box.isConnected ? INK.act : memoNow, ...(INK.toolAt || [0, 0])]; hideTools(); inkFile.value = ""; inkFile.click(); };
 inkFile.onchange = () => { const f = inkFile.files[0]; if (f && photoTo) addPhoto(f, ...photoTo); };
