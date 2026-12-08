@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796714527614">
+<meta name="hito-build" content="1796714617254">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3839,6 +3839,10 @@ outTa.addEventListener("paste", ev => {   // 붙여넣기: 줄마다 지금 줄�
 });
 outTa.addEventListener("keydown", ev => {
   const mod = ev.metaKey || ev.ctrlKey;
+  if (ev.key === "Backspace" && !mod && !ev.altKey && !ev.shiftKey && !ev.isComposing) {   // 줄 맨 앞에서 Backspace = 한 단계 내어쓰기 (문서 편집처럼, 사용자 2026-12-08). 맨 왼쪽이면 원래대로 윗줄과 합침
+    const sel = getSelection(), l = olPick()[0];
+    if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); olD(l, (+l.dataset.d || 0) - 1); return; } }
+  }
   const run = (key, sh) => {
     const sel = olPick(); if (!sel.length) return;
     if (key === "b") { const on = !sel.every(l => l.classList.contains("bx")); sel.forEach(l => l.classList.toggle("bx", on)); return; }   // Cmd+B = 박스 ↔ 글
