@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796699245109">
+<meta name="hito-build" content="1796699686704">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4007,12 +4007,9 @@ function memoMake(sub, q) {
       const L = lay.get(b); if (!L) return; let yy = y + BAND + P;
       L.rh.forEach((r, ri) => { let xx = x + (w - L.gw) / 2; /* 격자는 가로 가운데 */ L.cw.forEach((c, ci) => { const ch = L.o[ri * L.C + ci]; if (ch) place(ch, xx, yy); xx += c + G; }); yy += r + G; });
     };
-    const tops = order(B.filter(b => !own(b))), done = [];
-    tops.forEach(t => {
-      const [w, h] = sz.get(t); let x = t.p[0], y = t.p[1];
-      for (let n = 0; n < 200; n++) { const o = done.find(d => d[0] < x + w + G && d[2] > x - G && d[1] < y + h + G && d[3] > y - G); if (!o) break; y = o[3] + G; }
-      place(t, x, y); done.push(t.p.slice());
-    });
+    const tops = order(B.filter(b => !own(b)));
+    { const C = Math.ceil(Math.sqrt(tops.length)), M = 0.3;   // 맨 위 단계도 읽는 순서대로 줄 맞춤 격자 (사용자 2026-12-08), 왼쪽 위부터
+      tops.forEach((t, i) => { const [w, h] = sz.get(t); place(t, M + (i % C) * (w + G * 2), M + Math.floor(i / C) * (h + G * 2)); }); }
     if (!rec.length) return;
     INK.hist.push({ st, undo: () => rec.slice().reverse().forEach(([s, p]) => { s.p = p; selTouch(s); }) });
     st.save(); fix(); draw();
