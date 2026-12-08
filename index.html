@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796696394312">
+<meta name="hito-build" content="1796697070403">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2203,6 +2203,9 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memoname { position: absolute; z-index: 3; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; outline: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; box-shadow: var(--shadow); user-select: text; -webkit-user-select: text; }
 #memofit, #qfit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofit svg, #qfit svg { width: 16px; height: 16px; }
+#memofull { position: absolute; right: 54px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memofull svg { width: 16px; height: 16px; } #memofull[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+body.memo.notefull #memo { display: block !important; position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }   /* 노트 전체화면 (사용자 2026-12-08) */
 #hpg { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: none; flex-direction: column; }   /* 홈: 달력 + 하루 (사용자 2026-11-25) */
 #hpg.on { display: flex; }
 #hpg canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
@@ -2673,6 +2676,7 @@ function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면
 }
 function lkAt(st, e, pad = 5) { const p = st.at(e), m = pad / st.px(); return st.strokes.filter(s => s.l && !st.hid?.(s) && p[0] > s.p[0] - m && p[0] < s.p[2] + m && p[1] > s.p[1] - m && p[1] < s.p[3] + m).pop(); }
 async function lkOpen(s) {
+  noteFull(false);   // 카드는 왼쪽에 열리므로 전체화면을 닫음
   const n = s.l.indexOf("|"), id = s.l.slice(0, n), key = s.l.slice(n + 1), h0 = hs;
   if (cur !== id) await open_(id).catch(() => {}); if (hs !== h0 || cur !== id) return;
   const j = deck.findIndex(c => c.key === key); if (j < 0) return;
@@ -3717,6 +3721,11 @@ document.getElementById("hmT").onclick = openHome;
 const memoEl = document.createElement("div"); memoEl.id = "memo"; document.body.append(memoEl);
 const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "노트 전체 보기");
 memoFit.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\\"/></svg>";
+const memoFull = document.createElement("button"); memoFull.id = "memofull"; memoFull.setAttribute("aria-label", "노트 전체화면"); memoFull.setAttribute("aria-pressed", "false");
+memoFull.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7\\"/></svg>";
+const noteFull = on => { document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); };
+memoFull.onclick = () => noteFull(!document.body.classList.contains("notefull"));
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
 const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
 const memos = {}, MEMO_MAX = 20000, MEMO_Z = 16, MEMO_L = 12, MEMO_W = [6, 1.5, 0.375, 0.1875], MEMO_H = [3, 1.5, 0.375, 0.1875];   // MEMO_W·H = 칸 네 단계의 가로·세로: 대단원 8칸(2×4) ▸ 중단원 8칸(4×2) ▸ 소단원 16칸(4×4) ▸ 기본 칸 4칸(2×2) (사용자 2026-12-04).   // MEMO_Z = 최대 배율, MEMO_L = 종이 한 변 (정사각형).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
 // 칸에 미리 들어가 있는 제목: 과목 → [[대단원, [중단원, [소단원, 기본 칸…], …], …], …] (과목/라플목차/노트목차/앱제목.py 가 넣음). 고친 것만 "칸제목8_<과목>"에 저장
@@ -3735,7 +3744,7 @@ function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoFit); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoFull, memoFit); memoNow.draw();
 }
 memoFit.onclick = () => memoNow?.fit();
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
