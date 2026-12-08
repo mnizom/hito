@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796715964083">
+<meta name="hito-build" content="1796716049031">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2714,7 +2714,7 @@ function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면
     while (i < z.length && (mg.measureText(z.slice(0, i)).width + mg.measureText(z.slice(0, i + 1)).width) / 2 < want) i++;
     return L.slice(0, r).reduce((t, x) => t + x.length + 1, 0) + i;
   };
-  st.box.parentNode.append(ta); ta.focus(); const n = caret(); ta.setSelectionRange(n, n); follow(); loop(); setTimeout(follow, 350);   // 화면 키보드가 올라온 뒤 한 번 더
+  st.box.parentNode.append(ta); fit(); ta.focus(); const n = caret(); ta.setSelectionRange(n, n); follow(); loop(); setTimeout(follow, 350);   // 화면 키보드가 올라온 뒤 한 번 더
 }
 function lkAt(st, e, pad = 5) { const p = st.at(e), m = pad / st.px(); return st.strokes.filter(s => s.l && !st.hid?.(s) && p[0] > s.p[0] - m && p[0] < s.p[2] + m && p[1] > s.p[1] - m && p[1] < s.p[3] + m).pop(); }
 async function lkOpen(s) {
