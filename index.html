@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796696095451">
+<meta name="hito-build" content="1796696394312">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3856,19 +3856,18 @@ function memoMake(sub, q) {
   const scr = (b, k) => [(b.p[0] - cam.x) * k, (b.p[1] - cam.y) * k, (b.p[2] - b.p[0]) * k, (b.p[3] - b.p[1]) * k];
   const boxPath = (x, y) => { let b = boxAt(x, y); if (b && b._m !== "open") b = own(b); const o = []; for (; b; b = own(b)) if (b.t) o.unshift(b.t); return o.slice(-3).join("  ›  "); };
   function boxFill(g, k, r, w, h) {   // 박스 바탕: 필기·사진 아래
-    modes(k); g.save(); g.setTransform(r, 0, 0, r, 0, 0);
+    modes(k); g.save(); g.setTransform(r, 0, 0, r, 0, 0); const surf = getComputedStyle(memoEl).getPropertyValue("--surface");
     sorted.forEach(b => {
       if (b._m === "hid") return; const [x, y, bw, bh] = scr(b, k); if (x > w || y > h || x + bw < 0 || y + bh < 0) return; const rad = Math.min(10, bw * 0.06, bh * 0.06);
-      g.fillStyle = b._m === "title" ? "#fff1b8" : "rgba(255, 241, 184, .3)"; rr(g, x, y, bw, bh, rad); g.fill();
-      if (b._m === "open") { g.fillStyle = "rgba(242, 194, 0, .2)"; rr(g, x, y, bw, tf(b, k) * 1.9, g.roundRect ? [rad, rad, 0, 0] : 0); g.fill(); }
+      if (b._m === "title") { g.fillStyle = surf; rr(g, x, y, bw, bh, rad); g.fill(); }   // 색 없음 (사용자 2026-12-08 "노랜색 지워줘")
     });
     g.restore();
   }
   function boxTop(g, k, r, w, h, css) {   // 테두리·제목·관계선: 필기 위
-    g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.textBaseline = "middle"; const ink = css.getPropertyValue("--ink");
+    g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.textBaseline = "middle"; const ink = css.getPropertyValue("--ink"), line = css.getPropertyValue("--ink-2");
     sorted.forEach(b => {
       if (b._m === "hid") return; const [x, y, bw, bh] = scr(b, k); if (x > w || y > h || x + bw < 0 || y + bh < 0) return;
-      g.lineWidth = b === hl ? 3 : 1.4; g.strokeStyle = b === hl ? "#ef8a1f" : "#b8962e"; rr(g, x, y, bw, bh, Math.min(10, bw * 0.06, bh * 0.06)); g.stroke();
+      g.lineWidth = b === hl ? 3 : 1.4; g.strokeStyle = b === hl ? "#ef8a1f" : line; rr(g, x, y, bw, bh, Math.min(10, bw * 0.06, bh * 0.06)); g.stroke();
       if (!b.t || bw < 24) return; g.fillStyle = ink;
       if (b._m === "open") { const f = tf(b, k); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; g.fillText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); return; }
       const m = memoWrap(b.t), n = m.l.length, f = Math.min(m.f * bw, bh * 0.8 / (n * 1.25), 26); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "center";
@@ -3880,7 +3879,7 @@ function memoMake(sub, q) {
       g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke();
       if (e.a) { const t = Math.atan2(d - b, c - a), L = 11; g.beginPath(); g.moveTo(c, d); g.lineTo(c - L * Math.cos(t - 0.45), d - L * Math.sin(t - 0.45)); g.lineTo(c - L * Math.cos(t + 0.45), d - L * Math.sin(t + 0.45)); g.closePath(); g.fill(); }
     });
-    if (prev && prev.length > 2) { g.strokeStyle = "#b8962e"; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); for (let i = 0; i < prev.length; i += 2) g.lineTo((prev[i] - cam.x) * k, (prev[i + 1] - cam.y) * k); g.stroke(); g.setLineDash([]); }
+    if (prev && prev.length > 2) { g.strokeStyle = line; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); for (let i = 0; i < prev.length; i += 2) g.lineTo((prev[i] - cam.x) * k, (prev[i + 1] - cam.y) * k); g.stroke(); g.setLineDash([]); }
     g.restore();
   }
   function boxName(b) {   // 박스 제목 입력
