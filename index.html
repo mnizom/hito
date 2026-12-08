@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796700045048">
+<meta name="hito-build" content="1796700497372">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2208,8 +2208,9 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memooutT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memooutT svg { width: 16px; height: 16px; } #memooutT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #memoout { position: absolute; left: 10px; top: 10px; z-index: 3; width: min(300px, 50%); max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
-body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(320px, 40%); max-height: none; border-radius: 0; box-shadow: 1px 0 0 var(--hair); padding: 10px 6px; }   /* 개요 = 왼쪽 칸, 노트는 그 오른쪽 */
-body.notefull.outon #memopad { left: min(320px, 40%); } body.notefull.outon #memopath { left: calc(min(320px, 40%) + 10px); }
+body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(440px, 45%); display: flex; max-height: none; border-radius: 0; box-shadow: 1px 0 0 var(--hair); padding: 10px 6px; }   /* 개요 = 왼쪽 칸, 노트는 그 오른쪽 */
+body.notefull.outon #memopad { left: min(440px, 45%); } body.notefull.outon #memopath { left: calc(min(440px, 45%) + 10px); }
+#memoouta { flex: 1; width: 100%; min-height: 0; border: 0; outline: 0; resize: none; background: none; padding: 8px 10px; font: inherit; font-size: 16px; line-height: 1.7; tab-size: 7; -moz-tab-size: 7; color: var(--ink); white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
 #memoout[hidden], body:not(.notefull) #memoout, body:not(.notefull) #memooutT { display: none; }   /* 개요는 전체화면에서만 (사용자 2026-12-08) */
 #memoout .orow { display: flex; align-items: center; gap: 2px; }
 #memoout .odot { flex: none; width: 22px; height: 28px; padding: 0; text-align: center; color: var(--ink-2); font-size: 16px; }
@@ -3748,38 +3749,50 @@ memoTidy.onclick = () => memoNow?.tidy?.();
 const memoOutT = document.createElement("button"); memoOutT.id = "memooutT"; memoOutT.setAttribute("aria-label", "박스 개요"); memoOutT.setAttribute("aria-pressed", "false");
 memoOutT.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 6h16M8 12h12M12 18h8\\"/></svg>";
 const memoOut = document.createElement("div"); memoOut.id = "memoout"; memoOut.hidden = true;
-function outDraw(focusBox) {   // 박스 개요 (사용자 2026-12-08, 전체화면에서만): 줄 하나 = 박스 하나, 들여쓰기 = 안에 든 박스. 치면 박스가 생기고 정렬됨. • 누르면 그 박스로
-  if (memoOut.hidden || !memoNow?.outline || !document.body.classList.contains("notefull")) return;
-  if (!focusBox && memoOut.contains(document.activeElement)) return;   // 치는 중에는 다시 그리지 않음
-  memoOut.textContent = ""; const rows = memoNow.outline(); if (!rows.length) rows.push([null, 0]);
-  const ins = rows.map(([b, d]) => {
-    const r = document.createElement("div"), dot = document.createElement("button"), inp = document.createElement("input"); r.className = "orow"; r.style.paddingLeft = 2 + d * 18 + "px";
-    dot.className = "odot"; dot.textContent = "•"; dot.setAttribute("aria-label", "박스로 가기"); dot.onclick = () => inp._b && memoNow.goBox(inp._b);
-    inp.className = "oin" + (d ? "" : " d0"); inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false; inp.value = b?.t || ""; inp._b = b; inp._d = d;
-    inp.oninput = () => { if (!inp._b) { if (inp.value.trim()) inp._b = memoNow.outOp("new", null, inp.value); return; } memoNow.outRename(inp._b, inp.value); };
-    const act = (key, shift) => {
-      const st = memoNow, b = inp._b; if (!st) return;
-      const go = (i, f) => { const all = [...memoOut.querySelectorAll(".oin")], j = all.indexOf(inp) + i; if (all[j]) { all[j].focus(); const n = all[j].value.length; all[j].setSelectionRange(n, n); } };
-      if (key === "ArrowUp") return go(-1); if (key === "ArrowDown") return go(1);
-      if (!b) return;
-      if (key === "Enter") outDraw(!inp.value.trim() && inp._d > 0 ? st.outOp("out", b) : st.outOp("new", b));
-      else if (key === "Tab") outDraw(st.outOp(shift ? "out" : "in", b) && b);
-      else if (key === "Backspace") { const f = st.outOp("del", b); outDraw(f || true); }
-    };
-    inp.onkeydown = ev => {
-      const k = ev.key; if (!["Enter", "Tab", "ArrowUp", "ArrowDown", "Backspace"].includes(k)) return;
-      if (k === "Backspace" && (inp.value || ev.isComposing)) return;
-      if (k !== "ArrowUp" && k !== "ArrowDown") ev.preventDefault();
-      if ((ev.isComposing || ev.keyCode === 229) && k !== "Backspace") { const sh = ev.shiftKey; inp.addEventListener("compositionend", () => setTimeout(() => act(k, sh)), { once: true }); return; }   // 한글 조합 중: 글자가 들어간 뒤에
-      act(k, ev.shiftKey);
-    };
-    inp.onblur = () => { if (inp._b) memoNow?.outRename(inp._b, inp.value); };
-    r.append(dot, inp); memoOut.append(r); return inp;
-  });
-  const f = focusBox === true ? ins[ins.length - 1] : ins.find(x => x._b === focusBox); if (f && focusBox) { f.focus(); const n = f.value.length; f.setSelectionRange(n, n); }
+let outOld = [], outText = null, outSt = null;   // 개요 글 창: 마지막으로 채운 줄마다 박스, 그때 글
+const outTa = document.createElement("textarea"); outTa.id = "memoouta"; outTa.spellcheck = false; outTa.setAttribute("aria-label", "박스 개요"); memoOut.append(outTa);
+function outDraw() {   // 박스 개요 (사용자 2026-12-08, 전체화면에서만): 메모장 같은 글 창, 줄 하나 = 박스 하나, Tab 들여쓰기 = 안에 든 박스. 치는 동안은 노트 그대로, 창에서 나올 때 한 번에 박스·정렬
+  if (memoOut.hidden || !memoNow?.outline || !document.body.classList.contains("notefull") || document.activeElement === outTa) return;
+  const rows = memoNow.outline(); outSt = memoNow; outOld = rows.map(([b, d]) => ({ b, d, t: b.t || "" }));
+  outTa.value = outText = rows.map(([b, d]) => "\\t".repeat(d) + (b.t || "")).join("\\n");
 }
-memoOutT.onclick = () => { memoOut.hidden = !memoOut.hidden; memoOutT.setAttribute("aria-pressed", !memoOut.hidden); document.body.classList.toggle("outon", !memoOut.hidden); memoNow?.draw(); outDraw(); };
-const noteFull = on => { document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); outDraw(); };
+function outParse(v) {   // 줄 → {d, t}. 들여쓰기 = Tab 하나 또는 빈칸 둘, 줄 앞 - * • 는 뗌, 빈 줄은 건너뜀, 한 번에 두 단계 이상 들어가지 않음
+  const out = []; let prev = -1;
+  v.split("\\n").forEach(l => { const m = /^([\\t ]*)(?:[-*•·]\\s+)?(.*)$/.exec(l), t = m[2].replace(/\\s+/g, " ").trim(); if (!t) return; let d = 0, sp = 0; for (const c of m[1]) { if (c === "\\t") d++; else sp++; } d = Math.min(d + Math.floor(sp / 2), prev + 1); prev = d; out.push({ d, t }); });
+  return out;
+}
+function outSync() {   // 글 창 → 박스. 그대로인 줄은 그 박스, 바뀐 줄은 그 자리 박스의 제목만 바뀜, 새 줄은 새 박스, 지운 줄은 박스만 지움
+  if (!memoNow?.outApply || outText === null || outTa.value === outText || outSt !== memoNow) return;   // 다른 과목 노트에는 절대 안 씀
+  const A = outOld, B = outParse(outTa.value), n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i].t === B[j].t ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, da = [], db = []; const flush = () => { db.forEach((x, z) => { if (da[z]) x.b = da[z].b; }); da = []; db = []; };   // 바뀐 덩어리: 순서대로 짝지어 제목 고침으로
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i].t === B[j].t) { flush(); B[j].b = A[i].b; i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) db.push(B[j++]); else da.push(A[i++]);
+  }
+  flush(); memoNow.outApply(B); outText = null; outDraw();
+}
+outTa.addEventListener("blur", outSync);
+outTa.addEventListener("dblclick", () => { const r = outTa.value.slice(0, outTa.selectionStart).split("\\n").length - 1, raw = outTa.value.split("\\n"); let c = -1; for (let z = 0; z <= r; z++) if (raw[z]?.trim()) c++; const it = outTa.value === outText ? outOld[c] : null; if (it?.b && raw[r]?.trim()) memoNow?.goBox(it.b); });   // 줄을 두 번 누르면 그 박스로
+outTa.addEventListener("input", ev => {   // 엔터 = 윗줄 들여쓰기 이어감
+  if (ev.inputType !== "insertLineBreak" && ev.inputType !== "insertParagraph") return;
+  const v = outTa.value, c = outTa.selectionStart; if (v[c - 1] !== "\\n") return;
+  const a = v.lastIndexOf("\\n", c - 2) + 1, ind = /^[\\t ]*/.exec(v.slice(a, c - 1))[0]; if (!ind) return;
+  outTa.value = v.slice(0, c) + ind + v.slice(c); outTa.setSelectionRange(c + ind.length, c + ind.length);
+});
+outTa.addEventListener("keydown", ev => {   // Tab = 들여쓰기, Shift+Tab = 내어쓰기 (고른 줄 모두)
+  if (ev.key !== "Tab") return; ev.preventDefault();
+  const run = sh => {
+    const v = outTa.value, s0 = outTa.selectionStart, s1 = outTa.selectionEnd, a = v.lastIndexOf("\\n", s0 - 1) + 1, z = v.indexOf("\\n", Math.max(s0, s1 - (s1 > s0 ? 1 : 0))), e = z < 0 ? v.length : z;
+    const lines = v.slice(a, e).split("\\n"); let d0 = 0, dAll = 0;
+    const nl = lines.map((l, i) => { if (!sh) { if (!i) d0 = 1; dAll++; return "\\t" + l; } const r = l.startsWith("\\t") ? 1 : l.startsWith("  ") ? 2 : 0; if (!i) d0 = -r; dAll -= r; return l.slice(r); });
+    outTa.value = v.slice(0, a) + nl.join("\\n") + v.slice(e); outTa.setSelectionRange(Math.max(a, s0 + d0), Math.max(a, s1 + dAll));
+  };
+  if (ev.isComposing || ev.keyCode === 229) { const sh = ev.shiftKey; outTa.addEventListener("compositionend", () => setTimeout(() => run(sh)), { once: true }); return; }
+  run(ev.shiftKey);
+});
+memoOutT.onclick = () => { if (!memoOut.hidden) outSync(); memoOut.hidden = !memoOut.hidden; memoOutT.setAttribute("aria-pressed", !memoOut.hidden); document.body.classList.toggle("outon", !memoOut.hidden); memoNow?.draw(); outDraw(); };
+const noteFull = on => { if (!on) outSync(); document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); outDraw(); };
 memoFull.onclick = () => noteFull(!document.body.classList.contains("notefull"));
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
 const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
@@ -3797,7 +3810,7 @@ function memoBase(sub) {
 }
 let memoNow = null;
 function setMemo(sub) {
-  selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
+  if (document.activeElement === outTa) outSync(); outText = null; selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
   memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoTidy, memoFull, memoFit); outDraw(); memoNow.draw();
@@ -4076,6 +4089,21 @@ function memoMake(sub, q) {
     st.save(); fix(); draw(); return focus;
   };
   const kid0 = (kids, b) => kids.get(b) || [];
+  if (!q) st.outApply = items => {   // 개요 글 창 → 박스 (사용자 2026-12-08): items = [{b 이어 쓸 박스 또는 null, d 깊이, t 제목}] 순서대로. 없는 박스는 만들고, 빠진 박스는 박스만 지움(안에 든 필기는 남은 윗 박스로), 한 번에 정렬. 되돌리기 한 번
+    const looseOld = looseNow(), parOld = new Map(); treeNow().forEach((v, p) => v.forEach(c => parOld.set(c, p)));
+    const kids = new Map([[null, []]]), stack = [], used = new Set(), added = [], titles = [], removed = [], rec = [];
+    items.forEach(it => {
+      let b = it.b && st.strokes.includes(it.b) && !used.has(it.b) ? it.b : null;
+      if (!b) { b = { bx: txGid(), t: it.t, c: "", w: 0, p: [0, 0, 0, 0] }; added.push(b); } else if (b.t !== it.t) { titles.push([b, b.t]); b.t = it.t; selTouch(b); }
+      used.add(b); stack.length = it.d; const p = it.d ? stack[it.d - 1] || null : null; if (!kids.has(p)) kids.set(p, []); kids.get(p).push(b); stack[it.d] = b;
+    });
+    boxes().filter(b => !used.has(b)).forEach(b => { let p = parOld.get(b); while (p && !used.has(p)) p = parOld.get(p); if (looseOld.has(b) && p) looseOld.set(p, (looseOld.get(p) || []).concat(looseOld.get(b))); looseOld.delete(b); removed.push([st.strokes.indexOf(b), b]); });
+    removed.sort((a, b) => b[0] - a[0]).forEach(([i]) => st.strokes.splice(i, 1)); removed.reverse();
+    added.forEach(b => st.strokes.push(b));
+    layout(kids, looseOld, rec);
+    INK.hist.push({ st, undo: () => { added.forEach(b => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); }); removed.forEach(([i, b]) => st.strokes.splice(Math.min(i, st.strokes.length), 0, b)); titles.forEach(([b, t]) => { b.t = t; selTouch(b); }); undoRec(rec)(); } });
+    st.save(); fix(); draw();
+  };
   let renT = 0;
   if (!q) st.outRename = (b, t) => { if (!st.strokes.includes(b)) return; b.t = t.replace(/\\s+/g, " ").trim(); selTouch(b); draw(); clearTimeout(renT); renT = setTimeout(() => st.save(), 500); };
   st.newBox = pt => {   // B = 기본 박스 (사용자 2026-12-08): 화면 220×140px, 펼친 박스 안이면 그 박스 폭의 45% 이하로 안쪽에. 겹치면 옆으로. 바로 제목 + 연속 만들기
