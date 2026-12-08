@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796699115174">
+<meta name="hito-build" content="1796699245109">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3986,23 +3986,28 @@ function memoMake(sub, q) {
     const empt = B.filter(b => !kids.has(b) && !loose.has(b)), LW = empt.length ? med(empt.map(b => b.p[2] - b.p[0])) : 2, LH = empt.length ? med(empt.map(b => b.p[3] - b.p[1])) : 2 * 140 / 220;
     const order = arr => { const rows = []; arr.slice().sort((x, y) => mid2(x)[1] - mid2(y)[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(mid2(b)[1] - mid2(r[0])[1]) < (r[0].p[3] - r[0].p[1]) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => mid2(x)[0] - mid2(y)[0])); };
     const sz = new Map(), lay = new Map();
-    const measure = b => {
+    const natural = b => {   // 자식(이미 크기가 정해진)으로 잰 크기
       const ch = kids.get(b);
-      if (!ch) { const e = !loose.has(b); sz.set(b, e ? [LW, LH] : [b.p[2] - b.p[0], b.p[3] - b.p[1]]); return; }
-      const o = order(ch); o.forEach(measure); const C = Math.ceil(Math.sqrt(o.length)), cw = [], rh = [];
+      if (!ch) { sz.set(b, loose.has(b) ? [b.p[2] - b.p[0], b.p[3] - b.p[1]] : [LW, LH]); return; }
+      const o = order(ch), C = Math.ceil(Math.sqrt(o.length)), cw = [], rh = [];
       o.forEach((c, i) => { const [w, h] = sz.get(c), ci = i % C, ri = Math.floor(i / C); cw[ci] = Math.max(cw[ci] || 0, w); rh[ri] = Math.max(rh[ri] || 0, h); });
-      lay.set(b, { o, C, cw, rh }); sz.set(b, [P * 2 + cw.reduce((a, v) => a + v, 0) + G * (cw.length - 1), BAND + P * 2 + rh.reduce((a, v) => a + v, 0) + G * (rh.length - 1)]);
+      const gw = cw.reduce((a, v) => a + v, 0) + G * (cw.length - 1);
+      lay.set(b, { o, C, cw, rh, gw }); sz.set(b, [P * 2 + gw, BAND + P * 2 + rh.reduce((a, v) => a + v, 0) + G * (rh.length - 1)]);
     };
+    const depth = new Map(); B.forEach(b => { let d = 0; for (let o = own(b); o; o = own(o)) d++; depth.set(b, d); });
+    for (let d = Math.max(...depth.values()); d >= 0; d--) {   // 같은 층위 = 같은 크기 (사용자 2026-12-08): 안쪽 층부터, 그 층에서 가장 큰 것에 맞춤
+      const lv = B.filter(b => depth.get(b) === d); lv.forEach(natural);
+      const W = Math.max(...lv.map(b => sz.get(b)[0])), H = Math.max(...lv.map(b => sz.get(b)[1])); lv.forEach(b => sz.set(b, [W, H]));
+    }
     const rec = [], mark = s => rec.push([s, s.p.slice()]);
     const place = (b, x, y) => {
       const dx = x - b.p[0], dy = y - b.p[1], [w, h] = sz.get(b);
       (loose.get(b) || []).forEach(s => { mark(s); s.p = s.p.map((v, i) => v + (i % 2 ? dy : dx)); selTouch(s); });
       mark(b); b.p = [x, y, x + w, y + h]; selTouch(b);
       const L = lay.get(b); if (!L) return; let yy = y + BAND + P;
-      L.rh.forEach((r, ri) => { let xx = x + P; L.cw.forEach((c, ci) => { const ch = L.o[ri * L.C + ci]; if (ch) place(ch, xx, yy); xx += c + G; }); yy += r + G; });
+      L.rh.forEach((r, ri) => { let xx = x + (w - L.gw) / 2; /* 격자는 가로 가운데 */ L.cw.forEach((c, ci) => { const ch = L.o[ri * L.C + ci]; if (ch) place(ch, xx, yy); xx += c + G; }); yy += r + G; });
     };
     const tops = order(B.filter(b => !own(b))), done = [];
-    tops.forEach(measure);
     tops.forEach(t => {
       const [w, h] = sz.get(t); let x = t.p[0], y = t.p[1];
       for (let n = 0; n < 200; n++) { const o = done.find(d => d[0] < x + w + G && d[2] > x - G && d[1] < y + h + G && d[3] > y - G); if (!o) break; y = o[3] + G; }
