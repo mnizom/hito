@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796699686704">
+<meta name="hito-build" content="1796699796003">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2205,6 +2205,12 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memofit svg, #qfit svg { width: 16px; height: 16px; }
 #memofull { position: absolute; right: 54px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofull svg, #memotidy svg { width: 16px; height: 16px; }
+#memooutT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memooutT svg { width: 16px; height: 16px; } #memooutT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+#memoout { position: absolute; left: 10px; top: 10px; z-index: 3; width: min(300px, 50%); max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
+#memoout[hidden], body:not(.notefull) #memoout, body:not(.notefull) #memooutT { display: none; }   /* 개요는 전체화면에서만 (사용자 2026-12-08) */
+#memoout button { display: block; width: 100%; text-align: left; padding: 5px 8px; border-radius: 7px; font-size: 14px; line-height: 1.35; color: var(--ink); background: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#memoout button.d0 { font-weight: 700; } #memoout button:hover { background: var(--surface-2); } #memoout button.no { color: var(--ink-2); }
 #memotidy { position: absolute; right: 98px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); } #memofull[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 body.memo.notefull #memo { display: block !important; position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }   /* 노트 전체화면 (사용자 2026-12-08) */
 #hpg { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: none; flex-direction: column; }   /* 홈: 달력 + 하루 (사용자 2026-11-25) */
@@ -3733,7 +3739,15 @@ memoFull.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M14 4h6v6M20 4l-7 
 const memoTidy = document.createElement("button"); memoTidy.id = "memotidy"; memoTidy.setAttribute("aria-label", "박스 정렬");
 memoTidy.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\\"/></svg>";
 memoTidy.onclick = () => memoNow?.tidy?.();
-const noteFull = on => { document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); };
+const memoOutT = document.createElement("button"); memoOutT.id = "memooutT"; memoOutT.setAttribute("aria-label", "박스 개요"); memoOutT.setAttribute("aria-pressed", "false");
+memoOutT.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 6h16M8 12h12M12 18h8\\"/></svg>";
+const memoOut = document.createElement("div"); memoOut.id = "memoout"; memoOut.hidden = true;
+function outDraw() {   // 박스 개요 (사용자 2026-12-08): 들여쓴 제목 목록, 누르면 그 박스로
+  if (memoOut.hidden || !memoNow?.outline) return; memoOut.textContent = "";
+  memoNow.outline().forEach(([b, d]) => { const x = document.createElement("button"); x.className = "d" + Math.min(d, 1) + (b.t ? "" : " no"); x.style.paddingLeft = 8 + d * 16 + "px"; x.textContent = b.t || "—"; x.onclick = () => memoNow.goBox(b); memoOut.append(x); });
+}
+memoOutT.onclick = () => { memoOut.hidden = !memoOut.hidden; memoOutT.setAttribute("aria-pressed", !memoOut.hidden); outDraw(); };
+const noteFull = on => { document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); outDraw(); };
 memoFull.onclick = () => noteFull(!document.body.classList.contains("notefull"));
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
 const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
@@ -3754,7 +3768,7 @@ function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoTidy, memoFull, memoFit); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoTidy, memoFull, memoFit); outDraw(); memoNow.draw();
 }
 memoFit.onclick = () => memoNow?.fit();
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
@@ -3978,6 +3992,12 @@ function memoMake(sub, q) {
     });
     return [...out];
   };
+  if (!q) st.outline = () => {   // [박스, 깊이] 읽는 순서 (위→아래, 왼→오른)
+    const kids = new Map(), out = [], ord = arr => { const rows = []; arr.slice().sort((x, y) => mid2(x)[1] - mid2(y)[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(mid2(b)[1] - mid2(r[0])[1]) < (r[0].p[3] - r[0].p[1]) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => mid2(x)[0] - mid2(y)[0])); };
+    boxes().forEach(b => { const o = own(b) || null; if (!kids.has(o)) kids.set(o, []); kids.get(o).push(b); });
+    const walk = (p, d) => ord(kids.get(p) || []).forEach(b => { out.push([b, d]); walk(b, d + 1); }); walk(null, 0); return out;
+  };
+  st.goBox = b => { if (st.strokes.includes(b)) flyTo(b); };
   if (!q) st.tidy = () => {   // 정렬 버튼 (사용자 2026-12-08 "정렬 버튼 누르면 정리해주는거"): 빈 맨 아래 박스는 같은 크기(지금 것들의 가운데 값), 자식은 지금 순서대로 정사각형에 가까운 격자, 부모는 자식에 딱 맞게. 맨 위 단계는 제자리(겹치면 아래로). 필기가 든 박스는 크기 그대로, 안에 든 것째 옮김
     selClear(); const B = boxes(); if (!B.length) return; modes(S());
     const kids = new Map(), loose = new Map(), add = (m, o, s) => { if (!m.has(o)) m.set(o, []); m.get(o).push(s); };
@@ -4128,7 +4148,7 @@ function memoMake(sub, q) {
   };
   const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
   st.save = () => {
-    layV++; extent();   // 박스 소속·종이 크기 다시 잼
+    layV++; extent(); if (!q && memoNow === st) setTimeout(outDraw);   // 박스 소속·종이 크기 다시 잼
     if (!loaded) { tb.inkSave(st.card.sub, docKey(0), st.strokes.filter(s => !s.wait).map(inkEnc)); return; }   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
     const by = {}, size = {};
     st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + s.p.length; });
