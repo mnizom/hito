@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796697505422">
+<meta name="hito-build" content="1796697706403">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2822,12 +2822,13 @@ function lasso(st, e) {   // 펜으로 둘러 그리기. 절반 넘게 들어온
     if (me.cancel || ev.type === "pointercancel") { selClear(); return; }
     const inside = (x, y) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > y) !== (p[j + 1] > y) && x < (p[j] - p[i]) * (y - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; return c; };
     const r = selRange([{ p }]), px = st.px() * st.zoom(); let hit;
-    if (Math.max(r[2] - r[0], r[3] - r[1]) * px < 10) { const m = st.strokes.filter(s => solid(s) && !s.ed && !st.hid?.(s) && p[0] > s.p[0] && p[0] < s.p[2] && p[1] > s.p[1] && p[1] < s.p[3]).pop(); hit = m ? [m] : []; }
+    if (Math.max(r[2] - r[0], r[3] - r[1]) * px < 10) { const m = st.strokes.filter(s => solid(s) && !s.ed && !s.bx && !st.hid?.(s) && p[0] > s.p[0] && p[0] < s.p[2] && p[1] > s.p[1] && p[1] < s.p[3]).pop(); hit = m ? [m] : []; }
     else hit = st.strokes.filter(s => {
-      if (s.ed || st.hid?.(s)) return false;   // 접힌 박스 속은 안 고름
+      if (s.ed || s.bx || st.hid?.(s)) return false;   // 접힌 박스 속은 안 고름, 박스는 아래 boxPick 이 테두리로 고름
       if (solid(s)) return inside((s.p[0] + s.p[2]) / 2, (s.p[1] + s.p[3]) / 2);
       let n = 0; for (let k = 0; k < s.p.length; k += 2) if (inside(s.p[k], s.p[k + 1])) n++; return n * 4 >= s.p.length;
     });
+    if (st.boxPick) hit = st.boxPick(p, hit, Math.max(r[2] - r[0], r[3] - r[1]) * px < 10 ? null : inside);
     const box = st.fixed && Math.max(r[2] - r[0], r[3] - r[1]) * px >= 10 && st.box.closest("#qv") ? st.box : null;
     if (!box) { if (hit.length) selSet(st, hit); else selClear(); return; }
     const B = box.getBoundingClientRect(), W = B.width, poly = p.map((v, i) => i % 2 ? B.top + v * W : B.left + v * W), sh = { p: r };
@@ -3910,6 +3911,16 @@ function memoMake(sub, q) {
     ["pointerdown", "touchstart"].forEach(n => inp.addEventListener(n, ev => ev.stopPropagation()));
     memoEl.append(inp); inp.focus(); inp.select();
   }
+  if (!q) st.boxPick = (p, hit, inside) => {   // 올가미 (사용자 2026-12-08): 박스 테두리에 조금이라도 닿거나 박스를 다 두르면 그 박스 + 안에 든 것 전부. 바깥 박스는 그 테두리를 건드렸을 때만
+    const k = S(), m = 7 / k, out = new Set(hit);
+    boxes().filter(b => b._m !== "hid").forEach(b => {
+      let on = !!inside && [[b.p[0], b.p[1]], [b.p[2], b.p[1]], [b.p[0], b.p[3]], [b.p[2], b.p[3]]].every(([x, y]) => inside(x, y)), was = null;
+      for (let i = 0; !on && i < p.length; i += 2) { const x = p[i], y = p[i + 1], now = inR(b, x, y); if (onRim(b, x, y, m) || (was !== null && now !== was)) on = true; was = now; }
+      if (!on) return; const A = area(b); out.add(b);
+      st.strokes.forEach(s => { if (s !== b && !s.ed && inR(b, ...ctr(s)) && (!s.bx || area(s) < A)) out.add(s); });
+    });
+    return [...out];
+  };
   st.newBox = pt => {   // 기본 박스: 화면 220×140px, 펼친 박스 안이면 그 박스의 45% 안쪽에. 같은 자리에 또 만들면 조금씩 비껴서
     const k = S(), r = box.getBoundingClientRect(), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
     const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, cl = (v, a, b) => Math.max(a, Math.min(b, v));
