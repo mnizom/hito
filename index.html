@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796716562849">
+<meta name="hito-build" content="1796716937510">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3859,7 +3859,7 @@ function outRead() {   // 줄 → [{bx, d, t}] (글 줄은 앞 빈칸 그대로)
 function outDraw() {
   if (memoOut.hidden || !memoNow?.outlineFull || outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
   const rows = memoNow.outlineFull(); outSt = memoNow; outOld = rows.map(r => ({ ...r, t: r.b.t || "" })); outTa.textContent = "";
-  rows.forEach(r => { outTa.append(olMake(true, r.d, r.b.t || "")); r.texts.forEach(t => outTa.append(olMake(false, r.d + 1, t))); });
+  rows.forEach(r => { outTa.append(olMake(true, r.d, r.b.t || "")); r.texts.forEach(t => { const n = /^ */.exec(t)[0].length, lv = Math.floor(n / 4); outTa.append(olMake(false, r.d + 1 + lv, t.slice(lv * 4))); }); });   // 글 앞 빈칸 4개 = 개요 한 단계
   outNorm(); outText = JSON.stringify(outRead()); ohReset();
 }
 function outSync() {   // 개요 → 박스. 그대로인 박스 줄은 그 박스, 바뀐 덩어리는 순서대로 짝지어 제목 고침, 새 줄은 새 박스, 지운 줄은 박스만 지움. 글은 바뀐 박스만 새로 씀
@@ -3867,8 +3867,8 @@ function outSync() {   // 개요 → 박스. 그대로인 박스 줄은 그 박�
   const R = outRead(); if (JSON.stringify(R) === outText) return;
   const B = []; let prev = -1;
   R.forEach(r => {
-    if (r.bx) { const t = r.t.replace(/\\s+/g, " ").trim(); if (!t) return; const d = Math.min(r.d, prev + 1); prev = d; B.push({ d, t, texts: [] }); }
-    else if (B.length && r.t.trim()) B[B.length - 1].texts.push(r.t);
+    if (r.bx) { const t = r.t.replace(/\\s+/g, " ").trim(); if (!t) return; const d = Math.min(r.d, prev + 1); prev = d; B.push({ d, t, texts: [], raw: r.d }); }
+    else if (B.length && r.t.trim()) { const L = B[B.length - 1]; L.texts.push("    ".repeat(Math.max(0, r.d - L.raw - 1)) + r.t); }   // 글 줄의 들여쓰기 한 단계 = 빈칸 4개 (사용자 2026-12-08 "들여쓰기 탭 했는데 반영이 안되지")
   });
   const A = outOld, n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i].t === B[j].t ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
