@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796714617254">
+<meta name="hito-build" content="1796714945074">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3793,6 +3793,18 @@ function outNorm() {   // 글 창이 줄(div.ol) 아닌 것을 만들었으면 �
 const olOf = node => { while (node && node !== outTa) { if (node.nodeType === 1 && node.classList?.contains("ol")) return node; node = node.parentNode; } return null; };
 const olPick = () => { const sel = getSelection(); if (!sel.rangeCount) return []; const r = sel.getRangeAt(0), a = olOf(r.startContainer), z = olOf(r.endContainer), L = olLines(); if (!a) return []; const i = L.indexOf(a), j = z ? L.indexOf(z) : i; return L.slice(i, Math.max(i, j) + 1); };
 const olCaret = (l, end) => { const r = document.createRange(); r.selectNodeContents(l); r.collapse(!end); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+// 개요 창 되돌리기 (사용자 2026-12-08 "cmd z 하면 굵은글씨엔 안먹혀"): 굵게·들여쓰기·줄 나누기는 브라우저 되돌리기에 안 남음 → 창 모습을 통째로 기록. 글자 입력은 0.8초 묶음
+const OH = { u: [], r: [], t: 0 };
+function ohSnap() { const sel = getSelection(), L = [...outTa.children]; let c = [0, 0]; if (sel.rangeCount && outTa.contains(sel.anchorNode)) { const l = olOf(sel.anchorNode); if (l) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); c = [L.indexOf(l), r.toString().length]; } } return { h: outTa.innerHTML, c }; }
+function ohPut(x) {
+  outTa.innerHTML = x.h; outNorm(); const l = outTa.children[Math.min(x.c[0], outTa.children.length - 1)]; if (!l) return;
+  const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT); let n, left = x.c[1], r = document.createRange(); r.selectNodeContents(l); r.collapse(false);
+  while ((n = w.nextNode())) { if (left <= n.data.length) { r.setStart(n, left); r.collapse(true); break; } left -= n.data.length; }
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+const ohPush = typing => { const now = Date.now(); if (typing && OH.typing && now - OH.t < 800) { OH.t = now; return; } OH.u.push(ohSnap()); if (OH.u.length > 300) OH.u.shift(); OH.r = []; OH.t = now; OH.typing = typing; };
+const ohReset = () => { OH.u = []; OH.r = []; OH.typing = false; };
+outTa.addEventListener("beforeinput", ev => { if (ev.inputType === "historyUndo" || ev.inputType === "historyRedo") { ev.preventDefault(); return; } ohPush(true); });
 function outRead() {   // 줄 → [{bx, d, t}] (글 줄은 앞 빈칸 그대로)
   return olLines().map(l => ({ bx: l.classList.contains("bx"), d: +l.dataset.d || 0, t: l.textContent.replace(/\\u00a0/g, " ").replace(/\\s+$/, "") }));
 }
@@ -3800,7 +3812,7 @@ function outDraw() {
   if (memoOut.hidden || !memoNow?.outlineFull || outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
   const rows = memoNow.outlineFull(); outSt = memoNow; outOld = rows.map(r => ({ ...r, t: r.b.t || "" })); outTa.textContent = "";
   rows.forEach(r => { outTa.append(olMake(true, r.d, r.b.t || "")); r.texts.forEach(t => outTa.append(olMake(false, r.d + 1, t))); });
-  outNorm(); outText = JSON.stringify(outRead());
+  outNorm(); outText = JSON.stringify(outRead()); ohReset();
 }
 function outSync() {   // 개요 → 박스. 그대로인 박스 줄은 그 박스, 바뀐 덩어리는 순서대로 짝지어 제목 고침, 새 줄은 새 박스, 지운 줄은 박스만 지움. 글은 바뀐 박스만 새로 씀
   if (!memoNow?.outApply || outText === null || outSt !== memoNow) return;   // 다른 과목 노트에는 절대 안 씀
@@ -3829,7 +3841,7 @@ outTa.addEventListener("dblclick", () => {   // 줄을 두 번 누르면 그 박
 });
 outTa.addEventListener("input", () => outNorm());
 outTa.addEventListener("paste", ev => {   // 붙여넣기: 줄마다 지금 줄과 같은 종류, 앞 Tab·빈칸 둘 = 한 단계 더
-  ev.preventDefault(); const txt = (ev.clipboardData || window.clipboardData).getData("text/plain"); if (!txt) return;
+  ev.preventDefault(); const txt = (ev.clipboardData || window.clipboardData).getData("text/plain"); if (!txt) return; ohPush(false);
   const cur = olPick()[0] || outTa.lastElementChild, bx = cur.classList.contains("bx"), d0 = +cur.dataset.d || 0; let at = cur;
   const rows = txt.replace(/\\r/g, "").split("\\n").filter(x => x.trim());
   rows.forEach((x, k) => { const ws = /^[\\t ]*/.exec(x)[0]; let d = 0, sp = 0; for (const c of ws) { if (c === "\\t") d++; else sp++; } d += Math.floor(sp / 2);
@@ -3841,7 +3853,7 @@ outTa.addEventListener("keydown", ev => {
   const mod = ev.metaKey || ev.ctrlKey;
   if (ev.key === "Backspace" && !mod && !ev.altKey && !ev.shiftKey && !ev.isComposing) {   // 줄 맨 앞에서 Backspace = 한 단계 내어쓰기 (문서 편집처럼, 사용자 2026-12-08). 맨 왼쪽이면 원래대로 윗줄과 합침
     const sel = getSelection(), l = olPick()[0];
-    if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); olD(l, (+l.dataset.d || 0) - 1); return; } }
+    if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); ohPush(false); olD(l, (+l.dataset.d || 0) - 1); return; } }
   }
   const run = (key, sh) => {
     const sel = olPick(); if (!sel.length) return;
@@ -3854,11 +3866,16 @@ outTa.addEventListener("keydown", ev => {
       const nb = sh ? !bx : bx, nd = sh ? (bx ? d + 1 : Math.max(0, d - 1)) : d, nl = olMake(nb, nd, rest); l.after(nl); olCaret(nl, false);
     }
   };
+  if (mod && ev.code === "KeyZ") {   // Cmd+Z = 되돌리기, Cmd+Shift+Z (Ctrl+Y) = 다시
+    ev.preventDefault(); ev.stopPropagation(); const redo = ev.shiftKey, from = redo ? OH.r : OH.u, to = redo ? OH.u : OH.r; if (!from.length) return;
+    to.push(ohSnap()); ohPut(from.pop()); OH.typing = false; return;
+  }
+  if (ev.ctrlKey && ev.code === "KeyY") { ev.preventDefault(); if (OH.r.length) { OH.u.push(ohSnap()); ohPut(OH.r.pop()); } return; }
   let key = null;
   if (mod && ev.code === "KeyB") key = "b"; else if (ev.key === "Tab") key = "Tab"; else if (ev.key === "Enter" && !mod) key = "Enter";
   if (!key) return;
   ev.preventDefault(); ev.stopPropagation();
-  imeKey(ev, (k, sh) => run(key, sh));
+  imeKey(ev, (k, sh) => { ohPush(false); run(key, sh); });
 });
 memoOutT.onclick = () => { if (!memoOut.hidden) outSync(); memoOut.hidden = !memoOut.hidden; memoOutT.setAttribute("aria-pressed", !memoOut.hidden); document.body.classList.toggle("outon", !memoOut.hidden); memoNow?.draw(); outDraw(); };
 const noteFull = on => { if (!on) outSync(); document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); outDraw(); };
