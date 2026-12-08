@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796703638475">
+<meta name="hito-build" content="1796704229685">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4058,7 +4058,7 @@ function memoMake(sub, q) {
   st.goBox = b => { if (st.strokes.includes(b)) flyTo(b); };
   // 한 장씩 보기 (사용자 2026-12-08): 개요 순서대로 맨 아래 박스를 한 장씩 화면 가득. 글·필기 든 맨 아래 박스는 한 장씩, 제목만 있는 박스들은 그 바깥 박스를 한 장으로. 자리는 기기마다 pos "카드자리.<과목>"
   let cardI = 0, cardCur = null; st.cardOn = false; const cardKey = "카드자리." + sub;
-  const cardList = () => { const kids = treeNow(), loose = looseNow(), out = [], seen = new Set(), walk = p => (kids.get(p) || []).forEach(b => { if ((kids.get(b) || []).length) return walk(b); if (loose.has(b)) return out.push(b); const pa = own(b); if (!pa) out.push(b); else if (!seen.has(pa)) { seen.add(pa); out.push(pa); } }); walk(null); return out; };
+  const cardList = () => { const kids = treeNow(), loose = looseNow(), out = [], seen = new Set(), walk = p => (kids.get(p) || []).forEach(b => { if ((kids.get(b) || []).length) { if (loose.has(b)) out.push(b); return walk(b); } if (loose.has(b)) return out.push(b); const pa = own(b); if (!pa) out.push(b); else if (!seen.has(pa)) { seen.add(pa); out.push(pa); } }); walk(null); return out; };
   const cardShow = () => { const L = cardList(); if (!L.length) { st.cardOn = false; cardUI(); return; } cardI = Math.max(0, Math.min(L.length - 1, cardI)); const b = cardCur = L[cardI]; flyTo(b); tb.pos(cardKey, b.bx); cardUI(cardI + 1, L.length); };
   st.cardStep = d => { if (st.cardOn) { cardI += d; cardShow(); } };
   st.cardMode = on => {
@@ -4088,7 +4088,9 @@ function memoMake(sub, q) {
     };
     const natural = b => {
       const o = kid(b); if (!o.length) { sz.set(b, loose.has(b) ? [b.p[2] - b.p[0], b.p[3] - b.p[1]] : [LW, LH]); return; }
-      const gr = grid(o, G, P * 2, BAND + P * 2); lay.set(b, { o, C: gr.C, cw: gr.cw, rh: gr.rh, gw: gr.gw }); sz.set(b, [P * 2 + gr.gw, BAND + P * 2 + gr.gh]);
+      let lx = 0, ly = 0; (loose.get(b) || []).forEach(s => { if (!s.b) bounds(s); lx = Math.max(lx, s.b[2] - b.p[0]); ly = Math.max(ly, s.b[3] - b.p[1]); });   // 박스에 바로 든 글·필기는 위에 그대로, 하위 박스는 그 아래 (2026-12-08 "한줄짜리는 박스로 안하는게")
+      const top = Math.max(BAND + P, ly ? ly + G * 2 : 0), gr = grid(o, G, P * 2, top + P);
+      lay.set(b, { o, C: gr.C, cw: gr.cw, rh: gr.rh, gw: gr.gw, top }); sz.set(b, [Math.max(P * 2 + gr.gw, lx + P), top + P + gr.gh]);
     };
     const even = list => {   // 같은 부모 안 형제끼리: 폭은 같게, 높이는 빈 박스끼리만 같게 (노트 전체 같은 층위가 아니라 → 자식 적은 박스가 납작하게 늘어나지 않음)
       if (!list.length) return; const W = Math.max(...list.map(b => sz.get(b)[0])), em = list.filter(b => !kid(b).length && !loose.has(b)), H = em.length ? Math.max(...em.map(b => sz.get(b)[1])) : 0;
@@ -4100,7 +4102,7 @@ function memoMake(sub, q) {
       const dx = x - b.p[0], dy = y - b.p[1], [w, h] = sz.get(b);
       (loose.get(b) || []).forEach(s => { mark(s); s.p = s.p.map((v, i) => v + (i % 2 ? dy : dx)); selTouch(s); });
       mark(b); b.p = [x, y, x + w, y + h]; selTouch(b);
-      const L = lay.get(b); if (!L) return; let yy = y + BAND + P;
+      const L = lay.get(b); if (!L) return; let yy = y + L.top;
       L.rh.forEach((r, ri) => { let xx = x + (w - L.gw) / 2; /* 격자는 가로 가운데 */ L.cw.forEach((c, ci) => { const ch = L.o[ri * L.C + ci]; if (ch) place(ch, xx, yy); xx += c + G; }); yy += r + G; });
     };
     const tops = kid(null), M = 0.3; tops.forEach(measure); even(tops);   // 맨 위도 격자: 칸 폭 = 그 열 최대, 줄 높이 = 그 줄 최대, 전체가 정사각형에 가깝게
