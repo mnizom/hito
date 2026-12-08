@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796703092302">
+<meta name="hito-build" content="1796703638475">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2205,7 +2205,12 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memofit svg, #qfit svg { width: 16px; height: 16px; }
 #memofull { position: absolute; right: 54px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofull svg, #memotidy svg { width: 16px; height: 16px; }
-#memooutT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memocardT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memocardT svg { width: 16px; height: 16px; } #memocardT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+#memocard { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
+#memocard[hidden] { display: none; } #memocard button { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } #memocard button:hover { background: var(--surface-2); }
+#memocard svg { width: 18px; height: 18px; } #memocard span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#memooutT { position: absolute; right: 186px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memooutT svg { width: 16px; height: 16px; } #memooutT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #memoout { position: absolute; left: 10px; top: 10px; z-index: 3; width: min(300px, 50%); max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
 body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(440px, 45%); display: flex; max-height: none; border-radius: 0; box-shadow: 1px 0 0 var(--hair); padding: 10px 6px; }   /* 개요 = 왼쪽 칸, 노트는 그 오른쪽 */
@@ -3746,6 +3751,13 @@ memoFull.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M14 4h6v6M20 4l-7 
 const memoTidy = document.createElement("button"); memoTidy.id = "memotidy"; memoTidy.setAttribute("aria-label", "박스 정렬");
 memoTidy.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z\\"/></svg>";
 memoTidy.onclick = () => memoNow?.tidy?.();
+const memoCardT = document.createElement("button"); memoCardT.id = "memocardT"; memoCardT.setAttribute("aria-label", "한 장씩 보기"); memoCardT.setAttribute("aria-pressed", "false");
+memoCardT.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M8 4h10a2 2 0 0 1 2 2v12\\"/><rect x=\\"4\\" y=\\"8\\" width=\\"12\\" height=\\"12\\" rx=\\"2\\"/></svg>";
+const memoCard = document.createElement("div"); memoCard.id = "memocard"; memoCard.hidden = true;
+memoCard.innerHTML = "<button data-d=\\"-1\\" aria-label=\\"이전 장\\"><svg viewBox=\\"0 0 24 24\\"><path d=\\"M15 5l-7 7 7 7\\"/></svg></button><span></span><button data-d=\\"1\\" aria-label=\\"다음 장\\"><svg viewBox=\\"0 0 24 24\\"><path d=\\"M9 5l7 7-7 7\\"/></svg></button><button data-x aria-label=\\"한 장씩 보기 끝\\"><svg viewBox=\\"0 0 24 24\\"><path d=\\"M6 6l12 12M18 6 6 18\\"/></svg></button>";
+memoCard.querySelectorAll("[data-d]").forEach(b => b.onclick = () => memoNow?.cardStep(+b.dataset.d)); memoCard.querySelector("[data-x]").onclick = () => memoNow?.cardMode(false);
+function cardUI(n, N) { const on = !!memoNow?.cardOn; memoCard.hidden = !on; memoCardT.setAttribute("aria-pressed", on); if (on && n) memoCard.querySelector("span").textContent = n + " / " + N; }   // 한 장씩 보기 (사용자 2026-12-08)
+memoCardT.onclick = () => memoNow?.cardMode?.(!memoNow.cardOn);
 const memoOutT = document.createElement("button"); memoOutT.id = "memooutT"; memoOutT.setAttribute("aria-label", "박스 개요"); memoOutT.setAttribute("aria-pressed", "false");
 memoOutT.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 6h16M8 12h12M12 18h8\\"/></svg>";
 const memoOut = document.createElement("div"); memoOut.id = "memoout"; memoOut.hidden = true;
@@ -3794,7 +3806,11 @@ outTa.addEventListener("keydown", ev => {   // Tab = 들여쓰기, Shift+Tab = �
 memoOutT.onclick = () => { if (!memoOut.hidden) outSync(); memoOut.hidden = !memoOut.hidden; memoOutT.setAttribute("aria-pressed", !memoOut.hidden); document.body.classList.toggle("outon", !memoOut.hidden); memoNow?.draw(); outDraw(); };
 const noteFull = on => { if (!on) outSync(); document.body.classList.toggle("notefull", on); memoFull.setAttribute("aria-pressed", on); outDraw(); };
 memoFull.onclick = () => noteFull(!document.body.classList.contains("notefull"));
-addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !memoNow?.cardOn && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
+addEventListener("keydown", e => {   // 한 장씩 보기: ← → 넘기기, Esc 끝 (글 입력 중에는 안 함)
+  if (!memoNow?.cardOn || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); memoNow.cardStep(e.key === "ArrowRight" ? 1 : -1); } else if (e.key === "Escape") memoNow.cardMode(false);
+});
 const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
 const memos = {}, MEMO_MAX = 20000, MEMO_Z = 16, MEMO_L = 12, MEMO_W = [6, 1.5, 0.375, 0.1875], MEMO_H = [3, 1.5, 0.375, 0.1875];   // MEMO_W·H = 칸 네 단계의 가로·세로: 대단원 8칸(2×4) ▸ 중단원 8칸(4×2) ▸ 소단원 16칸(4×4) ▸ 기본 칸 4칸(2×2) (사용자 2026-12-04).   // MEMO_Z = 최대 배율, MEMO_L = 종이 한 변 (정사각형).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
 // 칸에 미리 들어가 있는 제목: 과목 → [[대단원, [중단원, [소단원, 기본 칸…], …], …], …] (과목/라플목차/노트목차/앱제목.py 가 넣음). 고친 것만 "칸제목8_<과목>"에 저장
@@ -3810,12 +3826,13 @@ function memoBase(sub) {
 }
 let memoNow = null;
 function setMemo(sub) {
+  if (memoNow?.cardOn) memoNow.cardMode(false);
   if (document.activeElement === outTa) outSync(); outText = null; selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoTidy, memoFull, memoFit); outDraw(); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoCardT, memoCard, memoTidy, memoFull, memoFit); outDraw(); cardUI(); memoNow.draw();
 }
-memoFit.onclick = () => memoNow?.fit();
+memoFit.onclick = () => { if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
 new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
 // 선지판 (오른쪽 위): 과목의 모든 문항이 한 장에 바둑판으로, 선지 1~5 가 작은 글씨로 미리 적혀 있음. 문제를 넘겨도 종이는 그대로 (사용자 2026-12-05)
@@ -4039,6 +4056,19 @@ function memoMake(sub, q) {
   };
   if (!q) st.outline = () => { const kids = treeNow(), out = [], walk = (p, d) => (kids.get(p) || []).forEach(b => { out.push([b, d]); walk(b, d + 1); }); walk(null, 0); return out; };   // [박스, 깊이]
   st.goBox = b => { if (st.strokes.includes(b)) flyTo(b); };
+  // 한 장씩 보기 (사용자 2026-12-08): 개요 순서대로 맨 아래 박스를 한 장씩 화면 가득. 글·필기 든 맨 아래 박스는 한 장씩, 제목만 있는 박스들은 그 바깥 박스를 한 장으로. 자리는 기기마다 pos "카드자리.<과목>"
+  let cardI = 0, cardCur = null; st.cardOn = false; const cardKey = "카드자리." + sub;
+  const cardList = () => { const kids = treeNow(), loose = looseNow(), out = [], seen = new Set(), walk = p => (kids.get(p) || []).forEach(b => { if ((kids.get(b) || []).length) return walk(b); if (loose.has(b)) return out.push(b); const pa = own(b); if (!pa) out.push(b); else if (!seen.has(pa)) { seen.add(pa); out.push(pa); } }); walk(null); return out; };
+  const cardShow = () => { const L = cardList(); if (!L.length) { st.cardOn = false; cardUI(); return; } cardI = Math.max(0, Math.min(L.length - 1, cardI)); const b = cardCur = L[cardI]; flyTo(b); tb.pos(cardKey, b.bx); cardUI(cardI + 1, L.length); };
+  st.cardStep = d => { if (st.cardOn) { cardI += d; cardShow(); } };
+  st.cardMode = on => {
+    if (q) return; st.cardOn = !!on; if (!on) { cardCur = null; cardUI(); draw(); return; }
+    const L = cardList(), k = S(), cx = cam.x + box.clientWidth / k / 2, cy = cam.y + box.clientHeight / k / 2, near = cam.z > zMin() * 1.5;   // 확대해 보던 중이면 화면 가운데의 장부터, 아니면 지난번 장부터
+    let i = near ? L.findIndex(b => inR(b, cx, cy)) : -1;
+    if (i < 0 && near) { const h = boxAt(cx, cy); if (h) i = L.findIndex(b => inR(h, ...mid2(b))); }
+    if (i < 0) i = L.findIndex(b => b.bx === tb.posOf(cardKey));
+    cardI = Math.max(0, i); cardShow();
+  };
   const ordB = arr => { const rows = [], hh = b => b.p[3] - b.p[1]; arr.slice().sort((x, y) => x.p[1] - y.p[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(b.p[1] - r[0].p[1]) < Math.min(hh(b), hh(r[0])) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => x.p[0] - y.p[0])); };   // 읽는 순서: 윗변이 비슷하면 같은 줄 (높이가 제각각이어도), 줄 안은 왼쪽부터 (2026-12-08 가운데 기준이라 순서가 섞이던 것 고침)
   const treeNow = () => { const kids = new Map(); boxes().forEach(b => { const o = own(b) || null; if (!kids.has(o)) kids.set(o, []); kids.get(o).push(b); }); kids.forEach((v, p) => kids.set(p, ordB(v))); return kids; };   // 부모(맨 위 null) → 자식 순서
   const looseNow = () => { const m = new Map(); st.strokes.forEach(s => { if (s.ed || s.bx) return; const o = own(s); if (o) { if (!m.has(o)) m.set(o, []); m.get(o).push(s); } }); return m; };   // 박스 → 그 박스에 바로 든 필기·글·사진
@@ -4227,6 +4257,10 @@ function memoMake(sub, q) {
       g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.stroke(s.path);
     });
     if (!q) boxTop(g, k, r, w, h, css);
+    if (st.cardOn && cardCur && st.strokes.includes(cardCur)) {   // 한 장씩 보기: 지금 장 바깥은 흐리게
+      const [x, y, bw, bh] = scr(cardCur, k), m = 6; g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--surface"); g.globalAlpha = 0.88;
+      g.beginPath(); g.rect(0, 0, w, h); g.rect(x - m, y - m, bw + 2 * m, bh + 2 * m); g.fill("evenodd"); g.restore();
+    }
     selDraw(st, g);
   };
   const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -4331,7 +4365,7 @@ function memoMake(sub, q) {
     memoEl.append(inp); draw(); inp.focus(); inp.select();
   }
   const unhold = () => { clearTimeout(hold); hold = 0; };
-  const T = new Map(); let tapOk = false, moved = 0, vx = 0, vy = 0, vt = 0;
+  const T = new Map(); let tapOk = false, moved = 0, vx = 0, vy = 0, vt = 0, sw = null, swOk = false;
   const mid = () => { const a = [...T.values()].slice(0, 2), n = a.length; return { x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
   const loc = e => { const rc = box.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; };
   st.at = ev => { const p = loc(ev), k = S(); return [cam.x + p.x / k, cam.y + p.y / k]; };
@@ -4352,7 +4386,7 @@ function memoMake(sub, q) {
       box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
     }
     if (!T.size) moved = 0; else moved = 99;
-    T.set(e.pointerId, loc(e)); vx = vy = 0; unhold(); ready = null;
+    T.set(e.pointerId, loc(e)); vx = vy = 0; unhold(); ready = null; swOk = T.size === 1; if (swOk) sw = loc(e);
     if (T.size === 1 && namesOk) { const id = e.pointerId, p = loc(e); hold = setTimeout(() => { if (!T.has(id) || T.size > 1 || moved >= 6) return; const c = q ? cellAt(p) : (b => b && { box: b })(boxAt(cam.x + p.x / S(), cam.y + p.y / S())); if (!c) return; T.clear(); ready = pick = c; draw(); }, 500); }   // 과목노트: 박스를 꾹 = 제목 고치기
   });
   box.addEventListener("contextmenu", e => { e.preventDefault(); showTools(e.clientX, e.clientY); });   // 마우스 오른쪽 클릭 = 도구함 (펜 꾹 누르기와 같음)
@@ -4360,6 +4394,7 @@ function memoMake(sub, q) {
     const o = T.get(e.pointerId); if (!o) return;
     const n = loc(e);
     if (moved < 6) { moved = Math.hypot(n.x - o.x, n.y - o.y); if (moved < 6) return; unhold(); T.set(e.pointerId, n); vt = e.timeStamp; moved = 99; return; }   // 살짝 닿은 것은 이동 아님
+    if (st.cardOn && T.size === 1 && swOk) return;   // 한 장씩 보기: 손가락 하나는 넘기기 (떼면 판단)
     const a = mid(); T.set(e.pointerId, n); const b = mid();
     if (a.d > 10 && b.d > 10) zoom(b.d / a.d, a.x, a.y);
     pan(b.x - a.x, b.y - a.y);
@@ -4368,6 +4403,7 @@ function memoMake(sub, q) {
   const lift = e => {
     unhold(); if (ready) { if (e.type === "pointercancel") { ready = pick = null; draw(); } else if (e.pointerType !== "touch") nameEdit(); return; }   // 손가락은 touchend 에서 열어야 아이패드 자판이 뜸
     if (!T.delete(e.pointerId)) return;
+    if (st.cardOn && swOk && !T.size && moved >= 6) { swOk = false; if (e.type === "pointerup") { const p = loc(e), dx = p.x - sw.x, dy = p.y - sw.y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) st.cardStep(dx < 0 ? 1 : -1); } return; }
     if (!T.size && moved < 6 && e.type === "pointerup") { const m = lkAt(st, e); if (m) { selClear(); lkOpen(m); } else if (tapOk) cellIn(loc(e)); return; }   // 카드 제목 누름, 아니면 중단원 칸으로
     if (T.size) { vx = vy = 0; vt = Infinity; return; }   // 두 손가락 뒤에는 미끄러짐 없음
     if (e.type !== "pointerup" || e.timeStamp - vt > 60 || vt === Infinity || Math.hypot(vx, vy) < 0.2) return;
