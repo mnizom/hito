@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796792141710">
+<meta name="hito-build" content="1796792261676">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4229,33 +4229,37 @@ function memoMake(sub, q) {
   const ordB = arr => { const rows = [], hh = b => b.p[3] - b.p[1]; arr.slice().sort((x, y) => x.p[1] - y.p[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(b.p[1] - r[0].p[1]) < Math.min(hh(b), hh(r[0])) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => x.p[0] - y.p[0])); };   // 읽는 순서: 윗변이 비슷하면 같은 줄 (높이가 제각각이어도), 줄 안은 왼쪽부터 (2026-12-08 가운데 기준이라 순서가 섞이던 것 고침)
   const treeNow = () => { const kids = new Map(); boxes().forEach(b => { const o = own(b) || null; if (!kids.has(o)) kids.set(o, []); kids.get(o).push(b); }); kids.forEach((v, p) => kids.set(p, ordB(v))); return kids; };   // 부모(맨 위 null) → 자식 순서
   const looseNow = () => { const m = new Map(); st.strokes.forEach(s => { if (s.ed || s.bx) return; const o = own(s); if (o) { if (!m.has(o)) m.set(o, []); m.get(o).push(s); } }); return m; };   // 박스 → 그 박스에 바로 든 필기·글·사진
-  function layout(kids, loose, rec) {   // 정렬 = 고정 카드 (사용자 2026-12-08): 모든 박스 같은 모양(BOX_R), 맨 위는 같은 크기(TOPW). 카드 안 = 제목 줄 + 글·필기 묶음 + 하위 카드 바둑판, 이 내용 전체를 카드에 꽉 맞게 한 비율(sc)로 줄이거나 늘림. 글씨·필기 굵기도 같은 비율. 예외 없음
+  function layout(kids, loose, rec) {   // 정렬 = 고정 카드 (사용자 2026-12-08~09): 모든 박스 같은 모양(BOX_R). 같은 단계 카드는 노트 전체에서 같은 크기 — 그 단계에서 가장 빽빽한 부모에 맞춤. 하위 카드는 왼쪽 위부터 한 줄씩. 카드에 바로 든 글·필기는 남는 자리에 맞춰 한 비율(sc)로 줄이거나 늘림(필기 굵기도). 예외 없음
     const tops = kids.get(null) || []; if (!tops.length) return;
-    const kid = b => kids.get(b) || [], W0 = 4, H0 = W0 / BOX_R, G0 = W0 * 0.06, TOPW = 12;   // W0 = 하위 카드의 기본(비율 1) 폭, 글 3.4 폭과 맞먹게
+    const kid = b => kids.get(b) || [], W0 = 4, TOPW = 12, R = BOX_R;
     const mark = s => rec.push([s, s.p.slice(), s.w, s.ww, s.sc]);
     const nat = b => {   // 박스에 바로 든 글·필기의 원래(비율 1) 크기와 왼쪽 위
       const L = loose.get(b); if (!L || !L.length) return null; let a = Infinity, c = Infinity, d = -Infinity, e = -Infinity;
       L.forEach(s => { if (!s.b) bounds(s); a = Math.min(a, s.b[0]); c = Math.min(c, s.b[1]); d = Math.max(d, s.b[2]); e = Math.max(e, s.b[3]); });
       const sc = b.sc || 1; return { x0: a, y0: c, w: (d - a) / sc, h: (e - c) / sc, sc, L };
     };
-    const place = (b, x, y, Wb) => {
-      const Hb = Wb / BOX_R, pad = Wb * PADF, band = Hb * BANDF, aw = Wb - 2 * pad, ah = Hb - band - 2 * pad, ch = kid(b), N = nat(b);
-      let best = null;
-      for (let C = ch.length ? 1 : 0; C <= ch.length; C++) {   // 하위 카드 열 수: 다 놓은 내용이 카드에 가장 크게 들어가는 것
-        const rows = C ? Math.ceil(ch.length / C) : 0, gw = C ? C * W0 + (C - 1) * G0 : 0, gh = rows ? rows * H0 + (rows - 1) * G0 : 0;
-        const nw = Math.max(N ? N.w : 0, gw, 1e-6), nh = Math.max((N ? N.h : 0) + (N && rows ? G0 : 0) + gh, 1e-6), sc = Math.min(aw / nw, ah / nh);
-        if (!best || sc > best.sc) best = { C, rows, gw, nw, sc };
-        if (!ch.length) break;
-      }
-      const sc = (N || ch.length) ? best.sc : (b.sc || 1), ox = x + pad + (aw - best.nw * sc) / 2, oy = y + band + pad;
-      if (N) N.L.forEach(s => { mark(s); const f = sc / N.sc; s.p = s.p.map((v, i) => (i % 2 ? oy + (v - N.y0) * f : ox + (N.w * sc < best.nw * sc ? 0 : 0) + (v - N.x0) * f)); if (s.w) s.w *= f; if (s.ww) s.ww *= f; selTouch(s); });
-      mark(b); b.p = [x, y, x + Wb, y + Hb]; if (N || ch.length) b.sc = sc; selTouch(b);
-      if (!ch.length) return;
-      const gy = oy + (N ? (N.h + G0) * sc : 0), cw = W0 * sc, gx = x + pad + (aw - best.gw * sc) / 2;
-      ch.forEach((c, i) => place(c, gx + (i % best.C) * (W0 + G0) * sc, gy + Math.floor(i / best.C) * (H0 + G0) * sc, cw));
+    const area = Wb => { const Hb = Wb / R, pad = Wb * PADF; return { pad, band: Hb * BANDF, aw: Wb - 2 * pad, ah: Hb - Hb * BANDF - 2 * pad }; };
+    const gapOf = cw => cw * 0.06;
+    const fitChild = (b, Wb) => {   // 이 부모 안에서 하위 카드가 가질 수 있는 가장 큰 폭 (글·필기도 같은 비율로 같이 들어갈 때)
+      const n = kid(b).length, N = nat(b), { aw, ah } = area(Wb); let best = 0;
+      for (let C = 1; C <= n; C++) { const rows = Math.ceil(n / C), nw = Math.max(N ? N.w : 0, C * W0 + (C - 1) * gapOf(W0)), nh = (N ? N.h + gapOf(W0) : 0) + rows * W0 / R + (rows - 1) * gapOf(W0); best = Math.max(best, W0 * Math.min(aw / nw, ah / nh)); }
+      return best;
     };
-    const C = Math.ceil(Math.sqrt(tops.length)), M = 0.3, GT = TOPW * 0.05;   // 맨 위 카드: 같은 크기, 정사각형에 가까운 바둑판
-    tops.forEach((t, i) => place(t, M + (i % C) * (TOPW + GT), M + Math.floor(i / C) * (TOPW / BOX_R + GT), TOPW));
+    const lv = [tops]; for (let d = 0; lv[d].length; d++) lv.push(lv[d].flatMap(kid));   // 단계별 카드
+    const size = [TOPW];
+    for (let d = 1; d < lv.length; d++) { const P = lv[d - 1].filter(b => kid(b).length); size[d] = P.length ? Math.min(...P.map(p => fitChild(p, size[d - 1]))) : size[d - 1] / 3; }
+    const place = (b, x, y, d) => {
+      const Wb = size[d], Hb = Wb / R, { pad, band, aw, ah } = area(Wb), ch = kid(b), N = nat(b), ox = x + pad, oy = y + band + pad;
+      let C = 0, gh = 0, cw = 0, g = 0;
+      if (ch.length) { cw = size[d + 1]; g = gapOf(cw); C = Math.max(1, Math.min(ch.length, Math.floor((aw + g + 1e-9) / (cw + g)))); const rows = Math.ceil(ch.length / C); gh = rows * cw / R + (rows - 1) * g; }   // 왼쪽부터 한 줄에 들어가는 만큼
+      const sc = N ? Math.min(aw / Math.max(N.w, 1e-6), Math.max(1e-6, ah - gh - (ch.length ? g : 0)) / Math.max(N.h, 1e-6)) : (b.sc || 1);
+      if (N) N.L.forEach(s => { mark(s); const f = sc / N.sc; s.p = s.p.map((v, i) => (i % 2 ? oy + (v - N.y0) * f : ox + (v - N.x0) * f)); if (s.w) s.w *= f; if (s.ww) s.ww *= f; selTouch(s); });
+      mark(b); b.p = [x, y, x + Wb, y + Hb]; if (N) b.sc = sc; selTouch(b);
+      const gy = oy + (N ? N.h * sc + g : 0);
+      ch.forEach((c, i) => place(c, ox + (i % C) * (cw + g), gy + Math.floor(i / C) * (cw / R + g), d + 1));
+    };
+    const TC = Math.ceil(Math.sqrt(tops.length)), M = 0.3, GT = TOPW * 0.05;   // 맨 위 카드: 같은 크기, 정사각형에 가까운 바둑판, 왼쪽부터
+    tops.forEach((t, i) => place(t, M + (i % TC) * (TOPW + GT), M + Math.floor(i / TC) * (TOPW / R + GT), 0));
   }
   const undoRec = rec => () => rec.slice().reverse().forEach(([s, p, w, ww, sc]) => { s.p = p; if (w !== undefined) s.w = w; if (ww !== undefined) s.ww = ww; else delete s.ww; if (sc !== undefined) s.sc = sc; else delete s.sc; selTouch(s); });
   if (!q) st.tidy = () => {   // 정렬 버튼 (사용자 2026-12-08)
