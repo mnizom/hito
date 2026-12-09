@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796793795524">
+<meta name="hito-build" content="1796794068943">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4082,7 +4082,8 @@ function memoMake(sub, q) {
   const holder = (B, x, y, A) => { let o = null; for (const b of B) if (inR(b, x, y) && area(b) > A && (!o || area(b) < area(o))) o = b; return o; };
   const own = s => { if (s._v !== layV) { const [x, y] = ctr(s); s._o = holder(boxes(), x, y, s.bx ? area(s) : 0); s._v = layV; } return s._o; };
   const hid = st.hid = s => { if (q || s.ed) return false; if (s.bx) return s._m === "hid"; const o = own(s); return !!o && o._m !== "open"; };
-  const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); sorted.forEach(b => { const o = own(b); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); };
+  let tdep = [];   // 단계별 제목 글씨 (노트 좌표): 그 단계 박스 높이 가운데 값의 제목 줄 × 0.55 → 박스 크기가 달라도 같은 단계 제목은 같은 크기 (사용자 2026-12-09)
+  const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
   const boxAt = (x, y) => { let o = null; for (const b of boxes()) if (b._m && b._m !== "hid" && inR(b, x, y) && (!o || area(b) < area(o))) o = b; return o; };
   const BOX_R = 1, BANDF = 0.1, PADF = 0.04;   // 카드 모양 고정 (사용자 2026-12-08 "박스 크기와 모양을 고정, 안의 내용은 그 비율에서 확대축소"): 가로/세로 = BOX_R, 제목 줄 = 높이의 10%, 안쪽 여백 = 폭의 4%
   const bandH = b => (b.p[3] - b.p[1]) * BANDF;
@@ -4111,9 +4112,12 @@ function memoMake(sub, q) {
       if (b._m === "hid") return; const [x, y, bw, bh] = scr(b, k); if (x > w || y > h || x + bw < 0 || y + bh < 0) return;
       g.lineWidth = b === hl ? 3 : 1; g.strokeStyle = b === hl ? "#ef8a1f" : line; g.globalAlpha = b === hl ? 1 : 0.35; rr(g, x, y, bw, bh, Math.min(10, bw * 0.06, bh * 0.06)); g.stroke(); g.globalAlpha = 1;   /* 테두리 연하게 (사용자 2026-12-09) */
       if (!b.t || bw < 24) return; g.fillStyle = ink;
-      if (b._m === "open") { const f0 = tf(b, k), f = Math.max(9, f0); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; if (f0 < 9) { g.save(); g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); g.restore(); } g.fillText(b.t, x + f * 0.6, y + f * 0.97, bw - f * 1.2); return; }   // 제목 줄보다 작아지면 9px + 흰 테두리
-      const m = memoWrap(b.t), n = m.l.length, f = Math.min(m.f * bw, bh * 0.8 / (n * 1.25), 26); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "center";
-      m.l.forEach((z, i) => g.fillText(z, x + bw / 2, y + bh / 2 + (i - (n - 1) / 2) * f * 1.25, bw * 0.92));
+      const fd = (tdep[b._d] || tdep[tdep.length - 1] || 0.1) * k;   // 이 단계 제목 글씨 (화면 px)
+      g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip();   // 넘치면 박스 안에서 잘림 (글씨는 안 줄임)
+      if (b._m === "open") { const f0 = Math.min(22, fd), f = Math.max(9, f0); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; if (f0 < 9) { g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(b.t, x + f * 0.6, y + f * 0.97); } g.fillText(b.t, x + f * 0.6, y + f * 0.97); g.restore(); return; }   // 9px 아래면 9px + 흰 테두리
+      const f = Math.max(9, Math.min(22, fd)); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "center";   // 접힌 박스: 같은 단계 같은 크기, 박스 폭에서 줄바꿈
+      const L = [""]; [...b.t].forEach(ch => { const c = L[L.length - 1]; if (c && g.measureText(c + ch).width > bw * 0.9) L.push(ch.trim() ? ch : ""); else L[L.length - 1] = c + ch; });
+      L.forEach((z, i) => g.fillText(z, x + bw / 2, y + bh / 2 + (i - (L.length - 1) / 2) * f * 1.25)); g.restore();
     });
     g.strokeStyle = g.fillStyle = "#5f5670"; g.lineWidth = 1.6; g.lineCap = "round";
     st.strokes.forEach(e => {
