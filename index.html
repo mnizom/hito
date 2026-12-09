@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796793154022">
+<meta name="hito-build" content="1796793795524">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2206,12 +2206,12 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memofit svg, #qfit svg { width: 16px; height: 16px; }
 #memofull { position: absolute; right: 54px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memofull svg, #memotidy svg { width: 16px; height: 16px; }
-#memocardT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memocardT { position: absolute; right: 98px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memocardT svg { width: 16px; height: 16px; } #memocardT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #memocard { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
 #memocard[hidden] { display: none; } #memocard button { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } #memocard button:hover { background: var(--surface-2); }
 #memocard svg { width: 18px; height: 18px; } #memocard span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-#memooutT { position: absolute; right: 186px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memooutT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memooutT svg { width: 16px; height: 16px; } #memooutT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #memoout { position: absolute; left: 10px; top: 10px; z-index: 3; width: min(300px, 50%); max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
 body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(440px, 45%); display: flex; max-height: none; border-radius: 0; box-shadow: 1px 0 0 var(--hair); padding: 10px 6px; }   /* 개요 = 왼쪽 칸, 노트는 그 오른쪽 */
@@ -3874,12 +3874,16 @@ function outSync() {   // 개요 → 박스. 그대로인 박스 줄은 그 박�
   const A = outOld, n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i].t === B[j].t ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const same = (x, y) => { x.b = y.b; x.old = y.texts; };
-  let i = 0, j = 0, da = [], db = []; const flush = () => { db.forEach((x, z) => { if (da[z]) same(x, da[z]); }); da = []; db = []; };
+  let i = 0, j = 0, da = [], db = []; const hunks = [], flush = () => { if (da.length || db.length) hunks.push([da, db]); da = []; db = []; };
   while (i < n || j < m) {
     if (i < n && j < m && A[i].t === B[j].t) { flush(); same(B[j], A[i]); i++; j++; }
     else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) db.push(B[j++]); else da.push(A[i++]);
   }
-  flush(); B.forEach(x => { x.textsChanged = !x.b ? x.texts.length > 0 : JSON.stringify(x.texts) !== JSON.stringify(x.old || []); });
+  flush();
+  { const used = new Set(), byT = new Map(); hunks.forEach(([x]) => x.forEach(a => { if (!byT.has(a.t)) byT.set(a.t, []); byT.get(a.t).push(a); }));   // 자리를 옮긴 줄: 같은 제목이면 어디로 옮겨도 그 박스 (안의 글·필기를 잃지 않게, 2026-12-09)
+    hunks.forEach(([, y]) => y.forEach(x => { const c = (byT.get(x.t) || []).find(a => !used.has(a)); if (c) { used.add(c); same(x, c); } }));
+    hunks.forEach(([x, y]) => { const ra = x.filter(a => !used.has(a)), rb = y.filter(c => !c.b); rb.forEach((c, z) => { if (ra[z]) { used.add(ra[z]); same(c, ra[z]); } }); }); }   // 남은 것: 같은 덩어리 안에서 순서대로 = 제목 고침
+  B.forEach(x => { x.textsChanged = !x.b ? x.texts.length > 0 : JSON.stringify(x.texts) !== JSON.stringify(x.old || []); });
   memoNow.outApply(B); outText = null; outDraw();
 }
 outTa.addEventListener("blur", () => setTimeout(() => { if (!outTa.contains(document.activeElement)) outSync(); }));
@@ -3971,7 +3975,7 @@ function setMemo(sub) {
   if (document.activeElement === outTa) outSync(); outText = null; selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoCardT, memoCard, memoTidy, memoFull, memoFit); outDraw(); cardUI(); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoCardT, memoCard, memoFull, memoFit);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자") */ outDraw(); cardUI(); memoNow.draw();
 }
 memoFit.onclick = () => { if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
@@ -4178,26 +4182,35 @@ function memoMake(sub, q) {
     push.forEach(([x, ex, ey, inside]) => [x, ...inside].forEach(s => { mark(s); s.p = s.p.map((v, i) => v + (i % 2 ? ey : ex)); selTouch(s); }));
     if (par) { let r = a.p[2], d = a.p[3]; push.forEach(([x]) => { r = Math.max(r, x.p[2]); d = Math.max(d, x.p[3]); }); growTo(par, r + g, d + g, rec, g); }
   }
-  function putBox(par, x, y, w, h, L, cols) {   // 겹치면 옆으로, cols 칸(또는 par 폭) 넘으면 아랫줄(L 부터). par 안이면 par 의 다른 박스만 봄. par 가 모자라면 늘림
-    const k = S(), g = 16 / k, Rr = Math.max(par ? par.p[2] - g : 0, L + cols * (w + g) - g + 1e-9);
-    const mine = o => o !== par && (!par || (inR(par, ...mid2(o)) && area(o) < area(par))) && !(o.p[0] <= x && o.p[1] <= y && o.p[2] >= x + w && o.p[3] >= y + h && area(o) > w * h * 1.05);
-    const hit = () => boxes().some(o => mine(o) && o.p[0] < x + w + g / 2 && o.p[2] > x - g / 2 && o.p[1] < y + h + g / 2 && o.p[3] > y - g / 2);
-    for (let n = 0; n < 400 && hit(); n++) { x += w + g; if (x + w > Rr) { x = L; y += h + g; } }
-    x = Math.max(0, x); y = Math.max(0, y);
-    const b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + h] }, rec = [];
-    if (par) growTo(par, x + w + g, y + h + g, rec, g);
-    st.strokes.push(b); INK.hist.push({ st, b, undo: () => { const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); rec.slice().reverse().forEach(([s, p]) => { s.p = p; selTouch(s); }); } });
-    inkAct(st); st.save(); fix(); seeBox(b); draw(); return b;
+  // 정렬 없음 (사용자 2026-12-09 "정렬을 없애자, 새 박스는 상위 박스 안의 빈공간에 기본 비율로 (작더라도)"): 다른 박스는 안 움직임. 빈 곳 = 상위 박스 안(제목 줄 아래·여백 안)에서 박스·글·필기와 안 겹치는 곳, 왼쪽 위부터
+  function findSpot(par, w0, skip) {
+    const k = S(), R = BOX_R; let x0, y0, x1, y1, occ;
+    if (par) { const W = par.p[2] - par.p[0], pad = W * PADF; x0 = par.p[0] + pad; y0 = par.p[1] + bandH(par) + pad; x1 = par.p[2] - pad; y1 = par.p[3] - pad;
+      occ = st.strokes.filter(s => s !== par && !s.ed && !(skip && skip.has(s)) && inR(par, ...ctr(s)) && (!s.bx || area(s) < area(par))); }
+    else { const B = st.strokes.filter(s => !s.ed && !(skip && skip.has(s))); x0 = 0.3; y0 = 0.3; let r = 0, d = 0; B.forEach(s => { if (!s.b) bounds(s); r = Math.max(r, s.b[2]); d = Math.max(d, s.b[3]); }); x1 = Math.max(PL, r + w0 * 1.2); y1 = Math.max(PH, d + w0 / R * 1.2); occ = B; }
+    const rects = occ.map(s => { if (!s.b) bounds(s); return s.bx ? s.p : s.b; });
+    for (let w = Math.min(w0, x1 - x0, (y1 - y0) * R); w > (x1 - x0) / 400; w *= 0.85) {
+      const h = w / R, g = w * 0.06, st0 = w / 4;
+      for (let y = y0; y + h <= y1 + 1e-9; y += st0) for (let x = x0; x + w <= x1 + 1e-9; x += st0) if (!rects.some(o => o[0] < x + w + g && o[2] > x - g && o[1] < y + h + g && o[3] > y - g)) return [x, y, w];
+    }
+    const w = Math.max((x1 - x0) / 400, 1e-4); return [x0, y0, w];
+  }
+  const sizeFor = par => { const sib = boxes().filter(b => b.p[2] - b.p[0] > 1e-6 && (own(b) || null) === (par || null)).map(b => b.p[2] - b.p[0]).sort((a, b) => a - b); return sib.length ? sib[sib.length >> 1] : par ? (par.p[2] - par.p[0]) * 0.28 : 220 / S(); };   // 기본 크기: 형제들 가운데 값, 없으면 상위 폭의 28%
+  function placeIn(par, w0) {
+    const [x, y, w] = findSpot(par, w0 || sizeFor(par)), b = { bx: txGid(), t: "", c: "", w: 0, p: [x, y, x + w, y + w / BOX_R] };
+    st.strokes.push(b); INK.hist.push({ st, s: b }); inkAct(st); st.save(); fix(); seeBox(b); draw(); return b;
+  }
+  function moveGroup(b, nx, ny, f, rec, inside) {   // 박스와 안에 든 것 전부를 (nx, ny) 로, f 배 (모양 그대로). inside = 미리 모은 안에 든 것
+    const G = [b, ...(inside ? [...inside] : contentsOf(b))], ox = b.p[0], oy = b.p[1];
+    G.forEach(s => { rec && rec.push([s, s.p.slice(), s.w, s.ww, s.sc]); s.p = s.p.map((v, i) => (i % 2 ? ny + (v - oy) * f : nx + (v - ox) * f)); if (s.w) s.w *= f; if (s.ww) s.ww *= f; if (s.bx && s.sc) s.sc *= f; selTouch(s); });
   }
   const inner = (par, k) => { const pw = par.p[2] - par.p[0], m = pw * PADF; let y = par.p[1] + bandH(par) + m; st.strokes.forEach(s => { if (s.bx || s.ed || own(s) !== par) return; if (!s.b) bounds(s); y = Math.max(y, s.b[3] + 16 / k); }); return [par.p[0] + m, y]; };   // 박스 안 첫 자리: 그 박스의 글·필기 아래
   function chainNext(b) {   // b 옆에, 같은 단계
     const k = S(), par = own(b), w = 220 / k, h = w / BOX_R;   // 늘 기본 크기 (옆 박스가 늘어나 있어도)
-    const nb = par ? putBox(par, ...inner(par, k), w, h, inner(par, k)[0], 3) : putBox(null, b.p[2] + 16 / k, b.p[1], w, h, b._L ?? b.p[0], 4);
-    if (!par) nb._L = b._L ?? b.p[0]; boxName(nb, true);
+    boxName(placeIn(par, b.p[2] - b.p[0]), true);
   }
   function chainIn(b) {   // b 안에 박스: 크기는 늘 화면 220×140px (사용자 2026-12-08 "내 눈에는 일정한 크기, 단 캔버스 커지게"), b 가 늘어남
-    const k = S(), [x, y] = inner(b, k);
-    boxName(putBox(b, x, y, 220 / k, 220 / k / BOX_R, x, 3), true);
+    boxName(placeIn(b), true);
   }
   if (!q) st.boxPick = (p, hit, inside) => {   // 올가미 (사용자 2026-12-08): 박스 테두리에 조금이라도 닿거나 박스를 다 두르면 그 박스 + 안에 든 것 전부. 바깥 박스는 그 테두리를 건드렸을 때만
     const k = S(), m = 7 / k, out = new Set(hit);
@@ -4304,28 +4317,44 @@ function memoMake(sub, q) {
     });
     boxes().filter(b => !used.has(b) && before.includes(b)).forEach(b => { let p = parOld.get(b); while (p && !used.has(p)) p = parOld.get(p); if (looseOld.has(b) && p) looseOld.set(p, (looseOld.get(p) || []).concat(looseOld.get(b))); looseOld.delete(b); const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); });
     const sp = spW();
-    items.forEach(it => {   // 글이 바뀐 박스: 그 박스에 바로 든 글 줄을 지우고 개요의 글로 다시 (필기·사진은 그대로)
-      if (!it.textsChanged) return; const b = it._box, old = (looseOld.get(b) || []).filter(x => x.tx), f = old[0]?.w || 0.1, room = 3.4 * f / 0.1, gid = old[0]?.g || txGid();
+    const writeTexts = it => {   // 글이 바뀐 박스: 그 박스에 바로 든 글 줄을 지우고 개요의 글로 다시 (필기·사진은 그대로)
+      if (!it.textsChanged) return; const b = it._box, old = (looseOld.get(b) || []).filter(x => x.tx), bw = b.p[2] - b.p[0], f = old[0]?.w || Math.max(1e-4, bw * 0.03), room = old[0] ? 3.4 * f / 0.1 : bw * (1 - 2 * PADF), gid = old[0]?.g || txGid();
       old.forEach(x => { const i = st.strokes.indexOf(x); if (i >= 0) st.strokes.splice(i, 1); });
       const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); const wd = z => g.measureText(z).width / 100 * f;
-      const x0 = old.length ? Math.min(...old.map(x => x.p[0])) : b.p[0] + 0.15, add = []; let y = old.length ? Math.min(...old.map(x => x.p[1])) : b.p[1] + 0.4;
+      const x0 = old.length ? Math.min(...old.map(x => x.p[0])) : b.p[0] + bw * PADF, add = []; let y = old.length ? Math.min(...old.map(x => x.p[1])) : b.p[1] + bandH(b) + bw * PADF;
       it.texts.forEach(line => { const n = /^ */.exec(line)[0].length, body = line.slice(n).replace(/\\s+$/, ""); if (!body) return; const t = { tx: body, c: "#1f1b24", w: f, ww: Math.max(f * 4, room - n * sp * f), p: [x0 + n * sp * f, y, 0, 0], g: gid }; txSize(t); st.strokes.push(t); add.push(t); y = t.p[3] + (TX_GAP - TX_LH) * f; });   // 문장마다 한 조각, 화면에서 박스 폭으로 줄바꿈
       const rest = (looseOld.get(b) || []).filter(x => !x.tx).concat(add); if (rest.length) looseOld.set(b, rest); else looseOld.delete(b);
-    });
-    layout(kids, looseOld, rec);
+    };
+    const itemOf = new Map(items.map(it => [it._box, it]));
+    {   // 정렬 없이 (2026-12-09): 새 박스 = 상위 안 빈 곳, 상위가 바뀐 박스 = 새 상위 안 빈 곳으로 안의 것째(좁으면 모양 그대로 줄임), 같은 상위 안 순서만 바뀐 것 = 그 자리들끼리 바꿈
+      const newB = new Set(st.strokes.filter(x => x.bx && !before.includes(x))), parNow = new Map(); kids.forEach((v, p) => v.forEach(c => parNow.set(c, p)));
+      const walk = p => (kids.get(p) || []).forEach(b => {
+        const par = p || null;
+        if (newB.has(b)) { const [x, y, w] = findSpot(par, sizeFor(par), new Set([b])); b.p = [x, y, x + w, y + w / BOX_R]; selTouch(b); layV++; }
+        else if ((parOld.get(b) || null) !== par) { const inside = contentsOf(b), G = new Set([b, ...inside]), w0 = b.p[2] - b.p[0], [x, y, w] = findSpot(par, w0, G); moveGroup(b, x, y, w / w0, rec, inside); layV++; }
+        const it = itemOf.get(b); if (it && it.textsChanged) { writeTexts(it); layV++; }   // 위에서부터: 이 박스의 글을 먼저 쓰고 → 하위 새 박스는 그 글을 피해 빈 곳에
+        walk(b);
+      });
+      walk(null);
+      kids.forEach((v, p) => {   // 순서만 바뀐 형제들: 지금 자리를 읽는 순서로 줄 세운 뒤 새 순서대로 그 자리에
+        const ex = v.filter(b => !newB.has(b) && (parOld.get(b) || null) === (p || null)); if (ex.length < 2) return;
+        const slots = ordB(ex).map(b => b.p.slice()); if (ordB(ex).every((b, i) => b === ex[i])) return;
+        const groups = ex.map(b => [b, new Set(contentsOf(b))]);
+        groups.forEach(([b, inside], i) => { const sl = slots[i], f = Math.min((sl[2] - sl[0]) / (b.p[2] - b.p[0]), (sl[3] - sl[1]) / (b.p[3] - b.p[1])); moveGroup(b, sl[0], sl[1], f, rec, inside); });
+        layV++;
+      });
+    }
     INK.hist.push({ st, undo: () => { st.strokes.splice(0, st.strokes.length, ...before); titles.forEach(([b, t]) => { b.t = t; selTouch(b); }); undoRec(rec)(); layV++; } });
     st.save(); fix(); draw();
   };
 
   let renT = 0;
   if (!q) st.outRename = (b, t) => { if (!st.strokes.includes(b)) return; b.t = t.replace(/\\s+/g, " ").trim(); selTouch(b); draw(); clearTimeout(renT); renT = setTimeout(() => st.save(), 500); };
-  st.newBox = pt => {   // B = 기본 박스 (사용자 2026-12-08): 화면 220×140px, 펼친 박스 안이면 그 박스 폭의 45% 이하로 안쪽에. 겹치면 옆으로. 바로 제목 + 연속 만들기
+  st.newBox = pt => {   // Cmd+B = 기본 박스: 손 있는 곳의 펼친 박스(없으면 맨 위) 안 빈 곳에, 바로 제목 + 연속 만들기
     const k = S(), r = box.getBoundingClientRect(), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-    const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-    let x = cam.x + (inside ? pt[0] - r.left : W / 2 - 110) / k, y = cam.y + (inside ? pt[1] - r.top : H / 2 - 110) / k, w = 220 / k, h = w / BOX_R;
-    const par0 = boxAt(x, y), par = par0 && par0._m === "open" ? par0 : null;
-    if (par) { const [ix, iy] = inner(par, k); x = Math.max(x, ix); y = Math.max(y, iy); }
-    boxName(putBox(par, x, y, w, h, par ? inner(par, k)[0] : x, par ? 3 : 4), true);
+    const inside = pt && pt[0] > r.left && pt[0] < r.right && pt[1] > r.top && pt[1] < r.bottom, x = cam.x + (inside ? pt[0] - r.left : W / 2) / k, y = cam.y + (inside ? pt[1] - r.top : H / 2) / k;
+    const par0 = boxAt(x, y), par = par0 && par0._m === "open" ? par0 : par0 ? own(par0) : null;
+    boxName(placeIn(par), true);
   };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
   const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
