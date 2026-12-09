@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796792634743">
+<meta name="hito-build" content="1796792929655">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2196,7 +2196,8 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memo { display: none; position: fixed; right: 12px; top: 84px; bottom: 12px; z-index: 2; overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); width: calc(max(0px, (100vw - 920px) / 2) - 24px); }   /* 과목 손필기 메모장: 오른쪽 여백 (사용자 2026-11-25) */
 #memo { overflow: hidden; background: var(--surface-2) !important; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent), var(--shadow) !important; }   /* 칸 경계가 보이게 테두리 (사용자 2026-12-03) */
 #memopad, #qpad { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#memopath { position: absolute; left: 10px; bottom: 14px; max-width: calc(100% - 70px); padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 12px; font-weight: 600; white-space: pre; overflow: hidden; text-overflow: ellipsis; pointer-events: none; opacity: .92; }
+#memopath { position: absolute; left: 10px; bottom: 14px; max-width: calc(100% - 70px); padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 12px; font-weight: 600; white-space: pre; overflow: hidden; text-overflow: ellipsis; opacity: .92; z-index: 4; }
+#memopath span { cursor: pointer; } #memopath span:hover { text-decoration: underline; } #memopath i { font-style: normal; color: var(--ink-2); }   /* 경로 단계를 누르면 그 카드로 (사용자 2026-12-09) */
 #memopath:empty { display: none; }
 #memotext { position: absolute; z-index: 3; min-height: 30px; padding: 2px 4px; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; resize: none; overflow: hidden; white-space: pre; -webkit-appearance: none; appearance: none; }   /* 테두리·채우기 없이 커서만 (사용자 2026-12-07) */
 #memotext:focus, #memotext:focus-visible { outline: none; box-shadow: none; background: transparent; }   /* 노트 글 입력 (2026-12-07) */
@@ -3882,6 +3883,11 @@ function outSync() {   // 개요 → 박스. 그대로인 박스 줄은 그 박�
   memoNow.outApply(B); outText = null; outDraw();
 }
 outTa.addEventListener("blur", () => setTimeout(() => { if (!outTa.contains(document.activeElement)) outSync(); }));
+outTa.addEventListener("click", () => {   // 전체화면에서 줄을 한 번 누르면 오른쪽 노트가 그 카드로 (사용자 2026-12-09). 고치는 중(반영 전)이면 안 감
+  if (!document.body.classList.contains("notefull") || JSON.stringify(outRead()) !== outText) return; const L = olLines(), l = olPick()[0]; if (!l) return; let c = -1;
+  for (const x of L.slice(0, L.indexOf(l) + 1)) if (x.classList.contains("bx") && x.textContent.trim()) c++;
+  const it = outOld[c]; if (it?.b) memoNow?.goPath(it.b);
+});
 outTa.addEventListener("dblclick", () => {   // 줄을 두 번 누르면 그 박스로 (글 줄은 그 위 박스)
   if (JSON.stringify(outRead()) !== outText) return; const L = olLines(), l = olPick()[0]; if (!l) return; let c = -1;
   for (const x of L.slice(0, L.indexOf(l) + 1)) if (x.classList.contains("bx") && x.textContent.trim()) c++;
@@ -3944,7 +3950,7 @@ memoFull.onclick = () => noteFull(!document.body.classList.contains("notefull"))
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("notefull") && !memoNow?.cardOn && !document.getElementById("memoname") && !document.getElementById("memotext")) noteFull(false); });
 addEventListener("keydown", e => {   // 한 장씩 보기: ← → 넘기기, Esc 끝 (글 입력 중에는 안 함)
   if (!memoNow?.cardOn || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); memoNow.cardStep(e.key === "ArrowRight" ? 1 : -1); } else if (e.key === "Escape") memoNow.cardMode(false);
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); memoNow.cardStep(e.key === "ArrowRight" ? 1 : -1); } else if (e.key === "ArrowUp") { e.preventDefault(); memoNow.cardUp(); } else if (e.key === "ArrowDown") { e.preventDefault(); memoNow.cardDown(); } else if (e.key === "Escape") memoNow.cardMode(false);
 });
 const memoPath = document.createElement("div"); memoPath.id = "memopath";   // 확대해 들어온 칸의 제목: 큰 칸 › 중간 칸
 const memos = {}, MEMO_MAX = 20000, MEMO_Z = 1e6, MEMO_L = 12, MEMO_W = [6, 1.5, 0.375, 0.1875], MEMO_H = [3, 1.5, 0.375, 0.1875];   // MEMO_W·H = 칸 네 단계의 가로·세로: 대단원 8칸(2×4) ▸ 중단원 8칸(4×2) ▸ 소단원 16칸(4×4) ▸ 기본 칸 4칸(2×2) (사용자 2026-12-04).   // MEMO_Z = 최대 배율, MEMO_L = 종이 한 변 (정사각형).   // MEMO_MAX = 묶음 하나에 담는 좌표 수
@@ -4216,16 +4222,19 @@ function memoMake(sub, q) {
   // 한 장씩 보기 (사용자 2026-12-08): 개요 순서대로 맨 아래 박스를 한 장씩 화면 가득. 글·필기 든 맨 아래 박스는 한 장씩, 제목만 있는 박스들은 그 바깥 박스를 한 장으로. 자리는 기기마다 pos "카드자리.<과목>"
   let cardI = 0, cardCur = null; st.cardOn = false; const cardKey = "카드자리." + sub;
   const cardList = () => { const kids = treeNow(), loose = looseNow(), out = [], seen = new Set(), walk = p => (kids.get(p) || []).forEach(b => { if ((kids.get(b) || []).length) { if (loose.has(b)) out.push(b); return walk(b); } if (loose.has(b)) return out.push(b); const pa = own(b); if (!pa) out.push(b); else if (!seen.has(pa)) { seen.add(pa); out.push(pa); } }); walk(null); return out; };
-  const cardShow = () => { const L = cardList(); if (!L.length) { st.cardOn = false; cardUI(); return; } cardI = Math.max(0, Math.min(L.length - 1, cardI)); const b = cardCur = L[cardI]; flyTo(b); tb.pos(cardKey, b.bx); cardUI(cardI + 1, L.length); };
-  st.cardStep = d => { if (st.cardOn) { cardI += d; cardShow(); } };
+  // 한 장씩 보기 = 나무 길 (사용자 2026-12-09): ← → 같은 단계 옆 카드(부모를 넘어 개요 순서), ↑ 한 단계 위, ↓ 첫 하위 카드. 손가락 좌우 = 옆, 아래로 밀기 = 위 단계, 위로 밀기 = 하위 단계
+  const cardShow = b => { if (!b || !st.strokes.includes(b)) return; cardCur = b; flyTo(b); tb.pos(cardKey, b.bx); const o = st.outline(), d = (o.find(r => r[0] === b) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]); cardUI(L.indexOf(b) + 1, L.length); };
+  st.cardStep = dir => { if (!st.cardOn || !cardCur) return; const o = st.outline(), d = (o.find(r => r[0] === cardCur) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]), j = L.indexOf(cardCur) + dir; if (L[j]) cardShow(L[j]); };
+  st.cardUp = () => { if (st.cardOn && cardCur) { const p = own(cardCur); if (p) cardShow(p); } };
+  st.cardDown = () => { if (!st.cardOn || !cardCur) return; const o = st.outline(), i = o.findIndex(r => r[0] === cardCur); if (o[i + 1] && o[i + 1][1] === o[i][1] + 1) cardShow(o[i + 1][0]); };
+  st.goPath = b => { if (st.cardOn) cardShow(b); else flyTo(b); };
   st.cardMode = on => {
     if (q) return; st.cardOn = !!on; if (!on) { cardCur = null; cardUI(); draw(); return; }
-    const L = cardList(), k = S(), cx = cam.x + box.clientWidth / k / 2, cy = cam.y + box.clientHeight / k / 2, near = cam.z > zMin() * 1.5;   // 확대해 보던 중이면 화면 가운데의 장부터, 아니면 지난번 장부터
-    let i = near ? L.findIndex(b => inR(b, cx, cy)) : -1;
-    if (i < 0 && near) { const h = boxAt(cx, cy); if (h) i = L.findIndex(b => inR(h, ...mid2(b))); }
-    if (i < 0) i = L.findIndex(b => b.bx === tb.posOf(cardKey));
-    cardI = Math.max(0, i); cardShow();
+    const k = S(), cx = cam.x + box.clientWidth / k / 2, cy = cam.y + box.clientHeight / k / 2, near = cam.z > zMin() * 1.5;   // 확대해 보던 중이면 화면 가운데 카드부터, 아니면 지난번 카드부터
+    let b = near ? boxAt(cx, cy) : null; if (!b) b = boxes().find(x => x.bx === tb.posOf(cardKey)); if (!b) b = st.outline()[0]?.[0];
+    if (!b) { st.cardOn = false; cardUI(); return; } cardShow(b);
   };
+  const boxChain = b => { const o = []; for (; b; b = own(b)) o.unshift(b); return o; };
   const ordB = arr => { const rows = [], hh = b => b.p[3] - b.p[1]; arr.slice().sort((x, y) => x.p[1] - y.p[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(b.p[1] - r[0].p[1]) < Math.min(hh(b), hh(r[0])) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => x.p[0] - y.p[0])); };   // 읽는 순서: 윗변이 비슷하면 같은 줄 (높이가 제각각이어도), 줄 안은 왼쪽부터 (2026-12-08 가운데 기준이라 순서가 섞이던 것 고침)
   const treeNow = () => { const kids = new Map(); boxes().forEach(b => { const o = own(b) || null; if (!kids.has(o)) kids.set(o, []); kids.get(o).push(b); }); kids.forEach((v, p) => kids.set(p, ordB(v))); return kids; };   // 부모(맨 위 null) → 자식 순서
   const looseNow = () => { const m = new Map(); st.strokes.forEach(s => { if (s.ed || s.bx) return; const o = own(s); if (o) { if (!m.has(o)) m.set(o, []); m.get(o).push(s); } }); return m; };   // 박스 → 그 박스에 바로 든 필기·글·사진
@@ -4406,7 +4415,7 @@ function memoMake(sub, q) {
     g.globalAlpha = 1; g.fillStyle = "#b45309"; g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.font = "700 13px " + MEMO_F; g.textAlign = "left";
     each(low - 1, (key, x, y, c, d) => { const t = names[key], a = Math.max(x, 0), b = Math.max(y, 0), m = Math.min(x + c, w) - a - 12; if (!t || m < 70 || Math.min(y + d, h) - b < 30) return; g.strokeText(t, a + 7, b + 11, m); g.fillText(t, a + 7, b + 11, m); });
     g.restore();
-    { const cx = cam.x + w / k / 2, cy = cam.y + h / k / 2, at = lv => names[lv + ":" + Math.floor(cx / MEMO_W[lv]) + "," + Math.floor(cy / MEMO_H[lv])], t = q ? "" : boxPath(cx, cy); if (memoNow === st && memoPath.textContent !== t) memoPath.textContent = t; }
+    { const cx = cam.x + w / k / 2, cy = cam.y + h / k / 2, at = lv => names[lv + ":" + Math.floor(cx / MEMO_W[lv]) + "," + Math.floor(cy / MEMO_H[lv])], t = ""; if (memoNow === st && !q) { let b0 = st.cardOn && cardCur ? cardCur : boxAt(cx, cy); if (b0 && !st.cardOn && b0._m !== "open") b0 = own(b0); const P = boxChain(b0).slice(-4), key = P.map(x => x.bx + x.t).join("|"); if (memoPath._k !== key) { memoPath._k = key; memoPath.textContent = ""; P.forEach((x, i) => { if (i) { const sep = document.createElement("i"); sep.textContent = "  ›  "; memoPath.append(sep); } const sp = document.createElement("span"); sp.textContent = x.t || "—"; sp.onclick = () => st.goPath(x); memoPath.append(sp); }); } } }
     if (!q) {   // 표: 같은 묶음에서 이어진 | 행들의 칸 폭을 맞춤
       const T = new Map(); st.strokes.forEach(s => { if (!s.tx) return; if (!tbRow(s.tx)) { if (s._tb) delete s._tb; return; } const key = s.g || s; if (!T.has(key)) T.set(key, []); T.get(key).push(s); });
       T.forEach(R => { R.sort((a, b) => a.p[1] - b.p[1]); const runs = []; R.forEach(s => { const r = runs[runs.length - 1], l = r && r[r.length - 1]; if (l && s.p[1] - l.p[1] < TX_GAP * s.w * 1.6 && Math.abs(s.p[0] - l.p[0]) < s.w) r.push(s); else runs.push([s]); });
@@ -4570,7 +4579,7 @@ function memoMake(sub, q) {
   const lift = e => {
     unhold(); if (ready) { if (e.type === "pointercancel") { ready = pick = null; draw(); } else if (e.pointerType !== "touch") nameEdit(); return; }   // 손가락은 touchend 에서 열어야 아이패드 자판이 뜸
     if (!T.delete(e.pointerId)) return;
-    if (st.cardOn && swOk && !T.size && moved >= 6) { swOk = false; if (e.type === "pointerup") { const p = loc(e), dx = p.x - sw.x, dy = p.y - sw.y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) st.cardStep(dx < 0 ? 1 : -1); } return; }
+    if (st.cardOn && swOk && !T.size && moved >= 6) { swOk = false; if (e.type === "pointerup") { const p = loc(e), dx = p.x - sw.x, dy = p.y - sw.y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) st.cardStep(dx < 0 ? 1 : -1); else if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.2) { if (dy > 0) st.cardUp(); else st.cardDown(); } } return; }
     if (!T.size && moved < 6 && e.type === "pointerup") { const m = lkAt(st, e); if (m) { selClear(); lkOpen(m); } else if (tapOk) cellIn(loc(e)); return; }   // 카드 제목 누름, 아니면 중단원 칸으로
     if (T.size) { vx = vy = 0; vt = Infinity; return; }   // 두 손가락 뒤에는 미끄러짐 없음
     if (e.type !== "pointerup" || e.timeStamp - vt > 60 || vt === Infinity || Math.hypot(vx, vy) < 0.2) return;
