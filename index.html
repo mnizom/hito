@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796881763833">
+<meta name="hito-build" content="1796881975338">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4509,8 +4509,8 @@ function memoMake(sub, q) {
   const spW = (() => { let v = 0; return () => { if (!v) { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); v = g.measureText(" ").width / 100; } return v; }; })();   // 빈칸 하나 폭 (글씨 크기 1 기준)
   if (!q) st.outlineFull = () => {   // 개요 창용: [{b, d, texts: 박스에 바로 든 글 줄(앞 빈칸으로 들여쓰기)}]
     const kids = treeNow(), loose = looseNow(), out = [], walk = (p, d) => (kids.get(p) || []).forEach(b => {
-      const tx = (loose.get(b) || []).filter(s => s.tx).sort((a, c) => a.p[1] - c.p[1] || a.p[0] - c.p[0]), x0 = tx.length ? Math.min(...tx.map(s => s.p[0])) : 0;
-      out.push({ b, d, texts: tx.map(s => " ".repeat(Math.max(0, Math.round((s.p[0] - x0) / (spW() * s.w)))) + s.tx.replace(/\\s+$/, "")) }); walk(b, d + 1);
+      const tx = (loose.get(b) || []).filter(s => s.tx).sort((a, c) => a.p[1] - c.p[1] || a.p[0] - c.p[0]), x0 = s => Math.min(...tx.filter(y => s.g ? y.g === s.g : y === s).map(y => y.p[0]));   // 들여쓰기 = 같이 쓴 글 묶음(g) 안에서만, 최대 3단계 (흩어진 글이 수백 단계로 보이던 것, 2026-12-10)
+      out.push({ b, d, texts: tx.map(s => " ".repeat(Math.min(12, Math.max(0, Math.round((s.p[0] - x0(s)) / (spW() * s.w))))) + s.tx.replace(/\\s+$/, "")) }); walk(b, d + 1);
     });
     walk(null, 0); return out;
   };
@@ -4597,7 +4597,9 @@ function memoMake(sub, q) {
       if (!b) { b = { bx: txGid(), t: it.t, c: "", w: 0, p: [0, 0, 0, 0] }; st.strokes.push(b); } else if (b.t !== it.t) { titles.push([b, b.t]); b.t = it.t; selTouch(b); }
       it._box = b; used.add(b); stack.length = it.d; const p = it.d ? stack[it.d - 1] || null : null; if (!kids.has(p)) kids.set(p, []); kids.get(p).push(b); stack[it.d] = b;
     });
-    boxes().filter(b => !used.has(b) && before.includes(b)).forEach(b => { let p = parOld.get(b); while (p && !used.has(p)) p = parOld.get(p); if (looseOld.has(b) && p) looseOld.set(p, (looseOld.get(p) || []).concat(looseOld.get(b))); looseOld.delete(b); const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); });
+    boxes().filter(b => !used.has(b) && before.includes(b)).forEach(b => { let p = parOld.get(b); while (p && !used.has(p)) p = parOld.get(p);
+      (looseOld.get(b) || []).filter(x => x.tx).forEach(x => { const i = st.strokes.indexOf(x); if (i >= 0) st.strokes.splice(i, 1); }); if (looseOld.has(b)) looseOld.set(b, looseOld.get(b).filter(x => !x.tx));   // 개요에서 지운 박스의 글 줄도 지움 (글은 개요가 기준: 남긴 줄은 윗 박스 글로 다시 써짐, 사용자 2026-12-10 총의치 개요)
+      if (looseOld.has(b) && p) looseOld.set(p, (looseOld.get(p) || []).concat(looseOld.get(b))); looseOld.delete(b); const i = st.strokes.indexOf(b); if (i >= 0) st.strokes.splice(i, 1); });
     const sp = spW();
     const writeTexts = it => {   // 글이 바뀐 박스: 그 박스에 바로 든 글 줄을 지우고 개요의 글로 다시 (필기·사진은 그대로)
       if (!it.textsChanged) return; const b = it._box, old = (looseOld.get(b) || []).filter(x => x.tx), bw = b.p[2] - b.p[0], f = old[0]?.w || Math.max(1e-4, bw * 0.03), room = old[0] ? 3.4 * f / 0.1 : bw * (1 - 2 * PADF), gid = old[0]?.g || txGid();
