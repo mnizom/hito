@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796879244152">
+<meta name="hito-build" content="1796880481024">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4332,7 +4332,7 @@ function memoMake(sub, q) {
   let tdep = [];   // 단계별 제목 글씨 (노트 좌표): 그 단계 박스 높이 가운데 값의 제목 줄 × 0.55 → 박스 크기가 달라도 같은 단계 제목은 같은 크기 (사용자 2026-12-09)
   const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
   const boxAt = (x, y) => { let o = null; for (const b of boxes()) if (b._m && b._m !== "hid" && inR(b, x, y) && (!o || area(b) < area(o))) o = b; return o; };
-  const BOX_R = 1, BANDF = 0.1, PADF = 0.04;   // 카드 모양 고정 (사용자 2026-12-08 "박스 크기와 모양을 고정, 안의 내용은 그 비율에서 확대축소"): 가로/세로 = BOX_R, 제목 줄 = 높이의 10%, 안쪽 여백 = 폭의 4%
+  const BOX_R = 1.6, BANDF = 0.1, PADF = 0.04;   // 카드 모양 고정 (사용자 2026-12-08 "박스 크기와 모양을 고정, 안의 내용은 그 비율에서 확대축소"): 가로/세로 = BOX_R (2026-12-10 사용자 "화면 비율" → 16:10, 황금비 1.618 과 거의 같음, 새 박스만), 제목 줄 = 높이의 10%, 안쪽 여백 = 폭의 4%
   const bandH = b => (b.p[3] - b.p[1]) * BANDF;
   const tf = (b, k) => Math.min(22, bandH(b) * k * 0.55);   // 펼친 박스 제목 글씨 (화면 px) = 제목 줄에 비례 (9px 아래면 9px + 흰 테두리)   // 펼친 박스 제목 글씨 (화면 px). 정렬의 제목 줄(0.35)을 넘지 않게 → 멀리서 봐도 안쪽 박스와 안 겹침
   const grab = P => { const k = S(), b = boxAt(P[0], P[1]); if (!b) return null; const c = 22 / k; if (P[0] > b.p[2] - c && P[1] > b.p[3] - c) return { b, how: "size" }; return b._m === "title" || P[1] < b.p[1] + Math.max(bandH(b), 20 / k) ? { b, how: "move" } : null; };
