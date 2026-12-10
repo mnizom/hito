@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796886259833">
+<meta name="hito-build" content="1796889148912">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2588,8 +2588,8 @@ function placeRes() {   // 이번 채점 결과를 칸 바로 아래에: 표시 
 const INK = { tool: "pen", hist: [], ros: [], penAt: 0, color: "#2f6fdf" }, INK_W = 1.2;   // 펜 굵기 1.6 → 1.2 (사용자 2026-11-23)
 const INK_COLORS = [["파랑", "#2f6fdf"], ["빨강", "#e5383b"], ["초록", "#1f9d55"], ["노랑", "#f2c200"], ["핑크", "#ff5fa2"], ["검정", "#1f1b24"]];
 try { INK.color = localStorage.getItem("hito.ink.color") || INK.color; } catch {}
-const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: Math.round(s.sc * 100000) } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: Math.round(s.ww * 10000) } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.ed ? "0,0,0,0" : s.p.map(v => Math.round(v * 10000)).join(",") });   // 관계선 끝점은 그릴 때 박스 자리로 다시 잼
-const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
+const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: Math.round(s.sc * 100000) } : {}), ...(s.o !== undefined ? { o: s.o } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: Math.round(s.ww * 10000) } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.ed ? "0,0,0,0" : s.p.map(v => Math.round(v * 10000)).join(",") });   // 관계선 끝점은 그릴 때 박스 자리로 다시 잼
+const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}), ...(s.o !== undefined ? { o: s.o } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
 function inkStroke(g, s, w) {
   const p = s.p; if (p.length < 2) return;
   g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
@@ -2598,7 +2598,7 @@ function inkStroke(g, s, w) {
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
   g.stroke();
 }
-const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || "", x.g || "", x.bx || "", x.ed || "", x.a || "", x.ww || "", x.sc || ""].join("|");   // 저장 모양의 획이 같은 것인지
+const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || "", x.g || "", x.bx || "", x.ed || "", x.a || "", x.ww || "", x.sc || "", x.o ?? ""].join("|");   // 저장 모양의 획이 같은 것인지
 function inkSave(st) { if (st.save) return st.save(); const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.filter(s => !s.wait).map(inkEnc)); st.card.onSave?.(); } }
 function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove("inkon"); INK.act = st; st.box.classList.add("inkon"); }
 // 사진: 획 목록에 {i 사진 번호, p [왼쪽, 위, 오른쪽, 아래]} 로 같이 들어감. 그림 자체는 문서 "사진_<번호>" 하나씩. 늘 글씨 아래에 그림 (사용자 2026-12-03)
@@ -3034,6 +3034,7 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
     }
     if (!moved) { if (h === "move" && ev.type === "pointerup" && items.length === 1 && items[0].l && (ev.pointerType !== "pen" || INK.tool !== "lasso")) { selClear(); lkOpen(items[0]); } return; }   // 막 놓은 제목을 그대로 누르면 카드 열기
     if (!items.length) return;
+    { const S = new Set(items), O = st.ownOf; items.forEach(x => { if (x.bx && x.o !== undefined && !(O && S.has(O(x)))) { delete x.o; selTouch(x); } }); }   // 끌어 옮긴 박스는 개요 순서를 버리고 자리 순서로 (안에 같이 옮긴 박스는 그대로)
     new Set(items.filter(x => x.tx && x.g).map(x => x.g)).forEach(g => { const mine = items.filter(x => x.g === g); if (mine.length < st.strokes.filter(x => x.g === g).length) { const n = txGid(); mine.forEach(x => { x.g = n; selTouch(x); }); } });   // 상자에서 일부 줄만 떼어 옮기면 그 줄들은 따로 상자
     INK.hist.push({ st, undo: () => from.forEach(f => { f.s.p = f.p; f.s.w = f.w; f.s.g = f.g; if (f.ww) f.s.ww = f.ww; selTouch(f.s); }) });
     st.draw(); inkSave(st);
@@ -4186,7 +4187,7 @@ function olCut(L) {   // 고른 줄 지우기: 처음·끝 보통 줄은 고른 
 outTa.addEventListener("copy", ev => { const L = olSpan(); if (!L) return; ev.preventDefault(); olPut(ev, L); });
 outTa.addEventListener("cut", ev => { const L = olSpan(); if (!L) return; ev.preventDefault(); olPut(ev, L); ohPush(false); olCut(L); });
 outTa.addEventListener("keydown", ev => {   // 여러 줄(표 포함)을 고른 채 지우기·글자 치기
-  if (ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey) return; const L = olSpan(); if (!L || !L.some(l => l.classList.contains("tb"))) return;
+  if (ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey) return; const L = olSpan(); if (!L || !L.some(l => l.classList.contains("tb") || l.classList.contains("fh") || l.classList.contains("fd"))) return;
   if (ev.key === "Backspace" || ev.key === "Delete") { ev.preventDefault(); ev.stopImmediatePropagation(); ohPush(false); olCut(L); }
   else if (ev.key.length === 1) { ohPush(false); olCut(L); }
 }, true);
@@ -4210,8 +4211,14 @@ outTa.addEventListener("keydown", ev => {
   if (ev.key === "Backspace" && !mod && !ev.altKey && !ev.shiftKey && !ev.isComposing) {   // 줄 맨 앞에서 Backspace = 한 단계 내어쓰기 (문서 편집처럼, 사용자 2026-12-08). 맨 왼쪽이면 원래대로 윗줄과 합침
     const sel = getSelection(), l = olPick()[0];
     if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); ohPush(false); olWith([l]).forEach(x => olD(x, (+x.dataset.d || 0) - 1)); return; } }
+    if (l && sel.rangeCount && sel.isCollapsed) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset);   // 접힌 것 지키기 (사용자 2026-12-10 "백스페이스 잘못하면 접힌 게 통째로 날아가"): 숨은 줄은 Backspace 로 안 지움
+      if (!r.toString().length) {
+        if (l.classList.contains("fd") && l.classList.contains("hk")) { ev.preventDefault(); l.classList.remove("fd"); if (l.dataset.b) { OF.delete(l.dataset.b); ofSave(); } olFold(); return; }   // 접힌 줄 맨 앞 = 먼저 펼침
+        if (l.previousElementSibling?.classList.contains("fh")) { ev.preventDefault(); let v = l.previousElementSibling; while (v && v.classList.contains("fh")) v = v.previousElementSibling; if (!l.textContent.trim()) { ohPush(false); l.remove(); } if (v) olGo(v, true); return; }   // 접힌 것 바로 아래 줄 = 접힌 줄 끝으로 (빈 줄이면 그 줄만 지움)
+      } }
     if (l && !l.classList.contains("tb") && sel.rangeCount && sel.isCollapsed && l.previousElementSibling?.classList.contains("tb")) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); const pv = l.previousElementSibling; if (!l.textContent.trim()) { ohPush(false); l.remove(); } tcGo(pv.lastElementChild, true); return; } }   // 표 바로 아래 줄 맨 앞 Backspace: 표를 지우지 않고 표 끝으로 (빈 줄이면 그 줄은 지움)
   }
+  if (ev.key === "Delete" && !mod && !ev.isComposing) { const sel = getSelection(), l = olPick()[0]; if (l && sel.rangeCount && sel.isCollapsed && l.nextElementSibling?.classList.contains("fh")) { const r = document.createRange(); r.setStart(sel.anchorNode, sel.anchorOffset); r.setEnd(l, l.childNodes.length); if (!r.toString().length) { ev.preventDefault(); return; } } }   // 접힌 줄 끝 Delete 는 숨은 줄을 안 당김
   if (ev.key === "Delete" && !mod) { const sel = getSelection(), l = olPick()[0]; if (l && !l.classList.contains("tb") && sel.isCollapsed && l.nextElementSibling?.classList.contains("tb")) { const r = document.createRange(); r.setStart(sel.anchorNode, sel.anchorOffset); r.setEnd(l, l.childNodes.length); if (!r.toString().length) { ev.preventDefault(); return; } } }
   if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !mod && !ev.altKey && !ev.shiftKey && !ev.isComposing) {   // 표 위·아래 줄에서 화살표로 표 안으로
     const l = olPick()[0], nx = l && (ev.key === "ArrowDown" ? l.nextElementSibling : l.previousElementSibling), sel = getSelection();
@@ -4532,7 +4539,9 @@ function memoMake(sub, q) {
   const inner = (par, k) => { const pw = par.p[2] - par.p[0], m = pw * PADF; let y = par.p[1] + bandH(par) + m; st.strokes.forEach(s => { if (s.bx || s.ed || own(s) !== par) return; if (!s.b) bounds(s); y = Math.max(y, s.b[3] + 16 / k); }); return [par.p[0] + m, y]; };   // 박스 안 첫 자리: 그 박스의 글·필기 아래
   function chainNext(b) {   // b 옆에, 같은 단계
     const k = S(), par = own(b), w = 220 / k, h = w / BOX_R;   // 늘 기본 크기 (옆 박스가 늘어나 있어도)
-    boxName(placeIn(par, b.p[2] - b.p[0]), true);
+    const sib = (treeNow().get(par || null) || []).filter(x => x !== b), nb = placeIn(par, b.p[2] - b.p[0]);
+    if (sib.concat([b]).some(x => x.o !== undefined)) { const L = ordB(sib.concat([b])).filter(x => x !== nb), i = L.indexOf(b); L.splice(i + 1, 0, nb); L.forEach((x, j) => { x.o = j; selTouch(x); }); layV++; }   // 개요 순서가 있으면 새 박스는 b 바로 다음
+    boxName(nb, true);
   }
   function chainIn(b) {   // b 안에 박스: 크기는 늘 화면 220×140px (사용자 2026-12-08 "내 눈에는 일정한 크기, 단 캔버스 커지게"), b 가 늘어남
     boxName(placeIn(b), true);
@@ -4573,7 +4582,10 @@ function memoMake(sub, q) {
     if (!b) { st.cardOn = false; cardUI(); return; } cardShow(b);
   };
   const boxChain = b => { const o = []; for (; b; b = own(b)) o.unshift(b); return o; };
-  const ordB = arr => { const rows = [], hh = b => b.p[3] - b.p[1]; arr.slice().sort((x, y) => x.p[1] - y.p[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(b.p[1] - r[0].p[1]) < Math.min(hh(b), hh(r[0])) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => x.p[0] - y.p[0])); };   // 읽는 순서: 윗변이 비슷하면 같은 줄 (높이가 제각각이어도), 줄 안은 왼쪽부터 (2026-12-08 가운데 기준이라 순서가 섞이던 것 고침)
+  const ordB = arr => { const G = ordG(arr); if (!G.some(b => b.o !== undefined)) return G;   // 개요에서 정한 순서(o)가 있으면 그 순서 (사용자 2026-12-10 "하위 순서를 왜 맘대로"), o 없는 박스는 자리 순서에서 바로 앞 박스 뒤에
+    let last = -1e9; const key = new Map(); G.forEach((b, i) => { if (b.o !== undefined) last = b.o; key.set(b, b.o !== undefined ? b.o : last + 1e-3 * (i + 1)); }); return G.slice().sort((x, y) => key.get(x) - key.get(y)); };
+  const ordG = arr => { const rows = [], hh = b => b.p[3] - b.p[1]; arr.slice().sort((x, y) => x.p[1] - y.p[1]).forEach(b => { const r = rows[rows.length - 1]; if (r && Math.abs(b.p[1] - r[0].p[1]) < Math.min(hh(b), hh(r[0])) / 2) r.push(b); else rows.push([b]); }); return rows.flatMap(r => r.sort((x, y) => x.p[0] - y.p[0])); };   // 읽는 순서: 윗변이 비슷하면 같은 줄 (높이가 제각각이어도), 줄 안은 왼쪽부터 (2026-12-08 가운데 기준이라 순서가 섞이던 것 고침)
+  st.ownOf = own;
   const treeNow = () => { const kids = new Map(); boxes().forEach(b => { const o = own(b) || null; if (!kids.has(o)) kids.set(o, []); kids.get(o).push(b); }); kids.forEach((v, p) => kids.set(p, ordB(v))); return kids; };   // 부모(맨 위 null) → 자식 순서
   const looseNow = () => { const m = new Map(); st.strokes.forEach(s => { if (s.ed || s.bx) return; const o = own(s); if (o) { if (!m.has(o)) m.set(o, []); m.get(o).push(s); } }); return m; };   // 박스 → 그 박스에 바로 든 필기·글·사진
   function layout(kids, loose, rec) {   // 정렬 = 고정 카드 (사용자 2026-12-08~09): 모든 박스 같은 모양(BOX_R). 같은 단계 카드는 노트 전체에서 같은 크기 — 그 단계에서 가장 빽빽한 부모에 맞춤. 하위 카드는 왼쪽 위부터 한 줄씩. 카드에 바로 든 글·필기는 남는 자리에 맞춰 한 비율(sc)로 줄이거나 늘림(필기 굵기도). 예외 없음
@@ -4671,7 +4683,8 @@ function memoMake(sub, q) {
         layV++;
       });
     }
-    INK.hist.push({ st, undo: () => { st.strokes.splice(0, st.strokes.length, ...before); titles.forEach(([b, t]) => { b.t = t; selTouch(b); }); undoRec(rec)(); layV++; } });
+    const oRec = []; kids.forEach(v => v.forEach((b, i) => { if (b.o !== i) { oRec.push([b, b.o]); b.o = i; selTouch(b); } }));   // 개요 순서 = 박스 순서
+    INK.hist.push({ st, undo: () => { st.strokes.splice(0, st.strokes.length, ...before); titles.forEach(([b, t]) => { b.t = t; selTouch(b); }); oRec.forEach(([b, o]) => { if (o === undefined) delete b.o; else b.o = o; selTouch(b); }); undoRec(rec)(); layV++; } });
     st.save(); fix(); draw();
   };
 
