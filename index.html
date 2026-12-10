@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796878846548">
+<meta name="hito-build" content="1796879244152">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2209,6 +2209,7 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memotb input { display: block; box-sizing: border-box; border: 0; outline: none; background: transparent; font: inherit; color: inherit; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 0; }
 #memotb tr:first-child input, #memotb tr:first-child textarea { font-weight: 700; }
 #memotb textarea:focus, #memotb input:focus { background: rgba(59,130,246,.1); }
+#memotb textarea.sel { background: rgba(59,130,246,.2); }
 #memotext:focus, #memotext:focus-visible { outline: none; box-shadow: none; background: transparent; }   /* 노트 글 입력 (2026-12-07) */
 #memoname { position: absolute; z-index: 3; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; outline: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; box-shadow: var(--shadow); user-select: text; -webkit-user-select: text; }
 #memofit, #qfit { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
@@ -2226,7 +2227,7 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 body.notefull.outon #memoout { left: 0; top: 0; bottom: 0; width: min(440px, 45%); display: flex; max-height: none; border-radius: 0; box-shadow: 1px 0 0 var(--hair); padding: 10px 6px; }   /* 개요 = 왼쪽 칸, 노트는 그 오른쪽 */
 body.notefull.outon #memopad { left: min(440px, 45%); } body.notefull.outon #memopath { left: calc(min(440px, 45%) + 10px); }
 #memoouta { flex: 1; width: 100%; min-height: 0; overflow-y: auto; outline: 0; padding: 8px 10px; font: inherit; font-size: 16px; line-height: 1.7; color: var(--ink); user-select: text; -webkit-user-select: text; }
-#memoouta .ol.tb { display: flex; white-space: nowrap; min-height: 0; } #memoouta .tc { display: inline-block; box-sizing: border-box; flex: none; min-height: 1.75em; padding: 2px 8px; margin: 0 -1px -1px 0; border: 1px solid rgba(110,104,120,.45); outline: none; white-space: pre; color: var(--ink); } #memoouta .ol.th .tc { font-weight: 700; background: rgba(127,127,127,.09); } #memoouta .tc:focus { background: rgba(59,130,246,.1); }
+#memoouta .ol.tb { display: flex; white-space: nowrap; min-height: 0; } #memoouta .tc { display: inline-block; box-sizing: border-box; flex: none; min-height: 1.75em; padding: 2px 8px; margin: 0 -1px -1px 0; border: 1px solid rgba(110,104,120,.45); outline: none; white-space: pre; color: var(--ink); } #memoouta .ol.th .tc { font-weight: 700; background: rgba(127,127,127,.09); } #memoouta .tc:focus { background: rgba(59,130,246,.1); } #memoouta .tc.nb { border-bottom-color: transparent; } #memoouta .tc.nt { border-top-color: transparent; } #memoouta .tc.sel { background: rgba(59,130,246,.2); }
 #memoouta .ol { padding-left: calc(var(--d, 0) * 22px); white-space: pre-wrap; word-break: break-word; min-height: 1.7em; } #memoouta .ol.bx { font-weight: 700; } #memoouta .ol:not(.bx) { color: var(--ink-2); font-size: 15px; }
 #memoout[hidden] { display: none; }
 body.outon:not(.notefull) #memoout { display: flex; left: 0; top: 0; right: 0; bottom: 0; width: auto; max-height: none; border-radius: 0; box-shadow: none; padding: 10px 6px 56px; }   /* 작은 화면: 개요가 노트 칸 전체 (사용자 2026-12-08) */
@@ -2628,9 +2629,19 @@ function txDraw(g, s, st) {
   const k = st.px(), o = st.org(), r = devicePixelRatio || 1, f = s.w * k; if (f < 1.2) return;
   g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = s.c || "#1f1b24"; g.font = TX_FONT(f); g.textAlign = "left"; g.textBaseline = "top";
   const L = txLines(s), x = (s.p[0] - o[0]) * k, y = (s.p[1] - o[1]) * k;
-  if (s._tb) {   // 표 행: 칸마다 네모, 첫 행은 굵게·옅은 바탕
-    const T = s._tb, top = y - (TX_GAP - TX_LH) / 2 * f + f * 0.02, hh = tbRowH(s.tx, f), cells = tbCells(s.tx); let cx = x;
-    T.cw.forEach((cw, i) => { const w = cw * k; if (T.head) { g.fillStyle = "rgba(127,127,127,.09)"; g.fillRect(cx, top, w, hh); } g.strokeStyle = "rgba(110,104,120,.55)"; g.lineWidth = 1; g.strokeRect(cx, top, w, hh); g.fillStyle = s.c || "#1f1b24"; g.font = (T.head ? "700 " : "500 ") + f + 'px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif'; tbLines(cells[i] || "").forEach((z, m) => g.fillText(z, cx + f * 0.4, y + f * 0.12 + m * TX_LH * f, Math.max(1, w - f * 0.6))); cx += w; });
+  if (s._tb) {   // 표 행: 칸마다 네모 (합친 칸은 왼쪽 위 칸 줄에서 한 네모로), 첫 행은 굵게·옅은 바탕
+    const { Q, i } = s._tb, top = y - (TX_GAP - TX_LH) / 2 * f + f * 0.02; let cx = x;
+    Q.cw.forEach((cw, j) => {
+      const a = Q.O[i]?.[j];
+      if (a && a[0] === i && a[1] === j) {
+        const sp = Q.S.get(a.join()), last = Q.rows[sp.i1] || s; let w = 0; for (let z = j; z <= sp.j1; z++) w += Q.cw[z]; w *= k;
+        const hh = (last.p[1] - s.p[1]) * k + tbRowH(last.tx, f);
+        if (i === 0) { g.fillStyle = "rgba(127,127,127,.09)"; g.fillRect(cx, top, w, hh); }
+        g.strokeStyle = "rgba(110,104,120,.55)"; g.lineWidth = 1; g.strokeRect(cx, top, w, hh); g.fillStyle = s.c || "#1f1b24"; g.font = (i === 0 ? "700 " : "500 ") + f + 'px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif';
+        tbLines(Q.M[i][j] || "").forEach((z, m) => g.fillText(z, cx + f * 0.4, y + f * 0.12 + m * TX_LH * f, Math.max(1, w - f * 0.6)));
+      }
+      cx += cw * k;
+    });
     g.restore(); return;
   }
   if (s.ww) L.forEach((z, i) => g.fillText(z, x + (i ? txHang() * f : 0), y + i * f * TX_GAP + f * 0.12));   // 폭이 있는 글: 화면에서만 줄바꿈, 이어지는 줄은 빈칸 둘 들여씀
@@ -2648,6 +2659,45 @@ const TB_BR = /<br\\s*\\/?>/i, tbLines = c => c.split(/<br\\s*\\/?>/i);   // 칸
 const tbN = t => Math.max(1, ...tbCells(t).map(c => tbLines(c).length));
 const tbRowH = (t, w) => (TX_GAP + (tbN(t) - 1) * TX_LH) * w;   // 행 높이 = 다음 행까지 거리
 const tbNext = (l, s) => s.p[1] - l.p[1] < tbRowH(l.tx, l.w) + TX_GAP * s.w * 0.6 && Math.abs(s.p[0] - l.p[0]) < s.w;
+// 칸 합치기 (사용자 2026-12-10 "셀 합침"): 칸 글이 "<" = 왼쪽 칸과 한 칸, "^" = 위 칸과 한 칸. 합친 칸의 글은 왼쪽 위 칸에
+const tbCov = c => c === "<" || c === "^";
+const tbStr = r => "| " + r.map(c => c || " ").join(" | ") + " |";
+function tbPad(M) { const n = Math.max(1, ...M.map(r => r.length)); return M.map(r => { r = r.slice(); while (r.length < n) r.push(""); return r; }); }
+function tbRegs(M) {   // O[i][j] = 주인 칸 [i, j], S = 주인 칸 → {i0, j0, i1, j1}
+  const O = [], S = new Map();
+  M.forEach((r, i) => { O[i] = []; r.forEach((c, j) => { O[i][j] = c === "<" && j > 0 ? O[i][j - 1] : c === "^" && i > 0 && O[i - 1][j] ? O[i - 1][j] : [i, j]; }); });
+  O.forEach((r, i) => r.forEach((a, j) => { const k = a.join(); let s = S.get(k); if (!s) S.set(k, s = { i0: a[0], j0: a[1], i1: i, j1: j }); if (i > s.i1) s.i1 = i; if (j > s.j1) s.j1 = j; }));
+  return { O, S };
+}
+function tbNorm(M) {   // 네모가 아닌 합침·주인 없는 표시는 풂
+  M = tbPad(M);
+  for (let n = 0; n < 4; n++) {
+    const { O, S } = tbRegs(M); let bad = false;
+    M.forEach((r, i) => r.forEach((c, j) => { if (tbCov(c) && O[i][j][0] === i && O[i][j][1] === j) { r[j] = ""; bad = true; } }));
+    S.forEach(s => { let ok = true; for (let i = s.i0; i <= s.i1 && ok; i++) for (let j = s.j0; j <= s.j1; j++) if (O[i][j][0] !== s.i0 || O[i][j][1] !== s.j0) { ok = false; break; }
+      if (!ok) { bad = true; O.forEach((r, i) => r.forEach((a, j) => { if (a[0] === s.i0 && a[1] === s.j0 && (i !== s.i0 || j !== s.j0)) M[i][j] = ""; })); } });
+    if (!bad) break;
+  }
+  return M;
+}
+function tbSplit(M, i, j) { const { O, S } = tbRegs(M), s = S.get(O[i][j].join()); for (let y = s.i0; y <= s.i1; y++) for (let x = s.j0; x <= s.j1; x++) if (y !== s.i0 || x !== s.j0) M[y][x] = ""; return [s.i0, s.j0]; }
+function tbMerge(M, a, b, c, d) {   // a..c 행, b..d 열을 한 칸으로 (걸친 합친 칸은 넓혀서 포함), 글은 차례로 줄바꿈해 모음
+  for (let go = true; go;) { go = false; tbRegs(M).S.forEach(s => { if (s.i0 <= c && s.i1 >= a && s.j0 <= d && s.j1 >= b && (s.i0 < a || s.i1 > c || s.j0 < b || s.j1 > d)) { a = Math.min(a, s.i0); b = Math.min(b, s.j0); c = Math.max(c, s.i1); d = Math.max(d, s.j1); go = true; } }); }
+  const T = []; for (let y = a; y <= c; y++) for (let x = b; x <= d; x++) { const v = M[y][x]; if (!tbCov(v) && v.trim()) T.push(v.trim()); }
+  for (let y = a; y <= c; y++) for (let x = b; x <= d; x++) M[y][x] = y === a && x === b ? T.join("<br>") : x > b ? "<" : "^";
+  return [a, b];
+}
+function tbIns(M, col, k) {   // k 번째 자리에 행(열) 넣기. 그 자리를 가로지르는 합친 칸은 풂
+  [...tbRegs(M).S.values()].forEach(s => { const lo = col ? s.j0 : s.i0, hi = col ? s.j1 : s.i1; if (lo < k && k <= hi) tbSplit(M, s.i0, s.j0); });
+  if (col) M.forEach(r => r.splice(k, 0, "")); else M.splice(k, 0, M[0].map(() => ""));
+  return M;
+}
+function tbDel(M, col, k) {
+  [...tbRegs(M).S.values()].forEach(s => { const lo = col ? s.j0 : s.i0, hi = col ? s.j1 : s.i1; if (lo <= k && k <= hi && hi > lo) tbSplit(M, s.i0, s.j0); });
+  if (col) M.forEach(r => r.splice(k, 1)); else M.splice(k, 1);
+  return M;
+}
+function tbNav(M, RG, i, j, dir) { const nR = M.length, nC = M[0].length; let n = i * nC + j; for (;;) { n += dir; if (n < 0 || n >= nR * nC) return null; const y = Math.floor(n / nC), x = n % nC, a = RG.O[y][x]; if (a[0] === y && a[1] === x) return [y, x]; } }   // 다음·이전 칸 (합친 칸은 한 번)
 const TB_NEW = (n = 2) => "| " + Array(n).fill(" ").join(" | ") + " |";   // 빈 행
 function txLines(s) {
   if (tbRow(s.tx)) return [s.tx];   // 표 행은 줄바꿈 안 함
@@ -2772,45 +2822,73 @@ function tbRun(st, row) {
 }
 function tbEdit(st, row, P) {
   const R = tbRun(st, row), s0 = R[0], k = st.px(), f = s0.w * k;
-  const was = R.map(x => x.tx), D = R.map(x => tbCells(x.tx)), nC0 = Math.max(...D.map(r => r.length)); D.forEach(r => { while (r.length < nC0) r.push(""); });
+  const was = R.map(x => x.tx); let M = tbNorm(R.map(x => tbCells(x.tx))), RG = tbRegs(M), sel = null, dragA = null;
   const FN = 'px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif', mg = document.createElement("canvas").getContext("2d");
   const wrap = document.createElement("div"), tb = document.createElement("table"); wrap.id = "memotb"; wrap.append(tb); wrap.style.font = TX_FONT(f); wrap.style.color = s0.c || "#1f1b24";
   const C = () => [...tb.rows].map(r => [...r.cells].map(c => c.firstChild));
-  const fitW = () => { const M = C(); for (let j = 0; j < M[0].length; j++) { let m = 0; M.forEach((r, i) => { mg.font = (i ? "500 " : "700 ") + f + FN; r[j].value.split("\\n").forEach(z => { m = Math.max(m, mg.measureText(z).width); }); }); M.forEach(r => { r[j].style.width = Math.max(m + f * 0.8, f * 2) + "px"; }); } M.forEach(r => r.forEach(x => { x.style.height = (TX_GAP + (x.value.split("\\n").length - 1) * TX_LH) * f + "px"; })); };
-  const cell = (tr, j, v) => { const td = tr.insertCell(j), inp = document.createElement("textarea"); inp.rows = 1; inp.value = (v || "").replace(/<br\\s*\\/?>/gi, "\\n"); inp.spellcheck = false; inp.autocomplete = "off"; inp.style.lineHeight = TX_LH; inp.style.padding = (TX_GAP - TX_LH) / 2 * f + "px " + f * 0.4 + "px"; td.append(inp); return inp; };
-  const addRow = i => { const tr = tb.insertRow(i), n = tb.rows[i === 0 ? 1 : 0]?.cells.length || nC0; for (let j = 0; j < n; j++) cell(tr, j, ""); fitW(); };
-  D.forEach((r, i) => { const tr = tb.insertRow(i); r.forEach((v, j) => cell(tr, j, v)); });
+  const val = el => el.value.replace(/\\|/g, "｜").trim().split(/\\s*\\n\\s*/).join("<br>");
+  const sync = () => C().forEach((r, i) => r.forEach((el, j) => { if (el.dataset.cov === undefined) M[i][j] = val(el); }));
+  const fitW = () => {
+    const E = C(), rl = M.map((r, i) => Math.max(1, ...E[i].filter(el => el.dataset.cov === undefined).map(el => el.value.split("\\n").length)));
+    const cw = M[0].map(() => f * 2), need = (el, i) => { mg.font = (i ? "500 " : "700 ") + f + FN; return Math.max(...el.value.split("\\n").map(z => mg.measureText(z).width)) + f * 0.8; };
+    RG.S.forEach(s => { if (s.j1 === s.j0) cw[s.j0] = Math.max(cw[s.j0], need(E[s.i0][s.j0], s.i0)); });
+    RG.S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(E[s.i0][s.j0], s.i0); if (n > h) cw[s.j1] += n - h; } });
+    const rh = rl.map(n => (TX_GAP + (n - 1) * TX_LH) * f);
+    RG.S.forEach(s => { const el = E[s.i0][s.j0]; let w = 0, h = 0; for (let j = s.j0; j <= s.j1; j++) w += cw[j]; for (let i = s.i0; i <= s.i1; i++) h += rh[i]; el.style.width = w + (s.j1 - s.j0) + "px"; el.style.height = h + (s.i1 - s.i0) + "px"; });
+  };
+  const paintSel = () => { const E = C(); let a = 0, b = 0, c = -1, d = -1; if (sel) { a = Math.min(sel[0][0], sel[1][0]); c = Math.max(sel[0][0], sel[1][0]); b = Math.min(sel[0][1], sel[1][1]); d = Math.max(sel[0][1], sel[1][1]); }
+    RG.S.forEach(s => E[s.i0][s.j0].classList.toggle("sel", !!sel && s.i0 <= c && s.i1 >= a && s.j0 <= d && s.j1 >= b)); };
+  const go = (i, j, atEnd) => { i = Math.max(0, Math.min(M.length - 1, i)); j = Math.max(0, Math.min(M[0].length - 1, j)); const a = RG.O[i][j], el = C()[a[0]][a[1]]; el.focus(); const n = atEnd ? el.value.length : 0; el.setSelectionRange(n, n); };
+  const render = (fi, fj, atEnd) => {
+    M = tbNorm(M); RG = tbRegs(M); sel = null; tb.textContent = "";
+    M.forEach((r, i) => { const tr = tb.insertRow(i); r.forEach((v, j) => { const td = tr.insertCell(j), el = document.createElement("textarea"); el.rows = 1; el.spellcheck = false; el.autocomplete = "off"; el.style.lineHeight = TX_LH; el.style.padding = (TX_GAP - TX_LH) / 2 * f + "px " + f * 0.4 + "px"; td.append(el);
+      const a = RG.O[i][j]; if (a[0] !== i || a[1] !== j) { td.style.display = "none"; el.dataset.cov = v; el.tabIndex = -1; } else { const s = RG.S.get(a.join()); td.colSpan = s.j1 - s.j0 + 1; td.rowSpan = s.i1 - s.i0 + 1; el.value = v.replace(/<br\\s*\\/?>/gi, "\\n"); } }); });
+    fitW(); if (fi !== undefined) go(fi, fj, atEnd);
+  };
   const pos = el => [el.parentNode.parentNode.rowIndex, el.parentNode.cellIndex];
-  const go = (i, j, atEnd) => { const M = C(); i = Math.max(0, Math.min(M.length - 1, i)); j = Math.max(0, Math.min(M[i].length - 1, j)); const el = M[i][j]; el.focus(); const n = atEnd ? el.value.length : 0; el.setSelectionRange(n, n); };
   const place = () => { const k2 = st.px(), o = st.org(); wrap.style.left = (s0.p[0] - o[0]) * k2 + "px"; wrap.style.top = ((s0.p[1] - o[1]) * k2 - (TX_GAP - TX_LH) / 2 * f) + "px"; };
   let raf = 0; const loop = () => { place(); raf = requestAnimationFrame(loop); };
   wrap.addEventListener("input", fitW);
   wrap.addEventListener("keydown", ev => {
-    ev.stopPropagation(); const el = ev.target; if (el.tagName !== "TEXTAREA") return; const [i, j] = pos(el), M = C(), nR = M.length, nC = M[0].length, mod = (ev.metaKey || ev.ctrlKey) && ev.altKey;
-    if (mod && ev.code === "ArrowDown") { ev.preventDefault(); addRow(i + 1); go(i + 1, j); return; }
-    if (mod && ev.code === "ArrowUp") { ev.preventDefault(); addRow(i); go(i, j); return; }
-    if (mod && ev.code === "KeyT") { ev.preventDefault(); const at = j + 1; [...tb.rows].forEach(tr => cell(tr, at, "")); fitW(); go(i, at); return; }
-    if (mod && ev.code === "Backspace" && !ev.shiftKey) { ev.preventDefault(); if (nR > 1) { tb.deleteRow(i); fitW(); go(Math.min(i, nR - 2), j, true); } return; }
-    if (mod && ev.code === "Backspace" && ev.shiftKey) { ev.preventDefault(); if (nC > 1) { [...tb.rows].forEach(tr => tr.deleteCell(j)); fitW(); go(i, Math.min(j, nC - 2), true); } return; }
+    ev.stopPropagation(); const el = ev.target; if (el.tagName !== "TEXTAREA") return; const [i, j] = pos(el), s = RG.S.get(RG.O[i][j].join()), nR = M.length, nC = M[0].length, mod = (ev.metaKey || ev.ctrlKey) && ev.altKey;
+    const op = (fn, fi, fj, atEnd) => { ev.preventDefault(); sync(); fn(); render(fi, fj, atEnd); };
+    if (mod && ev.code === "KeyE") {   // ⌥⌘E = 칸 합치기: 고른 칸들 / 합친 칸이면 풀기 / 아니면 오른쪽 칸과
+      if (sel && (sel[0][0] !== sel[1][0] || sel[0][1] !== sel[1][1])) { const a = Math.min(sel[0][0], sel[1][0]), b = Math.min(sel[0][1], sel[1][1]); let r; op(() => { r = tbMerge(M, a, b, Math.max(sel[0][0], sel[1][0]), Math.max(sel[0][1], sel[1][1])); }, a, b, true); return; }
+      if (s.i1 > s.i0 || s.j1 > s.j0) { op(() => tbSplit(M, i, j), s.i0, s.j0, true); return; }
+      if (s.j1 + 1 < nC) op(() => tbMerge(M, s.i0, s.j0, s.i1, s.j1 + 1), s.i0, s.j0, true); else ev.preventDefault(); return;
+    }
+    if (sel) { sel = null; paintSel(); }
+    if (mod && ev.code === "ArrowDown") { op(() => tbIns(M, false, s.i1 + 1), s.i1 + 1, j); return; }
+    if (mod && ev.code === "ArrowUp") { op(() => tbIns(M, false, s.i0), s.i0, j); return; }
+    if (mod && ev.code === "KeyT") { op(() => tbIns(M, true, s.j1 + 1), i, s.j1 + 1); return; }
+    if (mod && ev.code === "Backspace" && !ev.shiftKey) { ev.preventDefault(); if (nR > 1) op(() => tbDel(M, false, i), Math.min(i, nR - 2), j, true); return; }
+    if (mod && ev.code === "Backspace" && ev.shiftKey) { ev.preventDefault(); if (nC > 1) op(() => tbDel(M, true, j), i, Math.min(j, nC - 2), true); return; }
     if (ev.key === "Escape") { ev.preventDefault(); close(true); return; }
-    if (ev.key === "Tab") { ev.preventDefault(); imeKey(ev, (kk, sh) => { if (sh) { if (j > 0) go(i, j - 1, true); else if (i > 0) go(i - 1, nC - 1, true); } else if (j < nC - 1) go(i, j + 1, true); else if (i < nR - 1) go(i + 1, 0, true); else { addRow(nR); go(nR, 0); } }); return; }
+    if (ev.key === "Tab") { ev.preventDefault(); imeKey(ev, (kk, sh) => { const n = tbNav(M, RG, i, j, sh ? -1 : 1); if (n) go(n[0], n[1], true); else if (!sh) { sync(); tbIns(M, false, nR); render(nR, 0); } }); return; }
     if (ev.key === "Enter" && ev.shiftKey) { setTimeout(fitW); return; }   // Shift+Enter = 칸 안 줄바꿈
-    if (ev.key === "Enter") { ev.preventDefault(); imeKey(ev, (kk, sh) => { if (sh) return; else if (i < C().length - 1) go(i + 1, j, true); else { addRow(C().length); go(C().length - 1, j); } }); return; }
+    if (ev.key === "Enter") { ev.preventDefault(); imeKey(ev, () => { if (s.i1 + 1 < M.length) go(s.i1 + 1, j, true); else { sync(); tbIns(M, false, M.length); render(M.length - 1, j); } }); return; }
     if (ev.isComposing) return;
-    if (ev.key === "ArrowDown" && i < nR - 1 && !el.value.slice(el.selectionEnd).includes("\\n")) { ev.preventDefault(); go(i + 1, j, true); }
-    else if (ev.key === "ArrowUp" && i > 0 && !el.value.slice(0, el.selectionStart).includes("\\n")) { ev.preventDefault(); go(i - 1, j, true); }
-    else if (ev.key === "ArrowLeft" && !ev.shiftKey && el.selectionStart === 0 && el.selectionEnd === 0 && (j > 0 || i > 0)) { ev.preventDefault(); if (j > 0) go(i, j - 1, true); else go(i - 1, nC - 1, true); }
-    else if (ev.key === "ArrowRight" && !ev.shiftKey && el.selectionStart === el.value.length && (j < nC - 1 || i < nR - 1)) { ev.preventDefault(); if (j < nC - 1) go(i, j + 1); else go(i + 1, 0); }
+    if (ev.key === "ArrowDown" && s.i1 + 1 < nR && !el.value.slice(el.selectionEnd).includes("\\n")) { ev.preventDefault(); go(s.i1 + 1, j, true); }
+    else if (ev.key === "ArrowUp" && s.i0 > 0 && !el.value.slice(0, el.selectionStart).includes("\\n")) { ev.preventDefault(); go(s.i0 - 1, j, true); }
+    else if (ev.key === "ArrowLeft" && !ev.shiftKey && el.selectionStart === 0 && el.selectionEnd === 0) { const n = tbNav(M, RG, i, j, -1); if (n) { ev.preventDefault(); go(n[0], n[1], true); } }
+    else if (ev.key === "ArrowRight" && !ev.shiftKey && el.selectionStart === el.value.length) { const n = tbNav(M, RG, i, j, 1); if (n) { ev.preventDefault(); go(n[0], n[1]); } }
   });
-  ["pointerdown", "touchstart"].forEach(n => wrap.addEventListener(n, ev => ev.stopPropagation()));
+  // 칸 고르기: 칸에서 칸으로 끌기, 또는 Shift+누르기 → ⌥⌘E 로 합침
+  const cellAt = (x, y) => { const td = document.elementFromPoint(x, y)?.closest?.("#memotb td"); return td && tb.contains(td) ? pos(td.firstChild) : null; };
+  wrap.addEventListener("pointerdown", ev => { ev.stopPropagation(); const ta = ev.target.closest?.("textarea"); if (!ta) return; const p = pos(ta), cur = document.activeElement;
+    if (ev.shiftKey && cur && cur.tagName === "TEXTAREA" && tb.contains(cur)) { ev.preventDefault(); sel = [pos(cur), p]; paintSel(); return; }
+    if (sel) { sel = null; paintSel(); } dragA = p; });
+  wrap.addEventListener("pointermove", ev => { if (!dragA || !ev.buttons) { dragA = null; return; } const p = cellAt(ev.clientX, ev.clientY); if (p && (p[0] !== dragA[0] || p[1] !== dragA[1])) { sel = [dragA, p]; paintSel(); } });
+  addEventListener("pointerup", () => { dragA = null; });
+  wrap.addEventListener("touchstart", ev => ev.stopPropagation());
   const outside = ev => { if (!wrap.contains(ev.target)) close(true); };
   wrap.addEventListener("focusout", ev => { if (!wrap.contains(ev.relatedTarget)) setTimeout(() => { if (wrap.isConnected && !wrap.contains(document.activeElement)) close(true); }, 0); });
   let fin = false;
   const close = ok => {
     if (fin) return; fin = true; cancelAnimationFrame(raf); removeEventListener("pointerdown", outside, true);
-    const V = C().map(r => r.map(x => x.value.replace(/\\|/g, "｜").trim().split(/\\s*\\n\\s*/).join("<br>"))); wrap.remove(); R.forEach(x => { delete x.edit; }); INK.penAt = Date.now();
+    sync(); let V = M.map(r => r.slice()); wrap.remove(); R.forEach(x => { delete x.edit; }); INK.penAt = Date.now();
     while (V.length && V[V.length - 1].every(c => !c)) V.pop();   // 끝의 빈 행은 버림, 다 비면 표 지우기
-    const out = V.map(r => "| " + r.map(c => c || " ").join(" | ") + " |");
+    V = V.length ? tbNorm(V) : V; const out = V.map(tbStr);
     if (!ok || JSON.stringify(out.map(tbCells)) === JSON.stringify(was.map(tbCells))) { st.draw(); return; }
     const before = st.strokes.slice(), g = s0.g || txGid(), snap = st.strokes.filter(x => x.tx && (x.g === g || R.includes(x))).map(x => [x, x.tx, x.p.slice(), x.g]), lastY = R[R.length - 1].p[1], oldEnd = lastY + tbRowH(was[was.length - 1], s0.w), x0 = s0.p[0], y0 = s0.p[1], nw = [];
     let y = y0;
@@ -2823,9 +2901,9 @@ function tbEdit(st, row, P) {
     inkSave(st); st.draw();
   };
   wrap._close = close;
-  R.forEach(x => { x.edit = true; }); st.box.parentNode.append(wrap); fitW(); place(); st.draw(); loop();
+  R.forEach(x => { x.edit = true; }); st.box.parentNode.append(wrap); render(); place(); st.draw(); loop();
   let ci = 0, cj = 0;   // 누른 칸으로
-  if (P) { const top = x => x.p[1] - (TX_GAP - TX_LH) / 2 * x.w; ci = Math.max(0, R.findLastIndex(x => P[1] >= top(x))); const cw = s0._tb?.cw || []; let x = s0.p[0]; for (cj = 0; cj < cw.length - 1 && P[0] > x + cw[cj]; cj++) x += cw[cj]; }
+  if (P) { const top = x => x.p[1] - (TX_GAP - TX_LH) / 2 * x.w; ci = Math.max(0, R.findLastIndex(x => P[1] >= top(x))); const cw = s0._tb?.Q?.cw || []; let x = s0.p[0]; for (cj = 0; cj < cw.length - 1 && P[0] > x + cw[cj]; cj++) x += cw[cj]; }
   go(ci, cj, true); setTimeout(() => addEventListener("pointerdown", outside, true));
 }
 function lkAt(st, e, pad = 5) { const p = st.at(e), m = pad / st.px(); return st.strokes.filter(s => s.l && !st.hid?.(s) && p[0] > s.p[0] - m && p[0] < s.p[2] + m && p[1] > s.p[1] - m && p[1] < s.p[3] + m).pop(); }
@@ -3918,52 +3996,82 @@ const outTa = document.createElement("div"); outTa.id = "memoouta"; outTa.conten
 const olMake = (bx, d, t) => { const e = document.createElement("div"); e.className = "ol" + (bx ? " bx" : ""); olD(e, d);
   if (!bx && tbRow(t)) { e.classList.add("tb"); e.contentEditable = "false"; tbCells(t).forEach(c => e.append(olCell(c))); return e; }   // 표 행 = 칸이 보이는 줄 (사용자 2026-12-10 "개요에서도")
   e.textContent = t || ""; if (!t) e.append(document.createElement("br")); return e; };
-const olCell = v => { const c = document.createElement("span"); c.className = "tc"; c.contentEditable = "true"; c.textContent = (v || "").replace(/<br\\s*\\/?>/gi, "\\n"); return c; };
-const olTxt = l => l.classList.contains("tb") ? "| " + [...l.children].map(c => c.textContent.replace(/\\u00a0/g, " ").replace(/\\|/g, "｜").trim().split(/\\s*\\n\\s*/).join("<br>") || " ").join(" | ") + " |" : l.textContent;
-// 개요 표: 이어진 표 줄(같은 들여쓰기) = 한 표, 첫 줄 머리줄. 칸 폭은 열마다 가장 긴 글에 맞춤
+const olCell = v => { const c = document.createElement("span"); c.className = "tc"; v = v || ""; if (tbCov(v)) { c.dataset.m = v; c.contentEditable = "false"; return c; } c.contentEditable = "true"; c.textContent = v.replace(/<br\\s*\\/?>/gi, "\\n"); return c; };
+const olTxt = l => l.classList.contains("tb") ? tbStr([...l.children].map(c => c.dataset.m || c.textContent.replace(/ /g, " ").replace(/\\|/g, "｜").trim().split(/\\s*\\n\\s*/).join("<br>"))) : l.textContent;
+// 개요 표: 이어진 표 줄(같은 들여쓰기) = 한 표, 첫 줄 머리줄. 칸 폭은 열마다 가장 긴 글에 맞춤. 합친 칸: 같은 줄의 나머지는 숨기고, 아래 줄은 테두리 없는 빈 칸
 const tbRunOf = l => { const d = l.dataset.d, R = [l]; let a = l; while (a.previousElementSibling?.classList.contains("tb") && a.previousElementSibling.dataset.d === d) { a = a.previousElementSibling; R.unshift(a); } a = l; while (a.nextElementSibling?.classList.contains("tb") && a.nextElementSibling.dataset.d === d) { a = a.nextElementSibling; R.push(a); } return R; };
 const olMg = document.createElement("canvas").getContext("2d");
+let tcSel = null, olDrag = null;   // 개요 표에서 고른 칸 {r: 첫 행 줄, a, b}
 function olFit() {
   const L = [...outTa.children]; let i = 0;
   while (i < L.length) {
     if (!L[i].classList.contains("tb")) { i++; continue; }
     const R = tbRunOf(L[i]); i = L.indexOf(R[R.length - 1]) + 1;
     const nC = Math.max(...R.map(r => r.children.length)); R.forEach((r, k) => { r.classList.toggle("th", !k); while (r.children.length < nC) r.append(olCell("")); });
-    const cs = getComputedStyle(R[0].children[0]), fam = cs.fontSize + " " + cs.fontFamily;
-    for (let j = 0; j < nC; j++) { let m = 0; R.forEach((r, k) => { olMg.font = (k ? "500 " : "700 ") + fam; r.children[j].textContent.split("\\n").forEach(z => { m = Math.max(m, olMg.measureText(z).width); }); }); R.forEach(r => { r.children[j].style.width = Math.ceil(Math.max(m, 24) + 16) + "px"; }); }
+    const M0 = R.map(r => [...r.children].map(c => c.dataset.m || "x")), M = tbNorm(M0);
+    M.forEach((r, y) => r.forEach((v, x) => { if (M0[y][x] !== v) { const c = R[y].children[x]; delete c.dataset.m; c.contentEditable = "true"; } }));   // 잘못된 합침 표시는 보통 칸으로
+    const { O, S } = tbRegs(M), cs = getComputedStyle(R[0].children[0]), fam = cs.fontSize + " " + cs.fontFamily, cw = M[0].map(() => 40);
+    const need = (y, x) => { olMg.font = (y ? "500 " : "700 ") + fam; return Math.ceil(Math.max(24, ...R[y].children[x].textContent.split("\\n").map(z => olMg.measureText(z).width)) + 16); };
+    S.forEach(s => { if (s.j1 === s.j0) cw[s.j0] = Math.max(cw[s.j0], need(s.i0, s.j0)); });
+    S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(s.i0, s.j0); if (n > h) cw[s.j1] += n - h; } });
+    const span = s => { let w = 0; for (let j = s.j0; j <= s.j1; j++) w += cw[j]; return w - (s.j1 - s.j0) + "px"; };
+    R.forEach((r, y) => [...r.children].forEach((c, x) => { const a = O[y][x], s = S.get(a.join()), own = a[0] === y && a[1] === x;
+      c.style.display = ""; c.classList.toggle("nb", y < s.i1); c.classList.toggle("nt", y > s.i0);
+      if (own) c.style.width = span(s); else if (y > s.i0 && x === s.j0) c.style.width = span(s); else c.style.display = "none"; }));
   }
+  olPaint();
 }
+function olPaint() {
+  outTa.querySelectorAll(".tc.sel").forEach(c => c.classList.remove("sel")); if (!tcSel || !tcSel.r.isConnected) { tcSel = null; return; }
+  const R = tbRunOf(tcSel.r), a = Math.min(tcSel.a[0], tcSel.b[0]), c = Math.max(tcSel.a[0], tcSel.b[0]), b = Math.min(tcSel.a[1], tcSel.b[1]), d = Math.max(tcSel.a[1], tcSel.b[1]);
+  for (let y = a; y <= c; y++) for (let x = b; x <= d; x++) R[y]?.children[x]?.classList.add("sel");
+}
+const tcPos = c => { const l = c.parentNode; return [tbRunOf(l).indexOf(l), [...l.children].indexOf(c)]; };
+outTa.addEventListener("pointerdown", ev => {   // 표 칸 고르기: 칸에서 칸으로 끌기, 또는 Shift+누르기 → ⌥⌘E 로 합침
+  const c = ev.target.closest?.(".tc"); if (tcSel) { tcSel = null; olPaint(); } if (!c) return; const cur = tcOf();
+  if (ev.shiftKey && cur && cur.parentNode && tbRunOf(cur.parentNode).includes(c.parentNode)) { ev.preventDefault(); tcSel = { r: tbRunOf(c.parentNode)[0], a: tcPos(cur), b: tcPos(c) }; olPaint(); return; }
+  olDrag = c;
+});
+outTa.addEventListener("pointermove", ev => { if (!olDrag || !ev.buttons) { olDrag = null; return; } const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".tc"); if (c && c !== olDrag && outTa.contains(c) && tbRunOf(olDrag.parentNode).includes(c.parentNode)) { tcSel = { r: tbRunOf(c.parentNode)[0], a: tcPos(olDrag), b: tcPos(c) }; olPaint(); } });
+addEventListener("pointerup", () => { if (olDrag && tcSel) { const c = olDrag; setTimeout(() => tcGo(c, true)); } olDrag = null; });
 const tcOf = () => { const s = getSelection(); let n = s.rangeCount ? s.anchorNode : null; while (n && n !== outTa) { if (n.nodeType === 1 && n.classList.contains("tc")) return n; n = n.parentNode; } return null; };
 const tcGo = (c, end) => { if (!c) return; c.focus({ preventScroll: true }); const r = document.createRange(); r.selectNodeContents(c); r.collapse(!end); const s = getSelection(); s.removeAllRanges(); s.addRange(r); c.scrollIntoView({ block: "nearest" }); };
-const olGo = (l, end) => { if (!l) return; if (l.classList.contains("tb")) return tcGo(end ? l.lastElementChild : l.firstElementChild, end); outTa.focus({ preventScroll: true }); olCaret(l, end); };
+const olGo = (l, end) => { if (!l) return; if (l.classList.contains("tb")) { const E = [...l.children].filter(c => !c.dataset.m); return tcGo(end ? E[E.length - 1] : E[0], end); } outTa.focus({ preventScroll: true }); olCaret(l, end); };
 function tcKey(ev, c) {   // 표 칸 안의 키: 표 창과 같게 + 마지막 빈 행에서 Enter = 표 밖 새 줄
-  const l = c.parentNode, R = tbRunOf(l), i = R.indexOf(l), j = [...l.children].indexOf(c), nC = l.children.length, mod = ev.metaKey || ev.ctrlKey, d = +l.dataset.d || 0;
-  const at = (a, b) => R[a]?.children[b], stop = () => { ev.preventDefault(); ev.stopPropagation(); };
-  const newRow = k => { const nl = olMake(false, d, TB_NEW(nC)); if (k === 0) R[0].before(nl); else R[k - 1].after(nl); return nl; };
+  const l = c.parentNode, R = tbRunOf(l), i = R.indexOf(l), j = [...l.children].indexOf(c), mod = ev.metaKey || ev.ctrlKey, d = +l.dataset.d || 0;
+  const M = tbNorm(R.map(r => tbCells(olTxt(r)))), RG = tbRegs(M), s = RG.S.get(RG.O[i][j].join()), nR = M.length, nC = M[0].length;
+  const at = (a, b) => { const o = RG.O[a]?.[b]; return o ? R[o[0]].children[o[1]] : null; }, stop = () => { ev.preventDefault(); ev.stopPropagation(); };
+  const put = (fi, fj, end) => { const M2 = tbNorm(M), L = M2.map(r => olMake(false, d, tbStr(r))); R[0].before(...L); R.forEach(r => r.remove()); tcSel = null; olFit(); const G = tbRegs(M2), o = G.O[Math.max(0, Math.min(fi, M2.length - 1))][Math.max(0, Math.min(fj, M2[0].length - 1))]; tcGo(L[o[0]].children[o[1]], end); };
   const sl = getSelection(), pre = document.createRange(); pre.selectNodeContents(c); if (sl.rangeCount) pre.setEnd(sl.anchorNode, sl.anchorOffset);
   const off = pre.toString().length, atS = sl.isCollapsed && off === 0, atE = sl.isCollapsed && off === c.textContent.length;
   if (mod && ev.altKey) {
-    if (ev.code === "ArrowDown" || ev.code === "ArrowUp") { stop(); ohPush(false); const nl = newRow(ev.code === "ArrowDown" ? i + 1 : i); olFit(); tcGo(nl.children[j]); return; }
-    if (ev.code === "KeyT") { stop(); ohPush(false); const k = j + 1; R.forEach(r => r.insertBefore(olCell(""), r.children[k] || null)); olFit(); tcGo(l.children[k]); return; }
-    if (ev.code === "Backspace" && ev.shiftKey) { stop(); if (nC > 1) { ohPush(false); R.forEach(r => r.children[j]?.remove()); olFit(); tcGo(l.children[Math.min(j, nC - 2)], true); } return; }
-    if (ev.code === "Backspace") { stop(); ohPush(false); if (R.length > 1) { const to = at(i < R.length - 1 ? i + 1 : i - 1, j); l.remove(); olFit(); tcGo(to, true); } else { const nl = olMake(false, d, ""); l.replaceWith(nl); olGo(nl, true); } return; }
+    if (ev.code === "KeyE") {   // ⌥⌘E = 칸 합치기: 고른 칸들 / 합친 칸이면 풀기 / 아니면 오른쪽 칸과
+      stop(); const q = tcSel && tcSel.r === R[0] ? tcSel : null;
+      if (q && (q.a[0] !== q.b[0] || q.a[1] !== q.b[1])) { ohPush(false); const r = tbMerge(M, Math.min(q.a[0], q.b[0]), Math.min(q.a[1], q.b[1]), Math.max(q.a[0], q.b[0]), Math.max(q.a[1], q.b[1])); put(r[0], r[1], true); return; }
+      if (s.i1 > s.i0 || s.j1 > s.j0) { ohPush(false); tbSplit(M, i, j); put(s.i0, s.j0, true); return; }
+      if (s.j1 + 1 < nC) { ohPush(false); tbMerge(M, s.i0, s.j0, s.i1, s.j1 + 1); put(s.i0, s.j0, true); } return;
+    }
+    if (ev.code === "ArrowDown" || ev.code === "ArrowUp") { stop(); ohPush(false); const k = ev.code === "ArrowDown" ? s.i1 + 1 : s.i0; tbIns(M, false, k); put(k, j); return; }
+    if (ev.code === "KeyT") { stop(); ohPush(false); tbIns(M, true, s.j1 + 1); put(i, s.j1 + 1); return; }
+    if (ev.code === "Backspace" && ev.shiftKey) { stop(); if (nC > 1) { ohPush(false); tbDel(M, true, j); put(i, Math.min(j, nC - 2), true); } return; }
+    if (ev.code === "Backspace") { stop(); ohPush(false); if (nR > 1) { tbDel(M, false, i); put(Math.min(i, nR - 2), j, true); } else { const nl = olMake(false, d, ""); l.replaceWith(nl); olGo(nl, true); } return; }
   }
-  if (mod && (ev.code === "KeyB" || ev.code === "KeyT")) { stop(); return; }
-  if (ev.key === "Tab") { stop(); imeKey(ev, (k, sh) => { if (sh) { if (j > 0) tcGo(at(i, j - 1), true); else if (i > 0) tcGo(at(i - 1, nC - 1), true); } else if (j < nC - 1) tcGo(at(i, j + 1), true); else if (i < R.length - 1) tcGo(at(i + 1, 0), true); else { ohPush(false); const nl = newRow(R.length); olFit(); tcGo(nl.children[0]); } }); return; }
+  if (tcSel && !ev.isComposing && !["Shift", "Meta", "Control", "Alt"].includes(ev.key)) { tcSel = null; olPaint(); }
+  if (mod && (ev.code === "KeyB" || ev.code === "KeyT" || ev.code === "KeyE")) { stop(); return; }
+  if (ev.key === "Tab") { stop(); imeKey(ev, (k, sh) => { const n = tbNav(M, RG, i, j, sh ? -1 : 1); if (n) tcGo(R[n[0]].children[n[1]], true); else if (!sh) { ohPush(false); tbIns(M, false, nR); put(nR, 0); } }); return; }
   if (ev.key === "Enter" && !mod && ev.shiftKey) { stop(); if (ev.isComposing) return; ohPush(false); const r2 = sl.getRangeAt(0); r2.deleteContents(); const v = c.textContent, o2 = (() => { const q = document.createRange(); q.selectNodeContents(c); q.setEnd(r2.startContainer, r2.startOffset); return q.toString().length; })(), tail = v.slice(o2);
     c.textContent = v.slice(0, o2) + "\\n" + (tail || "\\n"); const r3 = document.createRange(); r3.setStart(c.firstChild, o2 + 1); r3.collapse(true); sl.removeAllRanges(); sl.addRange(r3); olFit(); return; }   // Shift+Enter = 칸 안 줄바꿈 (끝이면 빈 줄이 보이게 하나 더)
-  if (ev.key === "Enter" && !mod) { stop(); imeKey(ev, (k, sh) => {
-    if (sh) return;
-    if (i < R.length - 1) { tcGo(at(i + 1, j), true); return; }
-    ohPush(false); if (R.length > 1 && [...l.children].every(x => !x.textContent.trim())) { const nl = olMake(false, d, ""); l.replaceWith(nl); olFit(); olGo(nl, true); }
-    else { const nl = newRow(R.length); olFit(); tcGo(nl.children[j]); } }); return; }
+  if (ev.key === "Enter" && !mod) { stop(); imeKey(ev, () => {
+    if (s.i1 + 1 < nR) { tcGo(at(s.i1 + 1, j), true); return; }
+    ohPush(false); if (nR > 1 && i === nR - 1 && M[i].every(x => !x)) { const nl = olMake(false, d, ""); l.replaceWith(nl); olFit(); olGo(nl, true); }
+    else { tbIns(M, false, nR); put(nR, j); } }); return; }
   if (ev.isComposing || mod || ev.altKey || ev.shiftKey) return;
   if (ev.key === "ArrowDown" && c.textContent.slice(off).includes("\\n")) return;
   if (ev.key === "ArrowUp" && c.textContent.slice(0, off).includes("\\n")) return;
-  if (ev.key === "ArrowDown") { stop(); if (i < R.length - 1) tcGo(at(i + 1, j), true); else olGo(R[R.length - 1].nextElementSibling, false); }
-  else if (ev.key === "ArrowUp") { stop(); if (i > 0) tcGo(at(i - 1, j), true); else olGo(R[0].previousElementSibling, true); }
-  else if (ev.key === "ArrowLeft" && atS) { stop(); if (j > 0) tcGo(at(i, j - 1), true); else if (i > 0) tcGo(at(i - 1, nC - 1), true); else olGo(R[0].previousElementSibling, true); }
-  else if (ev.key === "ArrowRight" && atE) { stop(); if (j < nC - 1) tcGo(at(i, j + 1)); else if (i < R.length - 1) tcGo(at(i + 1, 0)); else olGo(R[R.length - 1].nextElementSibling, false); }
+  if (ev.key === "ArrowDown") { stop(); if (s.i1 + 1 < nR) tcGo(at(s.i1 + 1, j), true); else olGo(R[R.length - 1].nextElementSibling, false); }
+  else if (ev.key === "ArrowUp") { stop(); if (s.i0 > 0) tcGo(at(s.i0 - 1, j), true); else olGo(R[0].previousElementSibling, true); }
+  else if (ev.key === "ArrowLeft" && atS) { stop(); const n = tbNav(M, RG, i, j, -1); if (n) tcGo(R[n[0]].children[n[1]], true); else olGo(R[0].previousElementSibling, true); }
+  else if (ev.key === "ArrowRight" && atE) { stop(); const n = tbNav(M, RG, i, j, 1); if (n) tcGo(R[n[0]].children[n[1]]); else olGo(R[R.length - 1].nextElementSibling, false); }
   else if ((ev.key === "Backspace" && atS) || (ev.key === "Delete" && atE)) stop();   // 칸 끝에서 지우기가 칸·줄을 없애지 않게
 }
 const olD = (e, d) => { e.dataset.d = Math.max(0, d); e.style.setProperty("--d", Math.max(0, d)); };
@@ -4592,7 +4700,11 @@ function memoMake(sub, q) {
     if (!q) {   // 표: 같은 묶음에서 이어진 | 행들의 칸 폭을 맞춤
       const T = new Map(); st.strokes.forEach(s => { if (!s.tx) return; if (!tbRow(s.tx)) { if (s._tb) delete s._tb; return; } const key = s.g || s; if (!T.has(key)) T.set(key, []); T.get(key).push(s); });
       T.forEach(R => { R.sort((a, b) => a.p[1] - b.p[1]); const runs = []; R.forEach(s => { const r = runs[runs.length - 1], l = r && r[r.length - 1]; if (l && tbNext(l, s)) r.push(s); else runs.push([s]); });
-        runs.forEach(r => { const cw = []; r.forEach(s => tbCells(s.tx).forEach((c, i) => { cw[i] = Math.max(cw[i] || 0, (Math.max(...tbLines(c).map(txMeas)) + 0.8) * s.w, 2 * s.w); })); for (let i = 0; i < cw.length; i++) cw[i] = cw[i] || s0w(r); r.forEach((s, i) => { s._tb = { cw, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 1e-9) { s.p[2] = nw; s.b = null; } }); }); });
+        runs.forEach(r => { const M = tbNorm(r.map(s => tbCells(s.tx))), { O, S } = tbRegs(M), w0 = r[0].w, cw = M[0].map(() => 2 * w0), need = c => (Math.max(...tbLines(c).map(txMeas)) + 0.8) * w0;
+          S.forEach(s => { if (s.j1 === s.j0) cw[s.j0] = Math.max(cw[s.j0], need(M[s.i0][s.j0])); });
+          S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(M[s.i0][s.j0]); if (n > h) cw[s.j1] += n - h; } });
+          const Q = { cw, M, O, S, rows: r };
+          r.forEach((s, i) => { s._tb = { Q, i, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 1e-9) { s.p[2] = nw; s.b = null; } }); }); });
     }
     st.strokes.forEach(s => { if (hid(s)) return; if (s.l && !out(s)) lkDraw(g, s, st); if (s.tx && !out(s)) txDraw(g, s, st); });
     st.strokes.forEach(s => {
