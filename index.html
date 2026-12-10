@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796881975338">
+<meta name="hito-build" content="1796883203430">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4358,7 +4358,9 @@ function memoMake(sub, q) {
   const inR = (b, x, y) => x > b.p[0] && x < b.p[2] && y > b.p[1] && y < b.p[3];
   const boxes = () => { if (BLv !== layV) { BL = st.strokes.filter(s => s.bx); BM = {}; BL.forEach(b => { BM[b.bx] = b; }); BLv = layV; } return BL; };
   const holder = (B, x, y, A) => { let o = null; for (const b of B) if (inR(b, x, y) && area(b) > A && (!o || area(b) < area(o))) o = b; return o; };
-  const own = s => { if (s._v !== layV) { const [x, y] = ctr(s); s._o = holder(boxes(), x, y, s.bx ? area(s) : 0); s._v = layV; } return s._o; };
+  let GA = {}, GAv = 0;   // 글 묶음(g)의 맨 위 줄: 묶음 전체가 그 줄이 든 박스 것 (사용자 2026-12-10 "표 찢어졌잖아": 박스 아래로 넘친 표 행이 윗 박스 글로 가던 것)
+  const gAnc = s => { if (!s.tx || !s.g) return s; if (GAv !== layV) { GA = {}; st.strokes.forEach(x => { if (!x.tx || !x.g) return; const a = GA[x.g]; if (!a || x.p[1] < a.p[1] - 1e-9 || (Math.abs(x.p[1] - a.p[1]) < 1e-9 && x.p[0] < a.p[0])) GA[x.g] = x; }); GAv = layV; } return GA[s.g] && st.strokes.includes(GA[s.g]) ? GA[s.g] : s; };
+  const own = s => { if (s._v !== layV) { const [x, y] = ctr(gAnc(s)); s._o = holder(boxes(), x, y, s.bx ? area(s) : 0); s._v = layV; } return s._o; };
   const hid = st.hid = s => { if (q || s.ed) return false; if (s.bx) return s._m === "hid"; const o = own(s); return !!o && o._m !== "open"; };
   let tdep = [];   // 단계별 제목 글씨 (노트 좌표): 그 단계 박스 높이 가운데 값의 제목 줄 × 0.55 → 박스 크기가 달라도 같은 단계 제목은 같은 크기 (사용자 2026-12-09)
   const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
@@ -4454,7 +4456,7 @@ function memoMake(sub, q) {
     st.strokes.forEach(s => { if (s.ed || !s.p || s.p.length < 2) return; if (!s.b) bounds(s); R = Math.max(R, s.b[2]); D = Math.max(D, s.b[3]); });
     PLi = R ? R + 1.5 : 0; PHi = D ? D + 1.5 : 0;
   }
-  const contentsOf = b => { const A = area(b); return st.strokes.filter(s => s !== b && !s.ed && inR(b, ...ctr(s)) && (!s.bx || area(s) < A)); };
+  const contentsOf = b => { const A = area(b); return st.strokes.filter(s => s !== b && !s.ed && inR(b, ...ctr(gAnc(s))) && (!s.bx || area(s) < A)); };
   function growTo(a, R, D, rec, g) {   // a 를 오른쪽 R·아래 D 까지 늘림. 같은 단계에서 오른쪽·아래에 있던 박스(안에 든 것까지)는 그만큼 밀어냄. 바깥 박스도 모자라면 이어서
     const o = a.p.slice(), dx = Math.max(0, R - o[2]), dy = Math.max(0, D - o[3]); if (dx < 1e-9 && dy < 1e-9) return;
     const par = own(a), push = [];
