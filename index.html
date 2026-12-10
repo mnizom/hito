@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796889321820">
+<meta name="hito-build" content="1796889773023">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4414,7 +4414,7 @@ function memoMake(sub, q) {
   const own = s => { if (s._v !== layV) { const [x, y] = ctr(gAnc(s)); s._o = holder(boxes(), x, y, s.bx ? area(s) : 0); s._v = layV; } return s._o; };
   const hid = st.hid = s => { if (q || s.ed) return false; if (s.bx) return s._m === "hid"; const o = own(s); return !!o && o._m !== "open"; };
   let tdep = [];   // 단계별 제목 글씨 (노트 좌표): 그 단계 박스 높이 가운데 값의 제목 줄 × 0.55 → 박스 크기가 달라도 같은 단계 제목은 같은 크기 (사용자 2026-12-09)
-  const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = o && o._m !== "open" ? "hid" : (b.p[2] - b.p[0]) * k < BX_W || (b.p[3] - b.p[1]) * k < BX_H ? "title" : "open"; }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
+  const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = "open"; /* 멀리서도 제목만 보이게 접지 않음, 안의 것도 같이 작아짐 (사용자 2026-12-10 "전체뷰에서 제목만 보이는 거 하지 말고") */ }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
   const boxAt = (x, y) => { let o = null; for (const b of boxes()) if (b._m && b._m !== "hid" && inR(b, x, y) && (!o || area(b) < area(o))) o = b; return o; };
   const BOX_R = 1.6, BANDF = 0.1, PADF = 0.04;   // 카드 모양 고정 (사용자 2026-12-08 "박스 크기와 모양을 고정, 안의 내용은 그 비율에서 확대축소"): 가로/세로 = BOX_R (2026-12-10 사용자 "화면 비율" → 16:10, 황금비 1.618 과 거의 같음, 새 박스만), 제목 줄 = 높이의 10%, 안쪽 여백 = 폭의 4%
   const bandH = b => (b.p[3] - b.p[1]) * BANDF;
@@ -4443,8 +4443,9 @@ function memoMake(sub, q) {
       if (b._m === "hid") return; const [x, y, bw, bh] = scr(b, k); if (x > w || y > h || x + bw < 0 || y + bh < 0) return;
       g.lineWidth = b === hl ? 3 : 1; g.strokeStyle = b === hl ? "#ef8a1f" : line; g.globalAlpha = b === hl ? 1 : 0.35; rr(g, x, y, bw, bh, Math.min(10, bw * 0.06, bh * 0.06)); g.stroke(); g.globalAlpha = 1;   /* 테두리 연하게 (사용자 2026-12-09) */
       if (!b.t || bw < 24) return; g.fillStyle = ink;
-      const fd = (tdep[b._d] || tdep[tdep.length - 1] || 0.1) * k;   // 이 단계 제목 글씨 (화면 px)
-      g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip();   // 넘치면 박스 안에서 잘림 (글씨는 안 줄임)
+      const fd = bandH(b) * k * 0.55; if (fd < 1.5) return;   // 제목 글씨 = 박스 크기에 고정 (제목 줄의 55%), 줌아웃하면 그대로 작아짐 (사용자 2026-12-10)
+      g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip();
+      if (b._m === "open") { const f = fd; g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; g.fillText(b.t, x + f * 0.6, y + f * 0.97); g.restore(); return; }
       if (b._m === "open") { const f0 = Math.min(22, fd), f = Math.max(9, f0); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "left"; if (f0 < 9) { g.strokeStyle = css.getPropertyValue("--surface"); g.lineWidth = 3; g.lineJoin = "round"; g.strokeText(b.t, x + f * 0.6, y + f * 0.97); } g.fillText(b.t, x + f * 0.6, y + f * 0.97); g.restore(); return; }   // 9px 아래면 9px + 흰 테두리
       const f = Math.max(9, Math.min(22, fd)); g.font = "700 " + f + "px " + MEMO_F; g.textAlign = "center";   // 접힌 박스: 같은 단계 같은 크기, 박스 폭에서 줄바꿈
       const L = [""]; [...b.t].forEach(ch => { const c = L[L.length - 1]; if (c && g.measureText(c + ch).width > bw * 0.9) L.push(ch.trim() ? ch : ""); else L[L.length - 1] = c + ch; });
