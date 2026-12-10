@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796883203430">
+<meta name="hito-build" content="1796883627428">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2779,7 +2779,7 @@ function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면
     if (G.length) { const ob = Math.max(...was.map(z => z.p[3])), nb = Math.max(...[s].concat(add).map(x => x.p[3])), dy = nb - ob;
       if (Math.abs(dy) > 1e-9) st.strokes.forEach(x => { if (x.tx && x.g === gid && x !== s && !add.includes(x) && !G.includes(x) && x.p[1] >= ob - 1e-9) { moved.push([x, x.p.slice()]); x.p = x.p.map((v, i) => i % 2 ? v + dy : v); selTouch(x); } }); }
     INK.hist.push({ st, undo: () => { add.concat(old ? [] : [s]).forEach(x => { const i = st.strokes.indexOf(x); if (i >= 0) st.strokes.splice(i, 1); }); back(); moved.forEach(([x, p]) => { x.p = p; selTouch(x); }); } });
-    inkSave(st); st.draw();
+    inkSave(st); st.draw(); st.fitText?.([s, ...add]);
   };
   st._tbIns = () => {   // ⌥⌘T: 커서 줄 아래(빈 줄이면 그 자리)에 2×2 표, 첫 칸으로
     const v = ta.value, c = ta.selectionStart, [a, , line] = lineAt(c), z = a + line.length, rows = "| \\u2063 |   |\\n" + TB_NEW();
@@ -2898,7 +2898,7 @@ function tbEdit(st, row, P) {
     const dy = out.length ? y - oldEnd : y0 - oldEnd;   // 행이 늘거나 줄면 같은 묶음의 아래 글을 밀고 당김
     if (Math.abs(dy) > 1e-9) st.strokes.forEach(x => { if (x.tx && x.g === g && !R.includes(x) && !nw.includes(x) && x.p[1] > lastY + 1e-9) { x.p = x.p.map((v, i) => i % 2 ? v + dy : v); selTouch(x); } });
     INK.hist.push({ st, undo: () => { st.strokes.splice(0, st.strokes.length, ...before); snap.forEach(([x, t, p, gg]) => { x.tx = t; x.p = p; if (gg) x.g = gg; else delete x.g; selTouch(x); }); } });
-    inkSave(st); st.draw();
+    inkSave(st); st.draw(); st.fitText?.(out.length ? R.slice(0, out.length).concat(nw) : []);
   };
   wrap._close = close;
   R.forEach(x => { x.edit = true; }); st.box.parentNode.append(wrap); render(); place(); st.draw(); loop();
@@ -4457,15 +4457,37 @@ function memoMake(sub, q) {
     PLi = R ? R + 1.5 : 0; PHi = D ? D + 1.5 : 0;
   }
   const contentsOf = b => { const A = area(b); return st.strokes.filter(s => s !== b && !s.ed && inR(b, ...ctr(gAnc(s))) && (!s.bx || area(s) < A)); };
-  function growTo(a, R, D, rec, g) {   // a 를 오른쪽 R·아래 D 까지 늘림. 같은 단계에서 오른쪽·아래에 있던 박스(안에 든 것까지)는 그만큼 밀어냄. 바깥 박스도 모자라면 이어서
-    const o = a.p.slice(), dx = Math.max(0, R - o[2]), dy = Math.max(0, D - o[3]); if (dx < 1e-9 && dy < 1e-9) return;
-    const par = own(a), push = [];
-    boxes().forEach(x => { if (x === a || own(x) !== par) return; const right = dx > 0 && x.p[0] >= o[2] - 1e-6 && x.p[1] < o[3] + dy && x.p[3] > o[1], below = dy > 0 && x.p[1] >= o[3] - 1e-6 && x.p[0] < o[2] + dx && x.p[2] > o[0]; if (right || below) push.push([x, right ? dx : 0, below ? dy : 0, contentsOf(x)]); });
-    const mark = s => { if (!rec.some(r => r[0] === s)) rec.push([s, s.p.slice()]); };
-    mark(a); a.p = [o[0], o[1], o[2] + dx, o[3] + dy]; selTouch(a);
+  function growTo(a, R, D, rec, g, skip, O) {   // a 를 오른쪽 R·아래 D 가 들어가게 16:10 그대로 키움 (사용자 2026-12-10 "넘치면 박스 키우기, 표도 똑같이 텍스트"). 같은 단계에서 오른쪽·아래에 있던 박스(안에 든 것까지)·글·필기는 그만큼 밀어냄. 바깥 박스도 모자라면 이어서
+    const o = a.p.slice(); { const w = Math.max(o[2] - o[0], R - o[0], (D - o[1]) * BOX_R); R = o[0] + w; D = o[1] + w / BOX_R; }
+    const dx = Math.max(0, R - o[2]), dy = Math.max(0, D - o[3]); if (dx < 1e-9 && dy < 1e-9) return;
+    const ow = x => O ? (O.get(x) ?? null) : own(x), par = ow(a), push = [], mine = new Set(contentsOf(a)), done = new Set();   // O = 키우기 전 소속 (키우는 동안 안쪽 박스가 잠깐 바깥보다 커져도 소속이 안 바뀌게)
+    if (skip) skip.forEach(x => mine.add(x));   // 안쪽 박스가 이미 밀어낸 것(잠깐 이 박스 밖에 있음)은 내 것
+    st.strokes.forEach(x => {
+      if (x === a || x.ed || mine.has(x) || done.has(x) || ow(x) !== par) return;
+      const G = x.bx ? [x] : x.tx && x.g ? st.strokes.filter(y => y.tx && y.g === x.g) : [x]; G.forEach(y => done.add(y));
+      const q = x.bx ? x.p : (() => { let r = [Infinity, Infinity, -Infinity, -Infinity]; G.forEach(y => { if (!y.b) bounds(y); r = [Math.min(r[0], y.b[0]), Math.min(r[1], y.b[1]), Math.max(r[2], y.b[2]), Math.max(r[3], y.b[3])]; }); return r; })();
+      const right = dx > 0 && q[0] >= o[2] - 1e-6 && q[1] < o[3] + dy && q[3] > o[1], below = dy > 0 && q[1] >= o[3] - 1e-6 && q[0] < o[2] + dx && q[2] > o[0];
+      if (right || below) push.push([x, right ? dx : 0, below ? dy : 0, x.bx ? contentsOf(x) : G.filter(y => y !== x), q]);
+    });
+    const mark = s => { if (!rec.some(r => r[0] === s)) rec.push([s, s.p.slice(), s.w, s.ww, s.sc]); };
+    mark(a); a.p = [o[0], o[1], o[0] + (R - o[0]), o[1] + (D - o[1])]; selTouch(a);
     push.forEach(([x, ex, ey, inside]) => [x, ...inside].forEach(s => { mark(s); s.p = s.p.map((v, i) => v + (i % 2 ? ey : ex)); selTouch(s); }));
-    if (par) { let r = a.p[2], d = a.p[3]; push.forEach(([x]) => { r = Math.max(r, x.p[2]); d = Math.max(d, x.p[3]); }); growTo(par, r + g, d + g, rec, g); }
+    layV++;
+    if (par) { let r = a.p[2], d = a.p[3]; push.forEach(([x, ex, ey, , q]) => { r = Math.max(r, q[2] + ex); d = Math.max(d, q[3] + ey); }); const sk = new Set([a, ...mine]); push.forEach(([x, , , inside]) => { sk.add(x); inside.forEach(y => sk.add(y)); }); growTo(par, r + g, d + g, rec, g, sk, O); }
   }
+  function fitBox(b, rec) {   // 안의 것(글·표·필기·박스)이 테두리 밖으로 넘치면 키움
+    if (!b || !st.strokes.includes(b)) return; layV++;
+    const C = contentsOf(b); if (!C.length) return; let r = -Infinity, d = -Infinity;
+    C.forEach(s => { if (!s.b) bounds(s); const q = s.bx ? s.p : s.b; r = Math.max(r, q[2]); d = Math.max(d, q[3]); });
+    const pad = (b.p[2] - b.p[0]) * PADF; if (r + pad <= b.p[2] + 1e-9 && d + pad <= b.p[3] + 1e-9) return;
+    layV++; const O = new Map(st.strokes.map(x => [x, own(x)])); growTo(b, r + pad, d + pad, rec, pad, null, O); layV++;
+  }
+  st.fitText = items => {   // 글·표를 고친 뒤: 그 글이 든 박스가 모자라면 키움. 되돌리기는 고친 것과 한 번에 (마지막 기록에 붙임)
+    if (q) return; draw(); const rec = [], B = new Set(items.filter(x => st.strokes.includes(x)).map(x => own(x)).filter(Boolean));
+    B.forEach(b => fitBox(b, rec)); if (!rec.length) return;
+    const h = INK.hist[INK.hist.length - 1], u = undoRec(rec); if (h && h.st === st && h.undo) { const o = h.undo; h.undo = () => { u(); o(); }; } else INK.hist.push({ st, undo: u });
+    st.save(); draw();
+  };
   // 정렬 없음 (사용자 2026-12-09 "정렬을 없애자, 새 박스는 상위 박스 안의 빈공간에 기본 비율로 (작더라도)"): 다른 박스는 안 움직임. 빈 곳 = 상위 박스 안(제목 줄 아래·여백 안)에서 박스·글·필기와 안 겹치는 곳, 왼쪽 위부터
   function findSpot(par, w0, skip) {
     const k = S(), R = BOX_R; let x0, y0, x1, y1, occ;
@@ -4618,7 +4640,7 @@ function memoMake(sub, q) {
         const par = p || null;
         if (newB.has(b)) { const [x, y, w] = findSpot(par, sizeFor(par), new Set([b])); b.p = [x, y, x + w, y + w / BOX_R]; selTouch(b); layV++; }
         else if ((parOld.get(b) || null) !== par) { const inside = contentsOf(b), G = new Set([b, ...inside]), w0 = b.p[2] - b.p[0], [x, y, w] = findSpot(par, w0, G); moveGroup(b, x, y, w / w0, rec, inside); layV++; }
-        const it = itemOf.get(b); if (it && it.textsChanged) { writeTexts(it); layV++; }   // 위에서부터: 이 박스의 글을 먼저 쓰고 → 하위 새 박스는 그 글을 피해 빈 곳에
+        const it = itemOf.get(b); if (it && it.textsChanged) { writeTexts(it); layV++; draw(); fitBox(b, rec); }   // 위에서부터: 이 박스의 글을 먼저 쓰고 → 하위 새 박스는 그 글을 피해 빈 곳에
         walk(b);
       });
       walk(null);
@@ -4795,6 +4817,7 @@ function memoMake(sub, q) {
       if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, b)]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
     st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; layV++; extent(); draw(); st.onLoad();
+    if (!q) setTimeout(() => { const rec = []; boxes().slice().sort((a, b) => area(a) - area(b)).forEach(b => fitBox(b, rec)); if (rec.length) { st.save(); draw(); } }, 300);   // 열 때: 안의 것이 넘친 박스는 키움 (예전에 넘친 것, 2026-12-10)
     if (!q) stateSafe("머리말바_" + sub).then(v => {   // 한 번만: 그동안 "- " 로 쳐서 • 로 바뀌어 있던 줄을 다시 줄표로 (사용자 2026-12-07 "지금까지 쓴 것도 바로")
       if (v && v.done) return; let n = 0;
       st.strokes.forEach(x => { if (x.tx && x.tx.startsWith("• ")) { x.tx = "- " + x.tx.slice(2); txSize(x); selTouch(x); n++; } });
