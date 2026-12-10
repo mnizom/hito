@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796889148912">
+<meta name="hito-build" content="1796889321820">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2221,6 +2221,8 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memocard { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
 #memocard[hidden] { display: none; } #memocard button { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } #memocard button:hover { background: var(--surface-2); }
 #memocard svg { width: 18px; height: 18px; } #memocard span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#memosave { position: absolute; right: 186px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); z-index: 4; }
+#memosave svg { width: 16px; height: 16px; } #memosave .b { display: none; } #memosave[data-s="ok"] { background: #1f9d55; color: #fff; } #memosave[data-s="ok"] .a { display: none; } #memosave[data-s="ok"] .b { display: inline; } #memosave[data-s="busy"] { opacity: .5; } #memosave[data-s="bad"] { background: #e5383b; color: #fff; }
 #memooutT { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
 #memooutT svg { width: 16px; height: 16px; } #memooutT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #memoout { position: absolute; left: 10px; top: 10px; z-index: 3; width: min(300px, 50%); max-height: calc(100% - 70px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--hair); }
@@ -3985,6 +3987,29 @@ memoCardT.onclick = () => memoNow?.cardMode?.(!memoNow.cardOn);
 const memoOutT = document.createElement("button"); memoOutT.id = "memooutT"; memoOutT.setAttribute("aria-label", "박스 개요"); memoOutT.setAttribute("aria-pressed", "false");
 memoOutT.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 6h16M8 12h12M12 18h8\\"/></svg>";
 const memoOut = document.createElement("div"); memoOut.id = "memoout"; memoOut.hidden = true;
+// 저장 버튼·Cmd+S (사용자 2026-12-10 "저장 버튼, 저장이 너무 불안정"): 열린 글·표 창 끝내기 + 개요에서 고친 것을 바로 노트에 + 서버로 바로 올리기. 다 올라가면 ✓, 못 올리면 빨강 (기기에는 남아 있고 나중에 다시 올림)
+const memoSave = document.createElement("button"); memoSave.id = "memosave"; memoSave.setAttribute("aria-label", "저장");
+memoSave.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path class=\\"a\\" d=\\"M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6\\"/><path class=\\"b\\" d=\\"M5 12.500 10 17.500 19 7\\"/></svg>";
+function outSaveNow() {   // 개요를 쓰는 중에도 바로 반영하고, 커서는 같은 줄·같은 자리로
+  const sel = getSelection(); let pos = null;
+  if (sel.rangeCount && outTa.contains(sel.anchorNode)) { const l = olOf(sel.anchorNode); if (l) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); pos = [[...outTa.children].indexOf(l), r.toString().length]; } }
+  const sc = outTa.scrollTop; outSync(); outDraw(true); outTa.scrollTop = sc;
+  if (pos) { const l = outTa.children[Math.min(pos[0], outTa.children.length - 1)]; if (l) { if (l.classList.contains("tb")) tcGo(l.firstElementChild, true); else { outTa.focus({ preventScroll: true }); const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT); let n, left = pos[1]; const r = document.createRange(); r.selectNodeContents(l); r.collapse(false); while ((n = w.nextNode())) { if (left <= n.data.length) { r.setStart(n, left); r.collapse(true); break; } left -= n.data.length; } sel.removeAllRanges(); sel.addRange(r); } } }
+}
+async function noteSaveNow() {
+  if (memoSave.dataset.s === "busy") return; memoSave.dataset.s = "busy"; clearTimeout(memoSave._t);
+  try {
+    document.getElementById("memotb")?._close?.(true); document.getElementById("memotext")?.blur(); document.getElementById("memoname")?.blur();
+    if (memoNow && outSt === memoNow && outText !== null && !memoOut.hidden && JSON.stringify(outRead()) !== outText) outSaveNow();
+    memoNow?.save?.();
+    await Promise.all(tb.kick?.() || []);
+    memoSave.dataset.s = tb.unsent && tb.unsent(-1) ? "bad" : "ok";
+  } catch { memoSave.dataset.s = "bad"; }
+  if (memoSave.dataset.s === "ok") memoSave._t = setTimeout(() => { delete memoSave.dataset.s; }, 1600);
+}
+memoSave.onclick = () => noteSaveNow();
+memoSave.addEventListener("pointerdown", ev => ev.preventDefault());   // 누를 때 개요·글 창에서 커서를 안 뺏음
+addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === "KeyS" && memoNow) { e.preventDefault(); noteSaveNow(); } }, true);
 function imeKey(ev, run) {   // 한글 조합 중 Enter·Tab 을 한 번만 (사용자 2026-12-08 "엔터 치면 두칸"): 크롬은 조합 중 키 뒤에 같은 키가 한 번 더 옴 → 그걸로 처리, 안 오면(사파리 등) 조합이 끝난 뒤 처리
   const t = ev.target, k = ev.key, sh = ev.shiftKey;
   if (ev.isComposing) { const p = t._ime = { k, sh }; t.addEventListener("compositionend", () => setTimeout(() => { if (t._ime === p) { t._ime = null; run(k, sh); } }, 60), { once: true }); return; }
@@ -4105,8 +4130,8 @@ outTa.addEventListener("beforeinput", ev => { if (ev.inputType === "historyUndo"
 function outRead() {   // 줄 → [{bx, d, t}] (글 줄은 앞 빈칸 그대로)
   return olLines().map(l => ({ bx: l.classList.contains("bx"), d: +l.dataset.d || 0, t: olTxt(l).replace(/\\u00a0/g, " ").replace(/\\s+$/, "") }));
 }
-function outDraw() {
-  if (memoOut.hidden || !memoNow?.outlineFull || outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
+function outDraw(force) {
+  if (memoOut.hidden || !memoNow?.outlineFull || !force && outTa.contains(document.activeElement) && document.activeElement !== document.body) return;
   const rows = memoNow.outlineFull(); outSt = memoNow; outOld = rows.map(r => ({ ...r, t: r.b.t || "" })); outTa.textContent = "";
   rows.forEach(r => { const bl = olMake(true, r.d, r.b.t || ""); bl.dataset.b = r.b.bx; if (OF.has(r.b.bx)) bl.classList.add("fd"); outTa.append(bl); r.texts.forEach(t => { const n = /^ */.exec(t)[0].length, lv = Math.floor(n / 4); outTa.append(olMake(false, r.d + 1 + lv, t.slice(lv * 4))); }); });   // 글 앞 빈칸 4개 = 개요 한 단계
   outNorm(); olFit(); olFold(); outText = JSON.stringify(outRead()); ohReset();
@@ -4279,7 +4304,7 @@ function setMemo(sub) {
   if (document.activeElement === outTa) outSync(); outText = null; selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoCardT, memoCard, memoFull, memoFit);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자") */ outDraw(); cardUI(); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoOut, memoOutT, memoCardT, memoCard, memoFull, memoFit, memoSave);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자") */ outDraw(); cardUI(); memoNow.draw();
 }
 memoFit.onclick = () => { if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
@@ -5370,7 +5395,7 @@ function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 
       inkGet: async (sub, key) => (await safe.read(inkK(inkDoc(sub, key))))?.s || null,   // 없으면 null, 읽기 실패는 오류 그대로
       inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
       choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data() || null),
-      unsent: () => safe.unsent(), kick: () => safe.flush(),
+      unsent: ms => safe.unsent(ms), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
       // 말한 내용을 카드 정답과 견주어 빈칸마다 O / △ / X / - (말 안 함) + 짚을 점
