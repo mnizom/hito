@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796880481024">
+<meta name="hito-build" content="1796881763833">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4144,15 +4144,46 @@ outTa.addEventListener("dblclick", () => {   // 줄을 두 번 누르면 그 박
   const it = outOld[c]; if (it?.b) memoNow?.goBox(it.b);
 });
 outTa.addEventListener("input", () => { outNorm(); if (tcOf()) olFit(); });
-outTa.addEventListener("paste", ev => {   // 붙여넣기: 줄마다 지금 줄과 같은 종류, 앞 Tab·빈칸 둘 = 한 단계 더
-  ev.preventDefault(); const txt = (ev.clipboardData || window.clipboardData).getData("text/plain"); if (!txt) return; ohPush(false);
-  if (tcOf()) { document.execCommand("insertText", false, txt.replace(/\\s*\\n\\s*/g, " ").trim()); olFit(); return; }   // 표 칸에는 한 줄로
-  const cur = olPick()[0] || outTa.lastElementChild, bx = cur.classList.contains("bx"), d0 = +cur.dataset.d || 0; let at = cur;
-  const rows = txt.replace(/\\r/g, "").split("\\n").filter(x => x.trim());
-  rows.forEach((x, k) => { const ws = /^[\\t ]*/.exec(x)[0]; let d = 0, sp = 0; for (const c of ws) { if (c === "\\t") d++; else sp++; } d += Math.floor(sp / 2);
-    const body = bx ? x.trim().replace(/^[-*•·]\\s+/, "") : x.replace(/^\\t+/, m => "    ".repeat(m.length)), l = olMake(bx, d0 + (bx ? d : 0), bx ? body : body);
-    if (!k && !cur.textContent.trim()) { cur.replaceWith(l); } else at.after(l); at = l; });
-  olCaret(at, true);
+// 개요 복사·잘라내기·지우기 (사용자 2026-12-10 "표 들어오고 나서 복사 붙여넣기 이상"): 표 칸은 따로 편집되는 칸이라 브라우저가 여러 줄 고르기를 빈 것으로 봄 → 여러 줄이면 직접 처리.
+// 복사 = 줄마다 {박스 줄?, 들여쓰기, 글} (붙여넣기에서 그대로 되살림) + 보통 글(탭 들여쓰기). 처음·끝 줄은 고른 부분만
+const olSpan = () => { const s = getSelection(); if (!s.rangeCount || s.isCollapsed) return null; const L = olPick(); if (L.length < 2 && !(L.length === 1 && L[0].classList.contains("tb") && !tcOf())) return null; return L; };
+function olPart(l, first, last) {   // 고른 범위 안의 이 줄 글
+  if (l.classList.contains("tb")) return olTxt(l);
+  const rg = getSelection().getRangeAt(0), r = document.createRange(); r.selectNodeContents(l);
+  if (first && l.contains(rg.startContainer)) r.setStart(rg.startContainer, rg.startOffset);
+  if (last && l.contains(rg.endContainer)) r.setEnd(rg.endContainer, rg.endOffset);
+  return r.toString();
+}
+function olRows(L) { const d0 = Math.min(...L.map(l => +l.dataset.d || 0)); return L.map((l, i) => ({ bx: l.classList.contains("bx"), d: (+l.dataset.d || 0) - d0, t: olPart(l, i === 0, i === L.length - 1).replace(/ /g, " ").replace(/\\s+$/, "") })).filter((r, i, a) => r.t.trim() || (i > 0 && i < a.length - 1)); }
+function olPut(ev, L) { const R = olRows(L); ev.clipboardData.setData("text/plain", R.map(r => "\\t".repeat(r.d) + r.t).join("\\n")); ev.clipboardData.setData("application/x-hito-ol", JSON.stringify(R)); }
+function olCut(L) {   // 고른 줄 지우기: 처음·끝 보통 줄은 고른 부분만, 나머지(표 포함)는 줄째
+  const rg = getSelection().getRangeAt(0), a = L[0], z = L[L.length - 1], cut = (l, first) => { const r = document.createRange(); r.selectNodeContents(l); if (first) r.setStart(rg.startContainer, rg.startOffset); else r.setEnd(rg.endContainer, rg.endOffset); r.deleteContents(); if (!l.textContent) l.replaceChildren(document.createElement("br")); };
+  const after = z.nextElementSibling, keepA = !a.classList.contains("tb") && a.contains(rg.startContainer), keepZ = z !== a && !z.classList.contains("tb") && z.contains(rg.endContainer);
+  if (keepA) cut(a, true); if (keepZ) cut(z, false);
+  L.forEach(l => { if ((l === a && keepA) || (l === z && keepZ)) return; l.remove(); });
+  outNorm(); olFit();
+  if (keepA) olCaret(a, true); else if (keepZ) { outTa.focus({ preventScroll: true }); olCaret(z, false); } else { const n = olMake(false, +a.dataset.d || 0, ""); if (after && after.isConnected) after.before(n); else outTa.append(n); olFit(); olGo(n, true); }
+}
+outTa.addEventListener("copy", ev => { const L = olSpan(); if (!L) return; ev.preventDefault(); olPut(ev, L); });
+outTa.addEventListener("cut", ev => { const L = olSpan(); if (!L) return; ev.preventDefault(); olPut(ev, L); ohPush(false); olCut(L); });
+outTa.addEventListener("keydown", ev => {   // 여러 줄(표 포함)을 고른 채 지우기·글자 치기
+  if (ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey) return; const L = olSpan(); if (!L || !L.some(l => l.classList.contains("tb"))) return;
+  if (ev.key === "Backspace" || ev.key === "Delete") { ev.preventDefault(); ev.stopImmediatePropagation(); ohPush(false); olCut(L); }
+  else if (ev.key.length === 1) { ohPush(false); olCut(L); }
+}, true);
+outTa.addEventListener("paste", ev => {   // 붙여넣기: 개요에서 복사한 것은 줄 종류·들여쓰기 그대로, 밖의 글은 줄마다 지금 줄과 같은 종류(앞 Tab·빈칸 둘 = 한 단계 더), 한 줄이면 커서 자리에
+  ev.preventDefault(); const cd = ev.clipboardData || window.clipboardData, txt = cd.getData("text/plain"), J = cd.getData("application/x-hito-ol"); if (!txt && !J) return; ohPush(false);
+  const sp = olSpan();
+  if (tcOf() && !sp) { document.execCommand("insertText", false, txt.replace(/\\s*\\n\\s*/g, " ").trim()); olFit(); return; }   // 표 칸에는 한 줄로
+  if (sp) olCut(sp);
+  const cur = olPick()[0] || outTa.lastElementChild, bx = cur.classList.contains("bx"), d0 = +cur.dataset.d || 0; let at = cur, rows = null;
+  if (J) { try { rows = JSON.parse(J).map(r => ({ bx: !!r.bx, d: d0 + (+r.d || 0), t: String(r.t || "") })); } catch { rows = null; } }
+  if (!rows) rows = txt.replace(/\\r/g, "").split("\\n").filter(x => x.trim()).map(x => { const ws = /^[\\t ]*/.exec(x)[0]; let d = 0, n = 0; for (const c of ws) { if (c === "\\t") d++; else n++; } d += Math.floor(n / 2);
+    return { bx, d: d0 + (bx ? d : 0), t: bx ? x.trim().replace(/^[-*•·]\\s+/, "") : x.replace(/^\\t+/, m => "    ".repeat(m.length)) }; });
+  if (!rows.length) return;
+  if (rows.length === 1 && !cur.classList.contains("tb") && rows[0].bx === bx && !tbRow(rows[0].t)) { document.execCommand("insertText", false, rows[0].t.trim()); return; }   // 한 줄 = 커서 자리에
+  rows.forEach((r, k) => { const l = olMake(r.bx, r.d, r.t); if (!k && !cur.classList.contains("tb") && !cur.textContent.trim()) cur.replaceWith(l); else at.after(l); at = l; });
+  outNorm(); olFit(); olGo(at, true);
 });
 outTa.addEventListener("keydown", ev => {
   const mod = ev.metaKey || ev.ctrlKey;
