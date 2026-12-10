@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796878401253">
+<meta name="hito-build" content="1796878560391">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2758,7 +2758,7 @@ function txEdit(st, e, grp) {   // 글자 도구로 노트를 누름: 글 위면
   st.box.parentNode.append(ta); fit(); ta.focus(); const n = caret(); ta.setSelectionRange(n, n); follow(); loop(); setTimeout(follow, 350);   // 화면 키보드가 올라온 뒤 한 번 더
 }
 // 표 창 (사용자 2026-12-10 "문서에서처럼 표"): 표를 누르면 칸이 그대로 보이는 표에서 고침. Tab·Shift+Tab = 다음·이전 칸(마지막 칸 Tab = 새 행), Enter = 아래 칸(마지막 행이면 새 행), 화살표 = 칸 이동,
-// ⌥⌘↓·⌥⌘↑ = 아래·위에 행, ⌥⌘→·⌥⌘← = 오른쪽·왼쪽에 열, ⌥⌘⌫ = 행 지우기, ⌥⌘⇧⌫ = 열 지우기, Esc·바깥 누르기 = 끝. 저장은 예전처럼 "| 가 | 나 |" 행 (첫 행 = 머리줄)
+// ⌥⌘↓·⌥⌘↑ = 아래·위에 행, 표 안에서 ⌥⌘T = 오른쪽에 열 (⌥⌘←→ 는 크롬 탭 넘기기라 못 씀, 사용자 2026-12-10), ⌥⌘⌫ = 행 지우기, ⌥⌘⇧⌫ = 열 지우기, Esc·바깥 누르기 = 끝. 저장은 예전처럼 "| 가 | 나 |" 행 (첫 행 = 머리줄)
 function tbRun(st, row) {
   const R = st.strokes.filter(s => s.tx && tbRow(s.tx) && (row.g ? s.g === row.g : s === row)).sort((a, b) => a.p[1] - b.p[1]), runs = [];
   R.forEach(s => { const r = runs[runs.length - 1], l = r && r[r.length - 1]; if (l && s.p[1] - l.p[1] < TX_GAP * s.w * 1.6 && Math.abs(s.p[0] - l.p[0]) < s.w) r.push(s); else runs.push([s]); });
@@ -2783,7 +2783,7 @@ function tbEdit(st, row, P) {
     ev.stopPropagation(); const el = ev.target; if (el.tagName !== "INPUT") return; const [i, j] = pos(el), M = C(), nR = M.length, nC = M[0].length, mod = (ev.metaKey || ev.ctrlKey) && ev.altKey;
     if (mod && ev.code === "ArrowDown") { ev.preventDefault(); addRow(i + 1); go(i + 1, j); return; }
     if (mod && ev.code === "ArrowUp") { ev.preventDefault(); addRow(i); go(i, j); return; }
-    if (mod && (ev.code === "ArrowRight" || ev.code === "ArrowLeft")) { ev.preventDefault(); const at = ev.code === "ArrowRight" ? j + 1 : j; [...tb.rows].forEach(tr => cell(tr, at, "")); fitW(); go(i, at); return; }
+    if (mod && ev.code === "KeyT") { ev.preventDefault(); const at = j + 1; [...tb.rows].forEach(tr => cell(tr, at, "")); fitW(); go(i, at); return; }
     if (mod && ev.code === "Backspace" && !ev.shiftKey) { ev.preventDefault(); if (nR > 1) { tb.deleteRow(i); fitW(); go(Math.min(i, nR - 2), j, true); } return; }
     if (mod && ev.code === "Backspace" && ev.shiftKey) { ev.preventDefault(); if (nC > 1) { [...tb.rows].forEach(tr => tr.deleteCell(j)); fitW(); go(i, Math.min(j, nC - 2), true); } return; }
     if (ev.key === "Escape") { ev.preventDefault(); close(true); return; }
@@ -3936,7 +3936,7 @@ function tcKey(ev, c) {   // 표 칸 안의 키: 표 창과 같게 + 마지막 �
   const off = pre.toString().length, atS = sl.isCollapsed && off === 0, atE = sl.isCollapsed && off === c.textContent.length;
   if (mod && ev.altKey) {
     if (ev.code === "ArrowDown" || ev.code === "ArrowUp") { stop(); ohPush(false); const nl = newRow(ev.code === "ArrowDown" ? i + 1 : i); olFit(); tcGo(nl.children[j]); return; }
-    if (ev.code === "ArrowRight" || ev.code === "ArrowLeft") { stop(); ohPush(false); const k = ev.code === "ArrowRight" ? j + 1 : j; R.forEach(r => r.insertBefore(olCell(""), r.children[k] || null)); olFit(); tcGo(l.children[k]); return; }
+    if (ev.code === "KeyT") { stop(); ohPush(false); const k = j + 1; R.forEach(r => r.insertBefore(olCell(""), r.children[k] || null)); olFit(); tcGo(l.children[k]); return; }
     if (ev.code === "Backspace" && ev.shiftKey) { stop(); if (nC > 1) { ohPush(false); R.forEach(r => r.children[j]?.remove()); olFit(); tcGo(l.children[Math.min(j, nC - 2)], true); } return; }
     if (ev.code === "Backspace") { stop(); ohPush(false); if (R.length > 1) { const to = at(i < R.length - 1 ? i + 1 : i - 1, j); l.remove(); olFit(); tcGo(to, true); } else { const nl = olMake(false, d, ""); l.replaceWith(nl); olGo(nl, true); } return; }
   }
