@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1796886109945">
+<meta name="hito-build" content="1796886259833">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4143,6 +4143,7 @@ function olFold() {   // 접힌 줄 아래 깊은 줄은 숨김, 아래가 있�
     if (d > fd) { l.classList.add("fh"); return; } fd = Infinity; l.classList.remove("fh"); if (bx && l.classList.contains("fd") && l.classList.contains("hk")) fd = d; });
 }
 new MutationObserver(() => olFold()).observe(outTa, { childList: true, attributes: true, attributeFilter: ["data-d"] });
+const olWith = L => { const S = new Set(); L.forEach(l => { S.add(l); if (!l.classList.contains("fd")) return; let z = l.nextElementSibling; while (z && z.classList.contains("fh")) { S.add(z); z = z.nextElementSibling; } }); return [...S]; };   // 접힌 줄 + 그 아래 숨은 줄
 let ofSkip = false;
 outTa.addEventListener("pointerdown", ev => {
   const l = ev.target.closest?.(".ol.bx.hk"); if (!l || l.parentNode !== outTa) return; const x = ev.clientX - l.getBoundingClientRect().left - (+l.dataset.d || 0) * 22; if (x < -2 || x > 18) return;
@@ -4208,7 +4209,7 @@ outTa.addEventListener("keydown", ev => {
   if (!(mod && (ev.code === "KeyZ" || ev.code === "KeyY"))) { const tc = tcOf(); if (tc) { tcKey(ev, tc); return; } }
   if (ev.key === "Backspace" && !mod && !ev.altKey && !ev.shiftKey && !ev.isComposing) {   // 줄 맨 앞에서 Backspace = 한 단계 내어쓰기 (문서 편집처럼, 사용자 2026-12-08). 맨 왼쪽이면 원래대로 윗줄과 합침
     const sel = getSelection(), l = olPick()[0];
-    if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); ohPush(false); olD(l, (+l.dataset.d || 0) - 1); return; } }
+    if (l && sel.rangeCount && sel.isCollapsed && (+l.dataset.d || 0) > 0) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); ohPush(false); olWith([l]).forEach(x => olD(x, (+x.dataset.d || 0) - 1)); return; } }
     if (l && !l.classList.contains("tb") && sel.rangeCount && sel.isCollapsed && l.previousElementSibling?.classList.contains("tb")) { const r = document.createRange(); r.setStart(l, 0); r.setEnd(sel.anchorNode, sel.anchorOffset); if (!r.toString().length) { ev.preventDefault(); const pv = l.previousElementSibling; if (!l.textContent.trim()) { ohPush(false); l.remove(); } tcGo(pv.lastElementChild, true); return; } }   // 표 바로 아래 줄 맨 앞 Backspace: 표를 지우지 않고 표 끝으로 (빈 줄이면 그 줄은 지움)
   }
   if (ev.key === "Delete" && !mod) { const sel = getSelection(), l = olPick()[0]; if (l && !l.classList.contains("tb") && sel.isCollapsed && l.nextElementSibling?.classList.contains("tb")) { const r = document.createRange(); r.setStart(sel.anchorNode, sel.anchorOffset); r.setEnd(l, l.childNodes.length); if (!r.toString().length) { ev.preventDefault(); return; } } }
@@ -4225,7 +4226,7 @@ outTa.addEventListener("keydown", ev => {
       if (!bx && !l.textContent.trim()) { l.replaceWith(r1); r1.after(r2); } else { l.after(r1); r1.after(r2); }
       olFit(); tcGo(r1.firstElementChild); return;
     }
-    if (key === "Tab") { sel.forEach(l => olD(l, (+l.dataset.d || 0) + (sh ? -1 : 1))); return; }
+    if (key === "Tab") { olWith(sel).forEach(l => olD(l, (+l.dataset.d || 0) + (sh ? -1 : 1))); return; }   // 접힌 줄은 숨은 하위도 같이 (사용자 2026-12-10)
     if (key === "Enter") {   // 줄 나누기: 커서 뒤 글은 새 줄로. Shift = 박스 줄 → 그 안 글 줄, 글 줄 → 박스 줄
       const l = sel[0], bx = l.classList.contains("bx"), d = +l.dataset.d || 0, r = getSelection().getRangeAt(0); r.deleteContents();
       const tail = document.createRange(); tail.setStart(r.endContainer, r.endOffset); tail.setEnd(l, l.childNodes.length); const rest = tail.extractContents().textContent;
