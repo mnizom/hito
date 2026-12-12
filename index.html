@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797062544136">
+<meta name="hito-build" content="1797062844663">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2587,8 +2587,8 @@ function placeRes() {   // 이번 채점 결과를 칸 바로 아래에: 표시 
 const INK = { tool: "pen", hist: [], ros: [], penAt: 0, color: "#2f6fdf" }, INK_W = 1.2;   // 펜 굵기 1.6 → 1.2 (사용자 2026-11-23)
 const INK_COLORS = [["파랑", "#2f6fdf"], ["빨강", "#e5383b"], ["초록", "#1f9d55"], ["노랑", "#f2c200"], ["핑크", "#ff5fa2"], ["검정", "#1f1b24"]];
 try { INK.color = localStorage.getItem("hito.ink.color") || INK.color; } catch {}
-const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: Math.round(s.sc * 100000) } : {}), ...(s.o !== undefined ? { o: s.o } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: Math.round(s.ww * 10000) } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.ed ? "0,0,0,0" : s.p.map(v => Math.round(v * 10000)).join(",") });   // 관계선 끝점은 그릴 때 박스 자리로 다시 잼
-const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}), ...(s.o !== undefined ? { o: s.o } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
+const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: Math.round(s.sc * 100000) } : {}), ...(s.o !== undefined ? { o: s.o } : {}), ...(s.hw ? { hw: Math.round(s.hw * 10000) } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: Math.round(s.ww * 10000) } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.ed ? "0,0,0,0" : s.p.map(v => Math.round(v * 10000)).join(",") });   // 관계선 끝점은 그릴 때 박스 자리로 다시 잼
+const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}), ...(s.o !== undefined ? { o: s.o } : {}), ...(s.hw ? { hw: s.hw / 10000 } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
 function inkStroke(g, s, w) {
   const p = s.p; if (p.length < 2) return;
   g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
@@ -2597,7 +2597,7 @@ function inkStroke(g, s, w) {
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
   g.stroke();
 }
-const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || "", x.g || "", x.bx || "", x.ed || "", x.a || "", x.ww || "", x.sc || "", x.o ?? ""].join("|");   // 저장 모양의 획이 같은 것인지
+const inkId = x => [x.i, x.l, x.t, x.c, x.w, x.p, x.tx || "", x.g || "", x.bx || "", x.ed || "", x.a || "", x.ww || "", x.sc || "", x.o ?? "", x.hw || ""].join("|");   // 저장 모양의 획이 같은 것인지
 function inkSave(st) { if (st.save) return st.save(); const sub = st.card.inkSub; if (tb.inkSave && sub) { tb.inkSave(sub, st.card.key, st.strokes.filter(s => !s.wait).map(inkEnc)); st.card.onSave?.(); } }
 function inkAct(st) { if (INK.act === st) return; INK.act?.box.classList.remove("inkon"); INK.act = st; st.box.classList.add("inkon"); }
 // 사진: 획 목록에 {i 사진 번호, p [왼쪽, 위, 오른쪽, 아래]} 로 같이 들어감. 그림 자체는 문서 "사진_<번호>" 하나씩. 늘 글씨 아래에 그림 (사용자 2026-12-03)
@@ -4210,7 +4210,7 @@ function memoMake(sub, q) {
   const modes = k => { sorted = boxes().slice().sort((a, b) => area(b) - area(a)); const H = []; sorted.forEach(b => { const o = own(b); b._d = o ? o._d + 1 : 0; (H[b._d] = H[b._d] || []).push(b.p[3] - b.p[1]); b._m = "open"; /* 멀리서도 제목만 보이게 접지 않음, 안의 것도 같이 작아짐 (사용자 2026-12-10 "전체뷰에서 제목만 보이는 거 하지 말고") */ }); tdep = H.map(a => { a.sort((x, y) => x - y); return a[a.length >> 1] * BANDF * 0.55; }); };
   const boxAt = (x, y) => { let o = null; for (const b of boxes()) if (b._m && b._m !== "hid" && inR(b, x, y) && (!o || area(b) < area(o))) o = b; return o; };
   const BOX_R = 1.6, BANDF = 0.1, PADF = 0.04;   // 카드 모양 고정 (사용자 2026-12-08 "박스 크기와 모양을 고정, 안의 내용은 그 비율에서 확대축소"): 가로/세로 = BOX_R (2026-12-10 사용자 "화면 비율" → 16:10, 황금비 1.618 과 거의 같음, 새 박스만), 제목 줄 = 높이의 10%, 안쪽 여백 = 폭의 4%
-  const bandH = b => (b.p[3] - b.p[1]) * BANDF;
+  const bandH = b => b.hw ? (b.p[2] - b.p[0]) * b.hw : (b.p[3] - b.p[1]) * BANDF;   // hw = 제목 줄 높이 / 박스 폭 (카드 넣기 박스, 2026-12-12: 납작한 카드도 제목이 읽히게). 없으면 높이의 10%
   const tf = (b, k) => Math.min(22, bandH(b) * k * 0.55);   // 펼친 박스 제목 글씨 (화면 px) = 제목 줄에 비례 (9px 아래면 9px + 흰 테두리)   // 펼친 박스 제목 글씨 (화면 px). 정렬의 제목 줄(0.35)을 넘지 않게 → 멀리서 봐도 안쪽 박스와 안 겹침
   const grab = P => { const k = S(), b = boxAt(P[0], P[1]); if (!b) return null; const c = 22 / k; if (P[0] > b.p[2] - c && P[1] > b.p[3] - c) return { b, how: "size" }; return b._m === "title" || P[1] < b.p[1] + Math.max(bandH(b), 20 / k) ? { b, how: "move" } : null; };
   const clip = (b, x, y) => { const [cx, cy] = mid2(b), hw = (b.p[2] - b.p[0]) / 2, hh = (b.p[3] - b.p[1]) / 2, dx = x - cx, dy = y - cy, t = Math.min(1, 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh, 1e-9)); return [cx + dx * t, cy + dy * t]; };
