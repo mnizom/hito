@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797071453775">
+<meta name="hito-build" content="1797076555932">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4681,7 +4681,7 @@ function memoMake(sub, q) {
       if (!in_) { const o = [Math.max(0, Math.min(MEMO_L - (c - a) * f, a)), Math.max(0, b)]; old.forEach(s => { s.p = s.p.map((v, i) => (v - (i % 2 ? b : a)) * f + o[i % 2]); s.w *= f; selTouch(s); bounds(s); }); out = true; }
     }
     st.strokes = [...old, ...st.strokes.filter(s => !dup.has(s))]; loaded = true; layV++; extent(); draw(); st.onLoad();
-    if (!q) setTimeout(() => { const rec = []; boxes().slice().sort((a, b) => area(a) - area(b)).forEach(b => fitBox(b, rec)); if (rec.length) { st.save(); draw(); } }, 300);   // 열 때: 안의 것이 넘친 박스는 키움 (예전에 넘친 것, 2026-12-10)
+    if (!q) setTimeout(() => { const rec = []; boxes().filter(b => !b.hw).sort((a, b) => area(a) - area(b)).forEach(b => fitBox(b, rec));   /* 카드 넣기 박스(hw)는 열 때 안 키움: 판서가 테두리 밖에 걸쳐도 배열 그대로 (사용자 2026-12-12 "박스 겹친다") */ if (rec.length) { st.save(); draw(); } }, 300);   // 열 때: 안의 것이 넘친 박스는 키움 (예전에 넘친 것, 2026-12-10)
     if (!q) stateSafe("머리말바_" + sub).then(v => {   // 한 번만: 그동안 "- " 로 쳐서 • 로 바뀌어 있던 줄을 다시 줄표로 (사용자 2026-12-07 "지금까지 쓴 것도 바로")
       if (v && v.done) return; let n = 0;
       st.strokes.forEach(x => { if (x.tx && x.tx.startsWith("• ")) { x.tx = "- " + x.tx.slice(2); txSize(x); selTouch(x); n++; } });
