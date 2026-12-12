@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797014146200">
+<meta name="hito-build" content="1797062433429">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2230,6 +2230,12 @@ body.olp #olT { background: var(--ink); color: var(--surface); }
 #memocard[hidden] { display: none; } #memocard button { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); } #memocard button:hover { background: var(--surface-2); }
 #memocard svg { width: 18px; height: 18px; } #memocard span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 #memosave { position: absolute; right: 142px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); z-index: 4; }
+#memofind { position: absolute; right: 186px; bottom: 10px; z-index: 4; display: flex; align-items: center; gap: 6px; flex-direction: row-reverse; }
+#memofind button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); }
+#memofind svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#memofind input { width: min(220px, 40vw); height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 14px; outline: none; }
+#memofind input[hidden], #memofind span[hidden] { display: none; }
+#memofind span { font-size: 12px; color: var(--ink-2); background: var(--surface); padding: 3px 8px; border-radius: 999px; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
 #memosave svg { width: 16px; height: 16px; } #memosave .b { display: none; } #memosave[data-s="ok"] { background: #1f9d55; color: #fff; } #memosave[data-s="ok"] .a { display: none; } #memosave[data-s="ok"] .b { display: inline; } #memosave[data-s="busy"] { opacity: .5; } #memosave[data-s="bad"] { background: #e5383b; color: #fff; }
 #memotidy { position: absolute; right: 98px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); } #memofull[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 body.memo.notefull #memo { display: block !important; position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }   /* 노트 전체화면 (사용자 2026-12-08) */
@@ -4014,6 +4020,21 @@ document.getElementById("hmT").onclick = openHome;
 const memoEl = document.createElement("div"); memoEl.id = "memo"; document.body.append(memoEl);
 const memoFit = document.createElement("button"); memoFit.id = "memofit"; memoFit.setAttribute("aria-label", "노트 전체 보기");
 memoFit.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\\"/></svg>";
+const memoFind = document.createElement("div"); memoFind.id = "memofind";   // 노트 검색 (2026-12-12): 돋보기 → 입력칸, Enter = 다음, Shift+Enter = 이전, Esc = 닫기
+memoFind.innerHTML = "<button aria-label=\\"노트 검색\\"><svg viewBox=\\"0 0 24 24\\"><circle cx=\\"11\\" cy=\\"11\\" r=\\"6.5\\"/><path d=\\"M16 16l4.5 4.5\\"/></svg></button><input type=\\"search\\" aria-label=\\"노트 검색어\\" hidden><span hidden></span>";
+{ const [bt, inp, cnt] = memoFind.children; let res = [], at = -1, lastQ = "", lastSt = null;
+  bt.onclick = () => { inp.hidden = !inp.hidden; cnt.hidden = true; if (!inp.hidden) { inp.focus(); inp.select(); } };
+  inp.oninput = () => { cnt.hidden = true; };
+  inp.onkeydown = e => {
+    if (e.key === "Escape") { inp.hidden = true; cnt.hidden = true; return; }
+    if (e.key !== "Enter" || e.isComposing) return; e.preventDefault();
+    const qv = inp.value.trim(); if (!qv || !memoNow || !memoNow.find) return;
+    if (qv !== lastQ || memoNow !== lastSt) { res = memoNow.find(qv); at = -1; lastQ = qv; lastSt = memoNow; }
+    cnt.hidden = false; if (!res.length) { cnt.textContent = "0"; return; }
+    at = (at + (e.shiftKey ? -1 : 1) + res.length) % res.length; cnt.textContent = (at + 1) + "/" + res.length;
+    if (memoNow.cardOn) memoNow.cardMode(false); memoNow.flyBox(res[at]);
+  };
+}
 const memoFull = document.createElement("button"); memoFull.id = "memofull"; memoFull.setAttribute("aria-label", "노트 전체화면"); memoFull.setAttribute("aria-pressed", "false");
 memoFull.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7\\"/></svg>";
 const memoTidy = document.createElement("button"); memoTidy.id = "memotidy"; memoTidy.setAttribute("aria-label", "박스 정렬");
@@ -4074,7 +4095,7 @@ function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoCardT, memoCard, memoFull, memoFit, memoSave);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자"), 개요 없앰 (2026-12-12) */ cardUI(); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoCardT, memoCard, memoFull, memoFit, memoSave, memoFind);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자"), 개요 없앰 (2026-12-12) */ cardUI(); memoNow.draw();
 }
 memoFit.onclick = () => { if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
@@ -4494,6 +4515,10 @@ function memoMake(sub, q) {
   };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
   const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
+  // 노트 검색 (사용자 2026-12-12 "각 박스 하나하나 그 과목에서 검색"): 박스 제목 또는 박스에 바로 든 글에 검색어 → 제목에 든 것 먼저, 그다음 글, 각각 노트 위→아래·왼→오른 순서
+  if (!q) st.find = qs => { const w = qs.trim().toLowerCase(); if (!w) return []; const L = looseNow(), B = boxes(), ord = (a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0];
+    const T = B.filter(b => (b.t || "").toLowerCase().includes(w)).sort(ord), X = B.filter(b => !T.includes(b) && (L.get(b) || []).some(x => x.tx && x.tx.toLowerCase().includes(w))).sort(ord); return T.concat(X); };
+  if (!q) st.flyBox = b => { hl = b; flyTo(b); paint(); setTimeout(() => { if (hl === b) { hl = null; paint(); } }, 2500); };
   function boxPen(e) {
     const id = e.pointerId, isPen = e.pointerType === "pen", touch = () => { if (isPen) INK.penAt = Date.now(); }, k = S(), P0 = st.at(e), g0 = grab(P0), pts = [lim(P0[0], PL), lim(P0[1], PH)], me = INK.cur = { st, s: pts }; let moved = false, from = null, R = null, A = 0, mv = null;
     if (e.pointerType === "pen") penDown = true;
