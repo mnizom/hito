@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797066057022">
+<meta name="hito-build" content="1797071308400">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2384,6 +2384,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #inkcols { display: flex; gap: 6px; align-items: center; padding: 0 8px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
 #inkcols button { width: 26px; height: 26px; box-shadow: none; border: 2px solid transparent; }
 #inkcols button.on { border-color: var(--ink); background: inherit; outline: 2px solid var(--surface); outline-offset: -4px; }
+#inkcols button.hl { border-radius: 6px; } #inkcols button.hl.on { background: var(--c, inherit); }
+body.memo #inkbar { display: flex; position: fixed; left: auto !important; top: 8px !important; right: 12px; }   /* 과목노트가 보이면 도구창은 오른쪽 위에 늘 (사용자 2026-12-12) */
 .here { animation: here 1.8s ease-out; border-radius: 4px; }
 .hx-a, tr.hx-a > td, tr.hx-a > th { background: rgba(255, 196, 0, .42) !important; }   /* 기출 근거: 정답 진하게, 다른 선지 연하게 (카드는 늘 흰 종이) */
 .hx-o, tr.hx-o > td, tr.hx-o > th { background: rgba(255, 196, 0, .14) !important; }
@@ -2586,6 +2588,8 @@ function placeRes() {   // 이번 채점 결과를 칸 바로 아래에: 표시 
 // 좌표는 카드 폭에 대한 비율로 저장 (폭이 다른 기기에서는 비율대로). 저장은 카드마다 tb.inkSave
 const INK = { tool: "pen", hist: [], ros: [], penAt: 0, color: "#2f6fdf" }, INK_W = 1.2;   // 펜 굵기 1.6 → 1.2 (사용자 2026-11-23)
 const INK_COLORS = [["파랑", "#2f6fdf"], ["빨강", "#e5383b"], ["초록", "#1f9d55"], ["노랑", "#f2c200"], ["핑크", "#ff5fa2"], ["검정", "#1f1b24"]];
+const HL_COLORS = [["형광 노랑", "#ffe14d80"], ["형광 초록", "#7ee08780"], ["형광 분홍", "#ff8fc880"]], HL_W = 14;   // 형광펜 (사용자 2026-12-12): 반투명 색(#rrggbbaa) = 형광펜 → 굵게, 글 아래에 그림
+const isHL = s => typeof s.c === "string" && s.c.length === 9 && !s.tx && !s.bx && !s.i;
 try { INK.color = localStorage.getItem("hito.ink.color") || INK.color; } catch {}
 const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: Math.round(s.sc * 100000) } : {}), ...(s.o !== undefined ? { o: s.o } : {}), ...(s.hw ? { hw: Math.round(s.hw * 10000) } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: Math.round(s.ww * 10000) } : {}), c: s.c, w: Math.round(s.w * 100000), p: s.ed ? "0,0,0,0" : s.p.map(v => Math.round(v * 10000)).join(",") });   // 관계선 끝점은 그릴 때 박스 자리로 다시 잼
 const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}), ...(s.o !== undefined ? { o: s.o } : {}), ...(s.hw ? { hw: s.hw / 10000 } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
@@ -3206,7 +3210,7 @@ function inkOn(box, card) {
     };
     let s = null;
     if (INK.tool === "erase") erase(e);
-    else { s = { c: INK.color, w: INK_W / box.offsetWidth, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
+    else { s = { c: INK.color, w: (INK.color.length === 9 ? HL_W : INK_W) / box.offsetWidth, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); draw(); INK.cur = { st, s }; }
     const me = INK.cur;
     const move = ev => {
       INK.penAt = Date.now();
@@ -3230,14 +3234,14 @@ function inkTool(t, col) {
   document.getElementById("inkerase").classList.toggle("on", t === "erase"); document.getElementById("inklasso").classList.toggle("on", t === "lasso"); document.getElementById("inktext").classList.toggle("on", t === "text"); document.getElementById("inkbox").classList.toggle("on", t === "box");
   document.querySelectorAll("#inkcols button").forEach(b => b.classList.toggle("on", t === "pen" && b.dataset.c === INK.color));
 }
-const bar = document.getElementById("inkbar"), hideTools = () => bar.classList.remove("show");
+const bar = document.getElementById("inkbar"), hideTools = () => { if (!document.body.classList.contains("memo")) bar.classList.remove("show"); };
 function showTools(x, y) {   // 펜을 놓은 자리 위에 도구함
-  bar.classList.add("show"); INK.toolAt = [x, y];
+  bar.classList.add("show"); INK.toolAt = [x, y]; if (document.body.classList.contains("memo")) return;   // 노트에서는 오른쪽 위에 고정
   const w = bar.offsetWidth, h = bar.offsetHeight;
   bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px";
   bar.style.top = (y - h - 18 > 8 ? y - h - 18 : Math.min(innerHeight - h - 8, y + 24)) + "px";
 }
-INK_COLORS.forEach(([n, c]) => { const b = document.createElement("button"); b.dataset.c = c; b.style.background = c; b.setAttribute("aria-label", n); b.onclick = () => { inkTool("pen", c); hideTools(); }; document.getElementById("inkcols").append(b); });
+INK_COLORS.concat(HL_COLORS).forEach(([n, c]) => { const b = document.createElement("button"); b.dataset.c = c; b.style.background = c; b.setAttribute("aria-label", n); if (c.length === 9) b.classList.add("hl"); b.onclick = () => { inkTool("pen", c); hideTools(); }; document.getElementById("inkcols").append(b); });
 inkTool("pen");
 document.getElementById("inkerase").onclick = () => { inkTool(INK.tool === "erase" ? "pen" : "erase"); hideTools(); };
 document.getElementById("inklasso").onclick = () => { inkTool(INK.tool === "lasso" ? "pen" : "lasso"); hideTools(); };
@@ -4618,9 +4622,8 @@ function memoMake(sub, q) {
           const Q = { cw, M, O, S, rows: r };
           r.forEach((s, i) => { s._tb = { Q, i, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 2e-3) { s.p[2] = nw; s.b = null; } }); }); });
     }
-    st.strokes.forEach(s => { if (hid(s)) return; if (s.l && !out(s)) lkDraw(g, s, st); if (s.tx && !out(s)) txDraw(g, s, st); });
-    st.strokes.forEach(s => {
-      if (solid(s) || hid(s)) return;
+    const penPass = hlOnly => st.strokes.forEach(s => {
+      if (solid(s) || hid(s) || isHL(s) !== hlOnly) return;
       if (s.b && (s.b[2] + s.w < cam.x || s.b[0] - s.w > x1 || s.b[3] + s.w < cam.y || s.b[1] - s.w > y1)) return;
       if (s.n !== s.p.length) {
         const p = s.p, q = new Path2D(); q.moveTo(p[0], p[1]); if (p.length === 2) q.lineTo(p[0] + 0.0005, p[1]);
@@ -4629,6 +4632,9 @@ function memoMake(sub, q) {
       }
       g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.stroke(s.path);
     });
+    penPass(true);   // 형광펜은 글 아래
+    st.strokes.forEach(s => { if (hid(s)) return; if (s.l && !out(s)) lkDraw(g, s, st); if (s.tx && !out(s)) txDraw(g, s, st); });
+    penPass(false);
     if (!q) boxTop(g, k, r, w, h, css);
     if (st.cardOn && cardCur && st.strokes.includes(cardCur)) {   // 한 장씩 보기: 지금 장 바깥은 흐리게
       const [x, y, bw, bh] = scr(cardCur, k), m = 6; g.save(); g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = css.getPropertyValue("--surface"); g.globalAlpha = 0.88;
@@ -4825,7 +4831,7 @@ function memoMake(sub, q) {
     };
     let s = null, me = null;
     if (INK.tool === "erase") erase(e);
-    else { s = { c: INK.color, w: INK_W / k, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); me = INK.cur = { st, s }; draw(); }
+    else { s = { c: INK.color, w: (INK.color.length === 9 ? HL_W : INK_W) / k, p: at_(e) }; st.strokes.push(s); INK.hist.push({ st, s }); me = INK.cur = { st, s }; draw(); }
     const move = ev => {
       if (ev.pointerId !== id) return;
       INK.penAt = Date.now(); if (me?.cancel) return;
