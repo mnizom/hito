@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797062844663">
+<meta name="hito-build" content="1797066057022">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4616,7 +4616,7 @@ function memoMake(sub, q) {
           S.forEach(s => { if (s.j1 === s.j0) cw[s.j0] = Math.max(cw[s.j0], need(M[s.i0][s.j0])); });
           S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(M[s.i0][s.j0]); if (n > h) cw[s.j1] += n - h; } });
           const Q = { cw, M, O, S, rows: r };
-          r.forEach((s, i) => { s._tb = { Q, i, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 1e-9) { s.p[2] = nw; s.b = null; } }); }); });
+          r.forEach((s, i) => { s._tb = { Q, i, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 2e-3) { s.p[2] = nw; s.b = null; } }); }); });
     }
     st.strokes.forEach(s => { if (hid(s)) return; if (s.l && !out(s)) lkDraw(g, s, st); if (s.tx && !out(s)) txDraw(g, s, st); });
     st.strokes.forEach(s => {
