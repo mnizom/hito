@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797230448630">
+<meta name="hito-build" content="1797231798991">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2605,7 +2605,7 @@ const inkEnc = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } 
 const inkDec = s => ({ ...(s.i ? { i: s.i } : {}), ...(s.l ? { l: s.l, t: s.t } : {}), ...(s.tx ? { tx: s.tx } : {}), ...(s.g ? { g: s.g } : {}), ...(s.bx ? { bx: s.bx, t: s.t || "", ...(s.sc ? { sc: s.sc / 100000 } : {}), ...(s.o !== undefined ? { o: s.o } : {}), ...(s.hw ? { hw: s.hw / 10000 } : {}) } : {}), ...(s.ed ? { ed: s.ed, a: s.a ? 1 : 0 } : {}), ...(s.ww ? { ww: s.ww / 10000 } : {}), c: s.c, w: s.w / 100000, p: String(s.p).split(",").map(v => +v / 10000) });
 function inkStroke(g, s, w) {
   const p = s.p; if (p.length < 2) return;
-  g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = isHL(s) ? "butt" : "round"; g.lineJoin = "round";   // 형광펜 끝은 직선 (사용자 2026-12-14)
   g.beginPath(); g.moveTo(p[0] * w, p[1] * w);
   if (p.length === 2) g.lineTo(p[0] * w + 0.1, p[1] * w);
   for (let k = 2; k < p.length; k += 2) g.lineTo(p[k] * w, p[k + 1] * w);
@@ -3241,7 +3241,7 @@ function inkOn(box, card) {
       if (!s) { evs.forEach(erase); return; }
       evs.forEach(x => s.p.push(...at_(x)));
       const g = cv.getContext("2d"), w = box.offsetWidth, n = s.p.length;
-      g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = s.c; g.lineWidth = Math.max(1, s.w * w); g.lineCap = isHL(s) ? "butt" : "round"; g.lineJoin = "round";
       g.beginPath(); g.moveTo(s.p[Math.max(0, n - 2 * evs.length - 2)] * w, s.p[Math.max(1, n - 2 * evs.length - 1)] * w);
       for (let k = Math.max(0, n - 2 * evs.length); k < n; k += 2) g.lineTo(s.p[k] * w, s.p[k + 1] * w);
       g.stroke();
@@ -4710,7 +4710,7 @@ function memoMake(sub, q) {
       }
       g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.stroke(s.path);
     });
-    penPass(true);   // 형광펜은 글 아래
+    g.lineCap = "butt"; penPass(true); g.lineCap = "round";   // 형광펜은 글 아래, 끝은 직선 (사용자 2026-12-14)
     st.strokes.forEach(s => { if (hid(s)) return; if (s.l && !out(s)) lkDraw(g, s, st); if (s.tx && !out(s)) txDraw(g, s, st); });
     penPass(false);
     if (!q) boxTop(g, k, r, w, h, css);
@@ -4917,6 +4917,7 @@ function memoMake(sub, q) {
       const ce = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [], evs = ce.length ? ce : [ev];
       if (!s) { evs.forEach(erase); return; }
       const i0 = s.p.length - 2; evs.forEach(x => s.p.push(...at_(x)));
+      if (isHL(s)) { paint(); return; }   // 형광펜은 그리는 중에도 글 아래: 위에 덧그리지 않고 다시 그림 (사용자 2026-12-14 "처음에 글자가 가려져")
       const g = cv.getContext("2d"); g.strokeStyle = s.c; g.lineWidth = Math.max(Math.max(0.5, Math.min(1, cam.z)) / k, s.w); g.lineCap = g.lineJoin = "round";
       g.beginPath(); g.moveTo(s.p[i0], s.p[i0 + 1]); for (let i = i0 + 2; i < s.p.length; i += 2) g.lineTo(s.p[i], s.p[i + 1]); g.stroke();
     };
