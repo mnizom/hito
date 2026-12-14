@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797224974843">
+<meta name="hito-build" content="1797225407065">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4679,10 +4679,11 @@ function memoMake(sub, q) {
     layV++; extent();   // 박스 소속·종이 크기 다시 잼
     if (!loaded) { tb.inkSave(st.card.sub, docKey(0), st.strokes.filter(s => !s.wait).map(inkEnc)); return; }   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
     const by = {}, size = {};
-    st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + s.p.length; });
+    const wsz = s => s.p.length + (s.tx ? s.tx.length * 8 : 0);   // 묶음 크기: 글은 글자 수까지 셈 (글 많은 묶음에 새 필기가 붙어 매번 큰 문서를 저장 → 펜 끊김, 2026-12-14)
+    st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + wsz(s); });
     st.strokes.forEach(s => {
       if (s.wait) return;
-      if (s.k === undefined) { if ((size[last] || 0) > MEMO_MAX) last++; s.k = last; size[last] = (size[last] || 0) + s.p.length; }
+      if (s.k === undefined) { if ((size[last] || 0) > MEMO_MAX) last++; s.k = last; size[last] = (size[last] || 0) + wsz(s); }
       (by[s.k] = by[s.k] || []).push(s);
     });
     new Set([...Object.keys(by), ...Object.keys(saved)]).forEach(k => {
