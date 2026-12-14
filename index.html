@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797221551663">
+<meta name="hito-build" content="1797224974843">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2666,7 +2666,7 @@ const tbRow = t => /^\\s*\\|/.test(t || "");
 const tbCells = t => t.trim().replace(/^\\|/, "").replace(/\\|\\s*$/, "").split("|").map(c => c.trim());
 const s0w = r => r[0].w * 2;   // 빈 칸 폭
 const TB_BR = /<br\\s*\\/?>/i, tbLines = c => c.split(/<br\\s*\\/?>/i);   // 칸 안 줄바꿈 = <br> (사용자 2026-12-10 "칸 안에서 줄바꿈")
-const tbN = t => Math.max(1, ...tbCells(t).map(c => tbLines(c).length));
+const tbNc = new Map(), tbN = t => { let v = tbNc.get(t); if (v === undefined) { v = Math.max(1, ...tbCells(t).map(c => tbLines(c).length)); if (tbNc.size > 20000) tbNc.clear(); tbNc.set(t, v); } return v; };   // 행 줄 수 기억 (그릴 때마다 다시 세면 펜이 끊김)
 const tbRowH = (t, w) => (TX_GAP + (tbN(t) - 1) * TX_LH) * w;   // 행 높이 = 다음 행까지 거리
 const tbNext = (l, s) => s.p[1] - l.p[1] < tbRowH(l.tx, l.w) + TX_GAP * s.w * 0.6 && Math.abs(s.p[0] - l.p[0]) < s.w;
 // 칸 합치기 (사용자 2026-12-10 "셀 합침"): 칸 글이 "<" = 왼쪽 칸과 한 칸, "^" = 위 칸과 한 칸. 합친 칸의 글은 왼쪽 위 칸에
@@ -4645,10 +4645,13 @@ function memoMake(sub, q) {
     if (!q) {   // 표: 같은 묶음에서 이어진 | 행들의 칸 폭을 맞춤
       const T = new Map(); st.strokes.forEach(s => { if (!s.tx) return; if (!tbRow(s.tx)) { if (s._tb) delete s._tb; return; } const key = s.g || s; if (!T.has(key)) T.set(key, []); T.get(key).push(s); });
       T.forEach(R => { R.sort((a, b) => a.p[1] - b.p[1]); const runs = []; R.forEach(s => { const r = runs[runs.length - 1], l = r && r[r.length - 1]; if (l && tbNext(l, s)) r.push(s); else runs.push([s]); });
-        runs.forEach(r => { const M = tbNorm(r.map(s => tbCells(s.tx))), { O, S } = tbRegs(M), w0 = r[0].w, cw = M[0].map(() => 2 * w0), need = c => (Math.max(...tbLines(c).map(txMeas)) + 0.8) * w0;
+        runs.forEach(r => { const sig = r.map(s => s.tx + "|" + s.w).join("¶"), C = st._tbC || (st._tbC = new Map()), c0 = C.get(sig);   // 같은 표면 칸 폭 다시 안 잼 (그릴 때마다 전체 표 measureText → 펜 끊김, 2026-12-14)
+          let Q; if (c0 && c0.rows.length === r.length && c0.rows.every((x, i) => x === r[i])) Q = c0; else {
+          const M = tbNorm(r.map(s => tbCells(s.tx))), { O, S } = tbRegs(M), w0 = r[0].w, cw = M[0].map(() => 2 * w0), need = c => (Math.max(...tbLines(c).map(txMeas)) + 0.8) * w0;
           S.forEach(s => { if (s.j1 === s.j0) cw[s.j0] = Math.max(cw[s.j0], need(M[s.i0][s.j0])); });
           S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(M[s.i0][s.j0]); if (n > h) cw[s.j1] += n - h; } });
-          const Q = { cw, M, O, S, rows: r };
+          Q = { cw, M, O, S, rows: r }; C.set(sig, Q); if (C.size > 4000) C.clear(); }
+          const cw = Q.cw;
           r.forEach((s, i) => { s._tb = { Q, i, head: i === 0 }; const nw = s.p[0] + cw.reduce((a, v) => a + v, 0); if (Math.abs(s.p[2] - nw) > 2e-3) { s.p[2] = nw; s.b = null; } }); }); });
     }
     const penPass = hlOnly => st.strokes.forEach(s => {
