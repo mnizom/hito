@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797229300870">
+<meta name="hito-build" content="1797230448630">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2387,13 +2387,15 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 :root[data-theme="dark"] .note > canvas.ink, :root[data-theme="dark"] #hpg canvas.ink, :root[data-theme="dark"] #qv .card > canvas.ink, :root[data-theme="dark"] #daily > canvas.ink { mix-blend-mode: screen; }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .note > canvas.ink, :root:not([data-theme="light"]) #hpg canvas.ink, :root:not([data-theme="light"]) #qv .card > canvas.ink, :root:not([data-theme="light"]) #daily > canvas.ink { mix-blend-mode: screen; } }
 @media (max-width: 700px) { #daily { display: none; } }
-#inkbar button { width: 42px; height: 42px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); display: grid; place-items: center; }
+#inkbar button { width: 34px; height: 34px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); display: grid; place-items: center; }
 #inkbar button.on { background: var(--ink); color: var(--surface); }
 #inkcols { display: flex; gap: 6px; align-items: center; padding: 0 8px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
 #inkcols button { width: 26px; height: 26px; box-shadow: none; border: 2px solid transparent; }
 #inkcols button.on { border-color: var(--ink); background: inherit; outline: 2px solid var(--surface); outline-offset: -4px; }
 #inkcols button.hl { border-radius: 6px; } #inkcols button.hl.on { background: var(--c, inherit); }
-body.memo #inkbar { display: flex; position: fixed; left: auto !important; top: 8px !important; right: 12px; }   /* 과목노트가 보이면 도구창은 오른쪽 위에 늘 (사용자 2026-12-12) */
+body.memo #inkbar { display: flex; position: fixed; left: auto !important; top: 8px !important; right: 12px; }
+#inkbar { gap: 4px; } #inkbar button svg { width: 18px; height: 18px; } #inkcols { gap: 4px; padding: 0 6px; } #inkcols button { width: 20px; height: 20px; }   /* 도구함 작게 (사용자 2026-12-14) */
+body.memo #inkbar { flex-wrap: wrap; justify-content: flex-end; } body.memo #inkcols { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; box-sizing: border-box; padding: 7px 6px; border-radius: 17px; }   /* 노트 버튼 줄을 가리지 않게: 폭이 모자라면 아랫줄로 (fitBar) */   /* 과목노트가 보이면 도구창은 오른쪽 위에 늘 (사용자 2026-12-12) */
 .here { animation: here 1.8s ease-out; border-radius: 4px; }
 .hx-a, tr.hx-a > td, tr.hx-a > th { background: rgba(255, 196, 0, .42) !important; }   /* 기출 근거: 정답 진하게, 다른 선지 연하게 (카드는 늘 흰 종이) */
 .hx-o, tr.hx-o > td, tr.hx-o > th { background: rgba(255, 196, 0, .14) !important; }
@@ -3270,6 +3272,16 @@ document.getElementById("inktext").onclick = () => { inkTool(INK.tool === "text"
 document.getElementById("inkbox").onclick = () => { inkTool(INK.tool === "box" ? "pen" : "box"); hideTools(); };
 const inkFold = f => { bar.classList.toggle("fold", f); try { localStorage.setItem("hito.ink.fold", f ? "1" : ""); } catch {} };   // 도구함 접기 (사용자 2026-12-14): 기기마다 기억
 try { if (localStorage.getItem("hito.ink.fold")) bar.classList.add("fold"); } catch {}
+const fitBar = () => {   // 노트가 보이면 도구함 폭 = 노트 오른쪽 끝 ~ 왼쪽 위 버튼 줄 끝 (사용자 2026-12-14 "펼쳐도 기존 버튼 안 가리게")
+  if (!document.body.classList.contains("memo")) { bar.style.maxWidth = ""; return; }
+  fitWatch();
+  const m = document.getElementById("memo"), r = m && m.getBoundingClientRect();
+  if (!r || !r.width) { bar.style.maxWidth = ""; return; }
+  let e = r.left; ["memofit", "memofull", "memocardT", "memotidy", "memosave", "memofind"].forEach(id => { const b = document.getElementById(id); if (!b || !b.offsetParent) return; const q = b.getBoundingClientRect(); if (q.width && q.top < r.top + 60) e = Math.max(e, q.right); });
+  bar.style.maxWidth = Math.max(40, innerWidth - 12 - Math.max(e, 0) - 8) + "px";
+};
+const fitRO = new ResizeObserver(() => fitBar()), fitSeen = new Set(), fitWatch = () => ["memo", "memofind"].forEach(id => { const el = document.getElementById(id); if (el && !fitSeen.has(el)) { fitSeen.add(el); fitRO.observe(el); } });   // 노트·검색칸은 나중에 만들어지므로 보일 때 붙임
+addEventListener("resize", fitBar); new MutationObserver(() => { fitWatch(); fitBar(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); setTimeout(() => { fitWatch(); fitBar(); }, 0);
 document.getElementById("inkfold").onclick = () => inkFold(!bar.classList.contains("fold"));
 let lastPt = null; addEventListener("pointermove", e => { lastPt = [e.clientX, e.clientY]; }, true); addEventListener("pointerdown", e => { lastPt = [e.clientX, e.clientY]; }, true);
 addEventListener("keydown", e => {   // ⌥⌘T = 표 (글쓰기 중이 아니면 손이 있는 박스 안 글로)
