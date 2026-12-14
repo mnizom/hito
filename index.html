@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797225407065">
+<meta name="hito-build" content="1797226448661">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4224,7 +4224,13 @@ function memoMake(sub, q) {
   const ctr = s => { if (s.bx) return mid2(s); if (!s.b) bounds(s); return [(s.b[0] + s.b[2]) / 2, (s.b[1] + s.b[3]) / 2]; };
   const inR = (b, x, y) => x > b.p[0] && x < b.p[2] && y > b.p[1] && y < b.p[3];
   const boxes = () => { if (BLv !== layV) { BL = st.strokes.filter(s => s.bx); BM = {}; BL.forEach(b => { BM[b.bx] = b; }); BLv = layV; } return BL; };
-  const holder = (B, x, y, A) => { let o = null; for (const b of B) if (inR(b, x, y) && area(b) > A && (!o || area(b) < area(o))) o = b; return o; };
+  let HG = null;   // 박스 칸 나눔: 소속 찾을 때 그 자리 근처 박스만 봄 (획 7천 × 박스 1.5천을 저장마다 다 훑어 아이패드 펜이 끊김, 2026-12-14)
+  const hgrid = B => { if (HG && HG.B === B && HG.v === layV) return HG; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; B.forEach(b => { x0 = Math.min(x0, b.p[0]); y0 = Math.min(y0, b.p[1]); x1 = Math.max(x1, b.p[2]); y1 = Math.max(y1, b.p[3]); });
+    const N = 64, cw = Math.max(1e-6, (x1 - x0) / N), ch = Math.max(1e-6, (y1 - y0) / N), C = new Map();
+    B.forEach(b => { const i0 = Math.max(0, Math.floor((b.p[0] - x0) / cw)), i1 = Math.min(N - 1, Math.floor((b.p[2] - x0) / cw)), j0 = Math.max(0, Math.floor((b.p[1] - y0) / ch)), j1 = Math.min(N - 1, Math.floor((b.p[3] - y0) / ch)); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * N + j; let L = C.get(k); if (!L) C.set(k, L = []); L.push(b); } });
+    return HG = { B, v: layV, x0, y0, cw, ch, N, C }; };
+  const holder = (B, x, y, A) => { let L = B; if (B === BL && B.length > 64) { const G = hgrid(B), i = Math.floor((x - G.x0) / G.cw), j = Math.floor((y - G.y0) / G.ch); L = i < 0 || j < 0 || i >= G.N || j >= G.N ? [] : G.C.get(i * G.N + j) || []; }
+    let o = null; for (const b of L) if (inR(b, x, y) && area(b) > A && (!o || area(b) < area(o))) o = b; return o; };
   let GA = {}, GAv = 0;   // 글 묶음(g)의 맨 위 줄: 묶음 전체가 그 줄이 든 박스 것 (사용자 2026-12-10 "표 찢어졌잖아": 박스 아래로 넘친 표 행이 윗 박스 글로 가던 것)
   const gAnc = s => { if (!s.tx || !s.g) return s; if (GAv !== layV) { GA = {}; st.strokes.forEach(x => { if (!x.tx || !x.g) return; const a = GA[x.g]; if (!a || x.p[1] < a.p[1] - 1e-9 || (Math.abs(x.p[1] - a.p[1]) < 1e-9 && x.p[0] < a.p[0])) GA[x.g] = x; }); GAv = layV; } return GA[s.g] && st.strokes.includes(GA[s.g]) ? GA[s.g] : s; };
   const own = s => { if (s._v !== layV) { const [x, y] = ctr(gAnc(s)); s._o = holder(boxes(), x, y, s.bx ? area(s) : 0); s._v = layV; } return s._o; };
