@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797226448661">
+<meta name="hito-build" content="1797228912265">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2378,6 +2378,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #qv .card > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 #inkbar { display: none; position: fixed; left: 0; top: 0; gap: 8px; z-index: 40; }   /* 도구함: 펜을 한 자리에 꾹 누르면 그 자리에 (사용자 2026-11-10) */
 #inkbar.show { display: flex; }
+#inkbar.fold > :not(#inkfold) { display: none !important; }   /* 도구함 접기: 펼치기 버튼만 (사용자 2026-12-14) */
+#inkbar.fold #inkfold svg { transform: rotate(180deg); }
 .inkon { }   /* 펜 켜진 곳 표시 없음 (사용자 2026-11-10) */
 #daily { position: relative; flex: 1; align-self: stretch; min-height: 64px; margin: 0 16px; border-radius: 16px; }   /* 하루 다짐: 보이는 상자 없이 영역만 */
 #daily > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -2408,7 +2410,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 <div class="top"><div id="tabs" hidden><div class="mode" id="tabsw"><button data-t="basic">기초노트</button><button data-t="deep">심화카드</button></div><select id="chs" aria-label="장"></select><select id="cds" aria-label="목차"></select></div><div class="wrap"><div class="bar"><span id="prog"></span></div>
 <select id="sel" aria-label="과목"></select>
 <div class="nav"><button id="prev" class="round" aria-label="이전 카드"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="카드 코드"><button id="next" class="round" aria-label="다음 카드"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div></div>
-<div id="qv"></div></main></div><button id="mic" aria-label="말하기" hidden></button><button id="pen" aria-label="쓰기" hidden></button><button id="ok" aria-label="채점" hidden></button><div id="inkbar"><span id="inkcols"></span><button id="inkerase" aria-label="지우개"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8zM10 10l7 7M3 21h18"/></svg></button><button id="inklasso" aria-label="올가미"><svg viewBox="0 0 24 24"><path d="M7.5 16.2C4.8 15 3 12.9 3 10.5 3 6.4 7 3 12 3s9 3.4 9 7.500-4 7.500-9 7.500c-.9 0-1.800-.1-2.600-.3"/><circle cx="7.500" cy="17" r="2"/><path d="M7.500 19c0 1.500-.8 2.500-2.500 3"/></svg></button><button id="inktext" aria-label="글자"><svg viewBox="0 0 24 24"><path d="M5 6V4.500h14V6M12 4.500v15M9 19.500h6"/></svg></button><button id="inkbox" aria-label="박스"><svg viewBox="0 0 24 24"><rect x="3.500" y="4" width="17" height="16" rx="2.500"/><path d="M3.500 9h17"/></svg></button><button id="inkphoto" aria-label="사진 추가"><svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 17 5-4.500 3.500 3L16 12l4.500 4"/></svg></button><input id="inkfile" type="file" accept="image/*" hidden><button id="inkundo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+<div id="qv"></div></main></div><button id="mic" aria-label="말하기" hidden></button><button id="pen" aria-label="쓰기" hidden></button><button id="ok" aria-label="채점" hidden></button><div id="inkbar"><span id="inkcols"></span><button id="inkerase" aria-label="지우개"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 11-11 7 7-8 8zM10 10l7 7M3 21h18"/></svg></button><button id="inklasso" aria-label="올가미"><svg viewBox="0 0 24 24"><path d="M7.5 16.2C4.8 15 3 12.9 3 10.5 3 6.4 7 3 12 3s9 3.4 9 7.500-4 7.500-9 7.500c-.9 0-1.800-.1-2.600-.3"/><circle cx="7.500" cy="17" r="2"/><path d="M7.500 19c0 1.500-.8 2.500-2.500 3"/></svg></button><button id="inktext" aria-label="글자"><svg viewBox="0 0 24 24"><path d="M5 6V4.500h14V6M12 4.500v15M9 19.500h6"/></svg></button><button id="inkbox" aria-label="박스"><svg viewBox="0 0 24 24"><rect x="3.500" y="4" width="17" height="16" rx="2.500"/><path d="M3.500 9h17"/></svg></button><button id="inkphoto" aria-label="사진 추가"><svg viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 17 5-4.500 3.500 3L16 12l4.500 4"/></svg></button><input id="inkfile" type="file" accept="image/*" hidden><button id="inkundo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="inkfold" aria-label="도구 접기"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
 <script>
 if (parent.document.documentElement.dataset.theme) document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme;
 const tb = parent.hitoTextbook, sel = document.getElementById("sel"), qv = document.getElementById("qv"), code = document.getElementById("code"), prev = document.getElementById("prev"), next = document.getElementById("next");
@@ -3254,7 +3256,8 @@ function inkTool(t, col) {
 }
 const bar = document.getElementById("inkbar"), hideTools = () => { if (!document.body.classList.contains("memo")) bar.classList.remove("show"); };
 function showTools(x, y) {   // 펜을 놓은 자리 위에 도구함
-  bar.classList.add("show"); INK.toolAt = [x, y]; if (document.body.classList.contains("memo")) return;   // 노트에서는 오른쪽 위에 고정
+  bar.classList.add("show"); INK.toolAt = [x, y]; if (bar.classList.contains("fold")) inkFold(false);   // 꾹 누르면 접어 둔 도구함도 펼침
+  if (document.body.classList.contains("memo")) return;   // 노트에서는 오른쪽 위에 고정
   const w = bar.offsetWidth, h = bar.offsetHeight;
   bar.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px";
   bar.style.top = (y - h - 18 > 8 ? y - h - 18 : Math.min(innerHeight - h - 8, y + 24)) + "px";
@@ -3265,6 +3268,9 @@ document.getElementById("inkerase").onclick = () => { inkTool(INK.tool === "eras
 document.getElementById("inklasso").onclick = () => { inkTool(INK.tool === "lasso" ? "pen" : "lasso"); hideTools(); };
 document.getElementById("inktext").onclick = () => { inkTool(INK.tool === "text" ? "pen" : "text"); hideTools(); };
 document.getElementById("inkbox").onclick = () => { inkTool(INK.tool === "box" ? "pen" : "box"); hideTools(); };
+const inkFold = f => { bar.classList.toggle("fold", f); try { localStorage.setItem("hito.ink.fold", f ? "1" : ""); } catch {} };   // 도구함 접기 (사용자 2026-12-14): 기기마다 기억
+try { if (localStorage.getItem("hito.ink.fold")) bar.classList.add("fold"); } catch {}
+document.getElementById("inkfold").onclick = () => inkFold(!bar.classList.contains("fold"));
 let lastPt = null; addEventListener("pointermove", e => { lastPt = [e.clientX, e.clientY]; }, true); addEventListener("pointerdown", e => { lastPt = [e.clientX, e.clientY]; }, true);
 addEventListener("keydown", e => {   // ⌥⌘T = 표 (글쓰기 중이 아니면 손이 있는 박스 안 글로)
   if (e.code !== "KeyT" || !(e.metaKey || e.ctrlKey) || !e.altKey || e.defaultPrevented || !memoNow?.tableAt) return;
