@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797231798991">
+<meta name="hito-build" content="1797237318254">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3981,10 +3981,31 @@ function solvedMark(k, m) {
 }
 function drawAr() {
   solvLoad(); arT.hidden = pmT.hidden = !hplan; if (!hplan) return;
-  const a = arrived(), n = Object.values(solv).filter(Boolean).length;
-  arT.classList.toggle("on", !!a); arT.textContent = a ? n + "문제" : "국시실 도착";
+  const a = arrived(), m = stuMin.size;
+  arT.classList.toggle("on", !!a); arT.textContent = a ? (m >= 60 ? Math.floor(m / 60) + "시간 " : "") + (m % 60) + "분" : "국시실 도착";
 }
-arT.onclick = arrive;
+arT.onclick = () => { arrive(); stuTick(); };
+// 공부 시간 (사용자 2026-12-14 "문제 수 말고 공부 시간, 화면 켜져 있는 시간"): 도착한 날, 앱 화면이 보이는 동안 1분 단위로 기록. 저장 "공부시간_<날짜>" {m: [그날 0시부터 분 번호]} — 기기 여러 대가 켜져 있어도 같은 분은 한 번 (합집합)
+let stuMin = new Set(), stuDay = "", stuOk = false, stuSent = 0;
+function stuLoad() {
+  const d = today_(); if (stuDay === d) return; stuDay = d; stuMin = new Set(); stuOk = false; stuSent = 0;
+  stateSafe("공부시간_" + d).then(v => { if (stuDay !== d) return; (v.m || []).forEach(x => stuMin.add(x)); stuOk = true; drawAr(); });
+}
+async function stuSave() {   // 다른 기기가 그 사이 쓴 분도 살리려고 서버 것을 다시 읽어 합친 뒤 저장
+  const d = stuDay; if (!stuOk) return;
+  const v = await stateSafe("공부시간_" + d); if (stuDay !== d) return;
+  (v.m || []).forEach(x => stuMin.add(x)); stuSent = stuMin.size;
+  if ((v.m || []).length !== stuMin.size) tb.save("공부시간_" + d, { m: [...stuMin].sort((a, b) => a - b) });
+  drawAr();
+}
+function stuTick() {
+  stuLoad(); if (document.hidden || !arrived()) return;
+  const t = new Date(), k = t.getHours() * 60 + t.getMinutes();
+  if (!stuMin.has(k)) { stuMin.add(k); drawAr(); }
+  if (stuOk && stuMin.size !== stuSent) stuSave();
+}
+setInterval(stuTick, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) stuTick(); });
 // 명제 (사용자 2026-12-07): 도착 왼쪽 버튼 → 왼쪽 칸(문제 줄 아래)에 기출 선지로 만든 명제 묶음 (교과서 목차 순). 줄마다 체크 = 노트에 정리함, 상태 "명제체크_<과목>" {체크키: 1}
 const propEl = document.getElementById("prop"); let pchk = {}, pchkSub = null, pchkOk = false;
 function propSet(on) { document.body.classList.toggle("propon", on); pmT.setAttribute("aria-pressed", on); propEl.hidden = !on; if (on) propFill(); }
@@ -4013,7 +4034,7 @@ function propFill() {
 }
 propSet(tb.posOf("명제켬") === "1");
 { const d = document.createElement("button"); d.id = "unsv"; d.setAttribute("aria-label", "저장 안 됨"); d.hidden = true; d.onclick = () => tb.kick?.(); document.body.append(d); if (tb.unsent) setInterval(() => { d.hidden = !tb.unsent(); }, 1500); }   // 서버에 못 올린 것이 있을 때만 빨간 점 (기기에는 남아 있음). 누르면 바로 다시 올림
-stateSafe("플래너").then(v => { hplan = v; drawAr(); });
+stateSafe("플래너").then(v => { hplan = v; drawAr(); stuTick(); });
 // 날짜가 바뀌면 새로고침 없이: D-day·날짜·도착 버튼·열려 있는 홈 (사용자 2026-12-03). 10초마다, 앱으로 돌아올 때 확인
 let dayNow = today_();
 function dayTick() {
