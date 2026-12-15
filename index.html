@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797324044606">
+<meta name="hito-build" content="1797324263217">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4750,7 +4750,7 @@ function memoMake(sub, q) {
   const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
   st.save = () => {
     layV++; extent();   // 박스 소속·종이 크기 다시 잼
-    if (!loaded) { tb.inkSave(st.card.sub, docKey(0), st.strokes.filter(s => !s.wait).map(inkEnc)); return; }   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
+    if (!loaded) return;   // 다 읽기 전에는 서버에 쓰지 않음: 첫 묶음(박스 문서)을 덮어써 박스가 다 사라진 사고 (2026-12-15, 저장·새로고침 버튼을 읽는 중에 누름). 읽는 동안 쓴 획은 다 읽은 뒤 저장됨   // 예전 것을 다 읽기 전: 첫 묶음에 더하기만
     const by = {}, size = {};
     const wsz = s => s.p.length + (s.tx ? s.tx.length * 8 : 0);   // 묶음 크기: 글은 글자 수까지 셈 (글 많은 묶음에 새 필기가 붙어 매번 큰 문서를 저장 → 펜 끊김, 2026-12-14)
     st.strokes.forEach(s => { if (s.k !== undefined) size[s.k] = (size[s.k] || 0) + wsz(s); });
