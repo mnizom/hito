@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797237318254">
+<meta name="hito-build" content="1797324044606">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2238,8 +2238,9 @@ body.memo:not(.noteoff) .lkq { display: inline-grid; place-items: center; width:
 #memofind svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #memofind input { width: min(220px, 40vw); height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 14px; outline: none; }
 #memofind input[hidden], #memofind span[hidden] { display: none; }
-#memofit, #memofull, #memocardT, #memotidy, #memosave, #memofind { right: auto; bottom: auto; top: 10px; }   /* 노트 버튼 줄 = 왼쪽 위 (사용자 2026-12-12) */
-#memofit { left: 10px; } #memofull { left: 54px; } #memocardT, #memotidy { left: 98px; } #memosave { left: 142px; } #memofind { left: 186px; flex-direction: row; }
+#memofit, #memofull, #memocardT, #memotidy, #memosave, #memoreload, #memofind { right: auto; bottom: auto; top: 10px; }
+#memoreload { position: absolute; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); z-index: 4; } #memoreload svg { width: 16px; height: 16px; } #memoreload[data-s="busy"] { opacity: .5; }   /* 노트 버튼 줄 = 왼쪽 위 (사용자 2026-12-12) */
+#memofit { left: 10px; } #memofull { left: 54px; } #memocardT, #memotidy { left: 98px; } #memosave { left: 142px; } #memoreload { left: 186px; } #memofind { left: 230px; flex-direction: row; }
 #memofind span { font-size: 12px; color: var(--ink-2); background: var(--surface); padding: 3px 8px; border-radius: 999px; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
 #memosave svg { width: 16px; height: 16px; } #memosave .b { display: none; } #memosave[data-s="ok"] { background: #1f9d55; color: #fff; } #memosave[data-s="ok"] .a { display: none; } #memosave[data-s="ok"] .b { display: inline; } #memosave[data-s="busy"] { opacity: .5; } #memosave[data-s="bad"] { background: #e5383b; color: #fff; }
 #memotidy { position: absolute; right: 98px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); } #memofull[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
@@ -3277,7 +3278,7 @@ const fitBar = () => {   // 노트가 보이면 도구함 폭 = 노트 오른쪽
   fitWatch();
   const m = document.getElementById("memo"), r = m && m.getBoundingClientRect();
   if (!r || !r.width) { bar.style.maxWidth = ""; return; }
-  let e = r.left; ["memofit", "memofull", "memocardT", "memotidy", "memosave", "memofind"].forEach(id => { const b = document.getElementById(id); if (!b || !b.offsetParent) return; const q = b.getBoundingClientRect(); if (q.width && q.top < r.top + 60) e = Math.max(e, q.right); });
+  let e = r.left; ["memofit", "memofull", "memocardT", "memotidy", "memosave", "memoreload", "memofind"].forEach(id => { const b = document.getElementById(id); if (!b || !b.offsetParent) return; const q = b.getBoundingClientRect(); if (q.width && q.top < r.top + 60) e = Math.max(e, q.right); });
   bar.style.maxWidth = Math.max(40, innerWidth - 12 - Math.max(e, 0) - 8) + "px";
 };
 const fitRO = new ResizeObserver(() => fitBar()), fitSeen = new Set(), fitWatch = () => ["memo", "memofind"].forEach(id => { const el = document.getElementById(id); if (el && !fitSeen.has(el)) { fitSeen.add(el); fitRO.observe(el); } });   // 노트·검색칸은 나중에 만들어지므로 보일 때 붙임
@@ -4149,6 +4150,11 @@ async function noteSaveNow() {
 memoSave.onclick = () => noteSaveNow();
 memoSave.addEventListener("pointerdown", ev => ev.preventDefault());   // 누를 때 글 창에서 커서를 안 뺏음
 addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === "KeyS" && memoNow) { e.preventDefault(); noteSaveNow(); } }, true);
+// 새로고침 버튼 (사용자 2026-12-15 "새로고침 매번 나가기 그런데"): 저장 먼저 → 앱 다시 읽기. 못 올린 것은 기기에 남아 있어 다시 읽은 뒤 올라감
+const memoReload = document.createElement("button"); memoReload.id = "memoreload"; memoReload.setAttribute("aria-label", "새로고침");
+memoReload.innerHTML = "<svg viewBox=\\"0 0 24 24\\"><path d=\\"M20 12a8 8 0 1 1-2.340-5.660M20 4v4.500h-4.500\\"/></svg>";
+memoReload.onclick = async () => { if (memoReload.dataset.s === "busy") return; memoReload.dataset.s = "busy"; try { await noteSaveNow(); } catch {} try { top.location.reload(); } catch { location.reload(); } };
+memoReload.addEventListener("pointerdown", ev => ev.preventDefault());
 function imeKey(ev, run) {   // 한글 조합 중 Enter·Tab 을 한 번만 (사용자 2026-12-08 "엔터 치면 두칸"): 크롬은 조합 중 키 뒤에 같은 키가 한 번 더 옴 → 그걸로 처리, 안 오면(사파리 등) 조합이 끝난 뒤 처리
   const t = ev.target, k = ev.key, sh = ev.shiftKey;
   if (ev.isComposing) { const p = t._ime = { k, sh }; t.addEventListener("compositionend", () => setTimeout(() => { if (t._ime === p) { t._ime = null; run(k, sh); } }, 60), { once: true }); return; }
@@ -4181,7 +4187,7 @@ function setMemo(sub) {
   selClear(); memoNow?.stop(); memoNow = null; memoEl.textContent = ""; document.body.classList.toggle("memo", !!(sub && tb.ink));
   if (!sub || !tb.ink) return;
   memoNow = memos[sub] || (memos[sub] = memoMake(sub));
-  memoEl.append(memoNow.box, memoPath, memoCardT, memoCard, memoFull, memoFit, memoSave, memoFind);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자"), 개요 없앰 (2026-12-12) */ cardUI(); memoNow.draw();
+  memoEl.append(memoNow.box, memoPath, memoCardT, memoCard, memoFull, memoFit, memoSave, memoReload, memoFind);   /* 정렬 버튼 없앰 (사용자 2026-12-09 "정렬을 없애자"), 개요 없앰 (2026-12-12) */ cardUI(); memoNow.draw();
 }
 memoFit.onclick = () => { if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
