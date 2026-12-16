@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797427007926">
+<meta name="hito-build" content="1797428218658">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2351,6 +2351,7 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .exb button.k { color: var(--surface); background: var(--ink); }
 .exb button.arm { color: #fff; background: #e5383b; }
 .exb button.ar { width: 32px; padding: 0; }
+.exb button.on { color: var(--surface); background: var(--ink); }
 .exb button:disabled { opacity: .25; }
 .exb .t { flex: 1; min-width: 0; text-align: center; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .exnums { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 2px 8px; }
@@ -3763,22 +3764,31 @@ function exBar() {
     t.textContent = ex.r.y + " · " + (ex.i + 1) + "/" + n + (ex.m === "run" ? " (" + ex.r.ks.filter(k => ex.r.a[k]).length + ")" : "");
     w.append(p, t, q);
     if (ex.m === "run") w.append(exBtn(exArm ? "채점 확인" : "채점", exGrade, exArm ? "arm" : "k"));
-    else w.append(exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); }));
+    else w.append(exBtn("해설", () => { exHxOn = !exHxOn; if (exHxOn) exHx(); else exBar(); }, exHxOn ? "on" : ""), exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); }));
   } else {
     t.textContent = ex.m === "res" ? ex.r.y : "시험"; w.append(t);
     if (ex.m === "res") w.append(exBtn("연도", () => { ex = { m: "pick" }; exDraw(); }));
   }
+  if ((ex.m === "run" || ex.m === "rev") && hs) { const k = exKs()[ex.i], stem = String(chStem[exSub]?.[k] || "").replace(/\\s+/g, " ").trim(); if (k) lkCorner(w, { deck: "기출:" + exSub, key: k, title: k + (stem ? " " + (stem.length > 26 ? stem.slice(0, 26) + "…" : stem) : "") }, "lkq"); }   // 시험 화면에서도 문제를 과목노트로 끌어다 놓기 (사용자 2026-12-16)
   w.append(exBtn("나가기", () => exClose()));
   jbar.append(w);
 }
-function exGo(i) { if (i < 0 || i >= exKs().length) return; ex.i = i; exArm = 0; if (ex.m === "run") { ex.r.i = i; exSave(); } exDraw(); jmemo.scrollTop = 0; }
+function exGo(i) { if (i < 0 || i >= exKs().length) return; ex.i = i; exArm = 0; if (ex.m === "run") { ex.r.i = i; exSave(); } exDraw(); jmemo.scrollTop = 0; if (ex.m === "rev" && exHxOn) exHx(); }
+let exHxOn = false;   // 다시 보기에서 해설 켜 둠: 문항을 넘기면 그 문항 해설도 (사용자 2026-12-16)
+function exHx() {   // 시험 화면(문제 줄·선지)은 그대로 두고 카드 쪽에만 해설·근거 표시
+  const it = ex && exItem(exKs()[ex.i]); exBar(); if (!it) return;
+  qv.querySelectorAll(".hxn").forEach(e => e.remove()); qv.querySelectorAll(".hx-a, .hx-o").forEach(e => e.classList.remove("hx-a", "hx-o"));
+  act = it; hxJump = true; exsEl.querySelectorAll(".ex.cur").forEach(r => r.classList.remove("cur"));
+  const jr = [...exsEl.children].find(r => r.dataset.k === it.k); if (jr) jr.classList.add("cur");
+  goTab(hs.merged || (hs.basic && it.b.length) ? "basic" : "deep", true).then(mCard);
+}
 function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
   exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length };
   exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
   const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
   if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
-  ex = done.length ? { m: "rev", r: rec, i: 0, ks: done } : { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0;   // 채점하면 푼 문항만 고친 선지로
+  ex = done.length ? { m: "rev", r: rec, i: 0, ks: done } : { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0; if (ex.m === "rev" && exHxOn) exHx();   // 채점하면 푼 문항만 고친 선지로
 }
 const exKs = () => ex.ks || ex.r.ks;
 function exStart(y) {
@@ -3811,7 +3821,7 @@ function exRes() {
     const no = document.createElement("b"), ic = document.createElement("i"), mm = document.createElement("span"), s = document.createElement("span");
     b.className = "exrow" + (good ? "" : " bad"); no.textContent = k; ic.textContent = good ? "O" : "X"; mm.className = "m"; mm.textContent = (a || "-") + (good ? "" : " → " + (it ? it.a : "?"));
     s.className = "s"; s.textContent = (c.on ? "OX " + c.o + "/" + c.on : "") + (c.d ? " △" + c.d : "");
-    b.append(no, ic, mm, s); b.onclick = () => { ex = { m: "rev", r, i }; exDraw(); jmemo.scrollTop = 0; }; jmemo.append(b);
+    b.append(no, ic, mm, s); b.onclick = () => { ex = { m: "rev", r, i }; exDraw(); jmemo.scrollTop = 0; if (exHxOn) exHx(); }; jmemo.append(b);
   });
 }
 function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev): 정답·내 답·O△X 맞고 틀림·고친 선지
