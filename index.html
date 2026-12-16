@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797400633501">
+<meta name="hito-build" content="1797427007926">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3758,7 +3758,7 @@ function exBtn(t, f, c) { const b = document.createElement("button"); b.textCont
 function exBar() {
   jbar.querySelector(".exb")?.remove(); const w = document.createElement("div"), t = document.createElement("span"); w.className = "exb"; t.className = "t";
   if (ex.m === "run" || ex.m === "rev") {
-    const n = ex.r.ks.length, p = exBtn("‹", () => exGo(ex.i - 1), "ar"), q = exBtn("›", () => exGo(ex.i + 1), "ar");
+    const n = exKs().length, p = exBtn("‹", () => exGo(ex.i - 1), "ar"), q = exBtn("›", () => exGo(ex.i + 1), "ar");
     p.disabled = ex.i < 1; q.disabled = ex.i >= n - 1;
     t.textContent = ex.r.y + " · " + (ex.i + 1) + "/" + n + (ex.m === "run" ? " (" + ex.r.ks.filter(k => ex.r.a[k]).length + ")" : "");
     w.append(p, t, q);
@@ -3771,13 +3771,16 @@ function exBar() {
   w.append(exBtn("나가기", () => exClose()));
   jbar.append(w);
 }
-function exGo(i) { if (i < 0 || i >= ex.r.ks.length) return; ex.i = i; exArm = 0; if (ex.m === "run") { ex.r.i = i; exSave(); } exDraw(); jmemo.scrollTop = 0; }
+function exGo(i) { if (i < 0 || i >= exKs().length) return; ex.i = i; exArm = 0; if (ex.m === "run") { ex.r.i = i; exSave(); } exDraw(); jmemo.scrollTop = 0; }
 function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
   exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length };
   exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
-  ex = { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0;
+  const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
+  if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
+  ex = done.length ? { m: "rev", r: rec, i: 0, ks: done } : { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0;   // 채점하면 푼 문항만 고친 선지로
 }
+const exKs = () => ex.ks || ex.r.ks;
 function exStart(y) {
   const ks = items.filter(x => exYr(x.k) === y).map(x => x.k); if (!ks.length) return;
   exD.cur = { y, ks, a: {}, ox: {}, t0: Date.now(), i: 0 }; exSave();
@@ -3812,8 +3815,8 @@ function exRes() {
   });
 }
 function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev): 정답·내 답·O△X 맞고 틀림·고친 선지
-  const r = ex.r, k = r.ks[ex.i], it = exItem(k), rev = ex.m === "rev", nums = document.createElement("div"); nums.className = "exnums";
-  r.ks.forEach((kk, j) => { const b = exBtn(String(j + 1), () => exGo(j)), x = exItem(kk); if (rev) b.classList.add(x && r.a[kk] && isRight(x, r.a[kk]) ? "ok" : "bad"); else if (r.a[kk]) b.classList.add("on"); if (j === ex.i) b.classList.add("cur"); nums.append(b); });
+  const r = ex.r, ks = exKs(), k = ks[ex.i], it = exItem(k), rev = ex.m === "rev", nums = document.createElement("div"); nums.className = "exnums";
+  ks.forEach((kk, j) => { const b = exBtn(String(j + 1), () => exGo(j)), x = exItem(kk); if (rev) b.classList.add(x && r.a[kk] && isRight(x, r.a[kk]) ? "ok" : "bad"); else if (r.a[kk]) b.classList.add("on"); if (j === ex.i) b.classList.add("cur"); nums.append(b); });
   jmemo.append(nums);
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
