@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797324263217">
+<meta name="hito-build" content="1797400633501">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2344,6 +2344,36 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jo.bad { background: rgba(229, 56, 59, .13); } .jo.bad b { color: #e5383b; }
 #jbar .ex .go { margin-left: 0; width: auto; min-width: 48px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--surface); background: var(--ink); }
 #jbar > [hidden] { display: none; }
+#jexam { flex: none; height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+#jbar.exam > :not(.exb) { display: none !important; }   /* 시험 모드 (사용자 2026-12-16) */
+.exb { flex: 1; display: flex; align-items: center; gap: 5px; min-width: 0; }
+.exb button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+.exb button.k { color: var(--surface); background: var(--ink); }
+.exb button.arm { color: #fff; background: #e5383b; }
+.exb button.ar { width: 32px; padding: 0; }
+.exb button:disabled { opacity: .25; }
+.exb .t { flex: 1; min-width: 0; text-align: center; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.exnums { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 2px 8px; }
+.exnums button { min-width: 28px; height: 26px; padding: 0 4px; border-radius: 7px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); background: var(--surface-2); }
+.exnums button.on { color: var(--surface); background: var(--ink-2); }
+.exnums button.ok { color: #1f9d55; background: rgba(31, 157, 85, .2); }
+.exnums button.bad { color: #e5383b; background: rgba(229, 56, 59, .16); }
+.exnums button.cur { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.jox button[data-m="△"].on { background: #e0a100; color: #fff; }
+.jox button.right { box-shadow: 0 0 0 2px #1f9d55; }
+.jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
+#jmemo.exrev .jo { cursor: default; }
+.exyr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--surface-2); }
+.exyr > button { min-width: 64px; height: 32px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--surface); background: var(--ink); }
+.exyr > span { font-size: 12px; color: var(--ink-2); margin-right: 4px; }
+.exyr .rc { height: 26px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface-2); }
+.exhd { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0 4px 8px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exhd span { font-size: 13px; font-weight: 600; color: var(--ink-2); align-self: flex-end; }
+.exrow { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 5px 6px; border-radius: 8px; text-align: left; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--ink); background: transparent; }
+.exrow b { width: 3.2em; color: var(--ink-2); }
+.exrow i { font-style: normal; width: 1.2em; font-weight: 700; color: #1f9d55; }
+.exrow.bad i, .exrow.bad .m { color: #e5383b; }
+.exrow .s { margin-left: auto; font-size: 12px; color: var(--ink-2); }
 #jbar #subdd { flex: 0 1 auto; min-width: 0; max-width: none; height: 36px; margin-right: 4px; }
 @media (min-width: 701px) {   /* 문제 줄을 작게: 검색창 자리 (사용자 2026-12-03) */
   body.split:not(.solo) #jbar:not([hidden]) { gap: 3px; }
@@ -3624,6 +3654,7 @@ function drawSubs() {
 }
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
+  if (ex) exClose(true);
   hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
   exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub); oxLoad(s.sub); propFill();
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
@@ -3663,6 +3694,8 @@ function jProg() {   // 과목 전체 문항 중 손댄 문항 (답 고름·완�
   let e = document.getElementById("jprog"); if (!e) { e = document.createElement("span"); e.id = "jprog"; }
   const srT = document.getElementById("srT"); if (srT?.parentNode === jbar) jbar.insertBefore(e, srT); else jbar.append(e);
   e.textContent = items.filter(x => picks[x.k]).length + "/" + items.length;
+  let b = document.getElementById("jexam"); if (!b) { b = document.createElement("button"); b.id = "jexam"; b.textContent = "시험"; b.onclick = exOpen; }
+  e.after(b);
 }
 function pickN(it, n) {
   if (picks[it.k] === n) delete picks[it.k]; else picks[it.k] = n;
@@ -3687,15 +3720,124 @@ function oxSet(it, n, m) {
   if (t === ".....") delete oxMap[it.k]; else oxMap[it.k] = t; tb.save("선지OX_" + hs.sub, oxMap); jPaint(it);
 }
 function jPaint(it) {
+  if (ex) return;
   const p = picks[it.k], num = p && /^[1-5]$/.test(String(p));
   const ox = oxMap[it.k] || ""; jmemo.classList.toggle("ans", !!p && p !== "p");
   jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.querySelectorAll(".jox button").forEach(c => c.classList.toggle("on", ox[n - 1] === c.dataset.m)); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
+// 시험 모드 (사용자 2026-12-16): 연도 하나를 풀고(정답·고친 선지 안 보임) 채점. 선지마다 O·△·X 도 같이 기록
+// 상태 "시험_<과목>" = { cur: 푸는 중 {y, ks, a: {문항: 번호}, ox: {문항: "O△X.."}, t0, i}, rec: {t0: {y, ks, a, ox, t0, t1, s 맞은 수, n}} }
+let ex = null, exD = null, exSub = null, exArm = 0;   // ex = 화면 {m: pick 연도 고르기 | run 풀기 | res 결과 | rev 다시 보기, r 기록, i 문항 위치}
+const exItem = k => items.find(x => x.k === k);
+const exYr = k => "20" + String(k).slice(0, 2);
+const exTrue = (k, n) => { const f = chFix[exSub]?.[k]?.[n - 1]; return f ? !f[0] : null; };   // 선지 진술이 맞는지 (선지교정 끝난 과목만, 모르면 null)
+function exOxCount(r, k) {
+  let o = 0, on = 0, d = 0;
+  String(r.ox[k] || "").split("").forEach((m, i) => { if (m === "△") d++; else if (m === "O" || m === "X") { const t = exTrue(k, i + 1); if (t === null) return; on++; if ((m === "O") === t) o++; } });
+  return { o, on, d };
+}
+function exScore(r) {
+  let s = 0, o = 0, on = 0, d = 0;
+  r.ks.forEach(k => { const it = exItem(k), a = r.a[k]; if (it && a && isRight(it, a)) s++; const c = exOxCount(r, k); o += c.o; on += c.on; d += c.d; });
+  return { s, o, on, d };
+}
+const exDate = t => { const d = new Date(+t); return (d.getMonth() + 1) + "." + d.getDate(); };
+async function exOpen() {
+  if (!hs) return; const sub = hs.sub;
+  if (exSub !== sub || !exD) { const v = await stateSafe("시험_" + sub); if (hs?.sub !== sub) return; exD = v || {}; exSub = sub; }
+  ex = exD.cur ? { m: "run", r: exD.cur, i: exD.cur.i || 0 } : { m: "pick" };
+  jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; exDraw();
+}
+function exClose(quiet) {
+  ex = null; exArm = 0; jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
+  if (!quiet) { if (jit) jblGo(jit); else { jmemo.textContent = ""; jmemo.hidden = true; } }
+}
+const exSave = () => tb.save("시험_" + exSub, exD);
+function exBtn(t, f, c) { const b = document.createElement("button"); b.textContent = t; if (c) b.className = c; b.onclick = f; return b; }
+function exBar() {
+  jbar.querySelector(".exb")?.remove(); const w = document.createElement("div"), t = document.createElement("span"); w.className = "exb"; t.className = "t";
+  if (ex.m === "run" || ex.m === "rev") {
+    const n = ex.r.ks.length, p = exBtn("‹", () => exGo(ex.i - 1), "ar"), q = exBtn("›", () => exGo(ex.i + 1), "ar");
+    p.disabled = ex.i < 1; q.disabled = ex.i >= n - 1;
+    t.textContent = ex.r.y + " · " + (ex.i + 1) + "/" + n + (ex.m === "run" ? " (" + ex.r.ks.filter(k => ex.r.a[k]).length + ")" : "");
+    w.append(p, t, q);
+    if (ex.m === "run") w.append(exBtn(exArm ? "채점 확인" : "채점", exGrade, exArm ? "arm" : "k"));
+    else w.append(exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); }));
+  } else {
+    t.textContent = ex.m === "res" ? ex.r.y : "시험"; w.append(t);
+    if (ex.m === "res") w.append(exBtn("연도", () => { ex = { m: "pick" }; exDraw(); }));
+  }
+  w.append(exBtn("나가기", () => exClose()));
+  jbar.append(w);
+}
+function exGo(i) { if (i < 0 || i >= ex.r.ks.length) return; ex.i = i; exArm = 0; if (ex.m === "run") { ex.r.i = i; exSave(); } exDraw(); jmemo.scrollTop = 0; }
+function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
+  if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
+  exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length };
+  exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
+  ex = { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0;
+}
+function exStart(y) {
+  const ks = items.filter(x => exYr(x.k) === y).map(x => x.k); if (!ks.length) return;
+  exD.cur = { y, ks, a: {}, ox: {}, t0: Date.now(), i: 0 }; exSave();
+  ex = { m: "run", r: exD.cur, i: 0 }; exDraw(); jmemo.scrollTop = 0;
+}
+function exDraw() {
+  if (!ex) return; const st = jmemo.scrollTop;
+  exBar(); jmemo.textContent = ""; jmemo.classList.remove("ans"); jmemo.classList.toggle("exrev", ex.m === "rev");
+  if (ex.m === "pick") exPick(); else if (ex.m === "res") exRes(); else exQ();
+  jmemo.scrollTop = st;
+}
+function exPick() {
+  const ys = [...new Set(items.map(x => exYr(x.k)))].sort(), rec = Object.values(exD.rec || {});
+  ys.forEach(y => {
+    const row = document.createElement("div"), c = document.createElement("span"); row.className = "exyr";
+    c.textContent = items.filter(x => exYr(x.k) === y).length + "문항";
+    row.append(exBtn(y, () => exStart(y)), c);
+    rec.filter(r => r.y === y).sort((a, b) => b.t0 - a.t0).forEach(r => row.append(exBtn(r.s + "/" + r.n + " · " + exDate(r.t0), () => { ex = { m: "res", r }; exDraw(); jmemo.scrollTop = 0; }, "rc")));
+    jmemo.append(row);
+  });
+}
+function exRes() {
+  const r = ex.r, sc = exScore(r), hd = document.createElement("div"), z = document.createElement("span"); hd.className = "exhd";
+  z.textContent = (sc.on ? "OX " + sc.o + "/" + sc.on : "") + (sc.d ? " · △ " + sc.d : "") + " · " + exDate(r.t0) + " · " + Math.max(1, Math.round((r.t1 - r.t0) / 60000)) + "분";
+  hd.append(r.s + " / " + r.n, z); jmemo.append(hd);
+  r.ks.forEach((k, i) => {
+    const it = exItem(k), a = r.a[k], good = !!(it && a && isRight(it, a)), c = exOxCount(r, k), b = document.createElement("button");
+    const no = document.createElement("b"), ic = document.createElement("i"), mm = document.createElement("span"), s = document.createElement("span");
+    b.className = "exrow" + (good ? "" : " bad"); no.textContent = k; ic.textContent = good ? "O" : "X"; mm.className = "m"; mm.textContent = (a || "-") + (good ? "" : " → " + (it ? it.a : "?"));
+    s.className = "s"; s.textContent = (c.on ? "OX " + c.o + "/" + c.on : "") + (c.d ? " △" + c.d : "");
+    b.append(no, ic, mm, s); b.onclick = () => { ex = { m: "rev", r, i }; exDraw(); jmemo.scrollTop = 0; }; jmemo.append(b);
+  });
+}
+function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev): 정답·내 답·O△X 맞고 틀림·고친 선지
+  const r = ex.r, k = r.ks[ex.i], it = exItem(k), rev = ex.m === "rev", nums = document.createElement("div"); nums.className = "exnums";
+  r.ks.forEach((kk, j) => { const b = exBtn(String(j + 1), () => exGo(j)), x = exItem(kk); if (rev) b.classList.add(x && r.a[kk] && isRight(x, r.a[kk]) ? "ok" : "bad"); else if (r.a[kk]) b.classList.add("on"); if (j === ex.i) b.classList.add("cur"); nums.append(b); });
+  jmemo.append(nums);
+  const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
+  if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
+  if (rev) jmemo.classList.add("ans");
+  [1, 2, 3, 4, 5].forEach(n => {
+    const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), o = document.createElement("i"), tr = rev ? exTrue(k, n) : null, sel = String(r.a[k] || "") === String(n);
+    b.className = "jo"; b.dataset.n = n; i.textContent = n; o.className = "jox";
+    fixText(x, v[n - 1] || "", rev ? chFix[exSub]?.[k]?.[n - 1] : null);
+    ["O", "△", "X"].forEach(m => {
+      const c = document.createElement("button"); c.textContent = m; c.dataset.m = m; c.setAttribute("aria-label", n + "번 " + m);
+      if (ox[n - 1] === m) { c.classList.add("on"); if (rev && tr !== null && m !== "△") c.classList.add((m === "O") === tr ? "right" : "wrong"); }
+      if (!rev) c.onclick = e => { e.stopPropagation(); const s = ox.split(""); s[n - 1] = s[n - 1] === m ? "." : m; const z = s.join(""); if (z === ".....") delete r.ox[k]; else r.ox[k] = z; exSave(); exDraw(); };
+      o.append(c);
+    });
+    b.append(i, x, o); b.classList.toggle("sel", sel);
+    if (rev && it) { b.classList.toggle("ok", isRight(it, n)); b.classList.toggle("bad", sel && !isRight(it, n)); }
+    if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
+    jmemo.append(b);
+  });
+}
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
 // chMap = 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
 function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFix[sub] = d?.f || {}; chProp[sub] = d?.m || null; chFill(); }, () => { delete chMap[sub]; }); }
-function chFill() { if (jit) jPanel(jit); propFill(); }
+function chFill() { if (ex) exDraw(); else if (jit) jPanel(jit); propFill(); }
 // 고친 선지 (사용자 2026-12-07): chFix = 과목 → {문항: [[틀린부분, 고친문장, 고친부분] ×5]}. 답을 고르면(#jmemo.ans) 틀린부분 빨간 줄 + 아래에 고친 문장
 const chFix = {}, chProp = {};
 function fixText(x, t, f) {
