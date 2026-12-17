@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797493353144">
+<meta name="hito-build" content="1797493811826">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3004,6 +3004,60 @@ function lkCorner(box, c, cls) {   // 카드 오른쪽 위 손잡이: 과목노�
 const SEL = { st: null, items: [], loop: null, drag: false, shot: null };   // shot = 카드에서 올가미로 두른 내용 {p 자리(카드 좌표), url 그림, r 화면 px}
 function selSet(st, items, loop, shot) { const o = SEL.st; SEL.st = st; SEL.items = items || []; SEL.loop = loop || null; SEL.shot = shot || null; if (o && o !== st) o.draw(); st?.draw(); }
 const selClear = () => { if (SEL.st) selSet(null); };
+// 올가미로 고른 것을 한 번 더 누름 → 복사 / MD (사용자 2026-12-17). 복사 = 클립보드엔 MD 글, 이 기기엔 획 묶음 → 노트에 붙이면 획 그대로, 다른 데 붙이면 MD
+const CLIP_KEY = "hito클립";
+function selMd(st, items) {
+  const O = st.ownOf || (() => null), S = new Set(items), par = x => { let p = O(x); while (p && !S.has(p)) p = O(p); return p || null; };
+  const kids = new Map(); items.forEach(x => { if (x.ed) return; const p = par(x); if (!kids.has(p)) kids.set(p, []); kids.get(p).push(x); });
+  const out = [], gap = () => { if (out.length && out[out.length - 1] !== "") out.push(""); };
+  const walk = (p, d) => {
+    const L = kids.get(p) || []; let prevTb = false, prevG = null;
+    L.filter(x => x.tx).sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]).forEach(x => {
+      const t = x.tx.replace(/\\s+$/, ""), isTb = /^\\s*\\|/.test(t);
+      if (isTb) {
+        const cells = t.trim().replace(/^\\|/, "").replace(/\\|$/, "").split("|").map(c => c.trim()).map(c => c === "^" || c === "<" ? "" : c), row = "| " + cells.join(" | ") + " |";
+        if (!prevTb || x.g !== prevG) { gap(); out.push(row, "|" + cells.map(() => " --- ").join("|") + "|"); } else out.push(row);
+      } else {
+        if (prevTb) out.push("");
+        const m = t.match(/^( *)(.*)$/), lv = Math.floor(m[1].length / 4), c = m[2].replace(/^- /, "");
+        if (c) out.push("  ".repeat(lv) + "- " + c);
+      }
+      prevTb = isTb; prevG = x.g;
+    });
+    if (prevTb) out.push("");
+    L.filter(x => x.l).forEach(x => out.push("- " + (x.t || "")));
+    L.filter(x => x.bx).sort((a, b) => (a.o ?? 1e9) - (b.o ?? 1e9) || a.p[1] - b.p[1] || a.p[0] - b.p[0]).forEach(b => { gap(); out.push("#".repeat(Math.min(6, d + 1)) + " " + (b.t || "")); out.push(""); walk(b, d + 1); });
+  };
+  walk(null, 0);
+  return out.join("\\n").replace(/\\n{3,}/g, "\\n\\n").trim() + "\\n";
+}
+function selCopy(st, items) {
+  const md = selMd(st, items), its = items.filter(x => !x.ed && !x.wait);
+  try { localStorage.setItem(CLIP_KEY, JSON.stringify({ md, R: selRange(its), s: its.map(inkEnc) })); } catch {}
+  navigator.clipboard?.writeText(md).catch(() => {});
+}
+function clipGet() { try { return JSON.parse(localStorage.getItem(CLIP_KEY) || "null"); } catch { return null; } }
+function clipPaste(st, x, y) {   // 화면 자리 (x, y) 가 붙인 것의 왼쪽 위
+  const c = clipGet(); if (!c?.s?.length) return false;
+  const q = st.at({ clientX: x, clientY: y }), dx = q[0] - c.R[0], dy = q[1] - c.R[1], G = new Map();
+  const add = c.s.map(inkDec).map(s => { s.p = s.p.map((v, i) => v + (i % 2 ? dy : dx)); if (s.g) { if (!G.has(s.g)) G.set(s.g, txGid()); s.g = G.get(s.g); } if (s.bx) s.bx = txGid() + Math.random().toString(36).slice(2, 6); selTouch(s); return s; });
+  st.strokes.push(...add); INK.hist.push({ st, undo: () => add.forEach(s => { const i = st.strokes.indexOf(s); if (i >= 0) st.strokes.splice(i, 1); }) });
+  inkSave(st); st.draw(); selSet(st, add); return true;
+}
+const selMenu = document.createElement("div"); selMenu.hidden = true;
+selMenu.style.cssText = "position:fixed;z-index:60;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--hair);transform:translate(-50%,-100%)";
+selMenu.innerHTML = "<button data-a=c>복사</button><button data-a=m>MD</button>";
+selMenu.querySelectorAll("button").forEach(b => b.style.cssText = "padding:7px 14px;border-radius:999px;color:var(--ink);font:inherit;font-size:13px");
+function selMenuOpen(st, items, x, y) {
+  if (!selMenu.isConnected) document.body.append(selMenu);
+  selMenu.style.left = Math.max(60, Math.min(innerWidth - 60, x)) + "px"; selMenu.style.top = Math.max(50, y - 14) + "px"; selMenu.hidden = false;
+  const close = () => { selMenu.hidden = true; removeEventListener("pointerdown", out, true); };
+  const out = e => { if (!selMenu.contains(e.target)) close(); };
+  setTimeout(() => addEventListener("pointerdown", out, true));
+  selMenu.querySelector("[data-a=c]").onclick = () => { selCopy(st, items); close(); };
+  selMenu.querySelector("[data-a=m]").onclick = () => { const md = selMd(st, items), a = document.createElement("a"), nm = (items.filter(x => x.bx).sort((p, q) => (q.p[2] - q.p[0]) * (q.p[3] - q.p[1]) - (p.p[2] - p.p[0]) * (p.p[3] - p.p[1]))[0]?.t || "노트").replace(/[/:*?"<>|]/g, " ").trim();
+    a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = nm + ".md"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); close(); };
+}
 const selAll = () => SEL.shot ? SEL.items.concat([{ p: SEL.shot.p }]) : SEL.items;
 function selRange(items) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; items.forEach(s => { for (let k = 0; k < s.p.length; k += 2) { a = Math.min(a, s.p[k]); c = Math.max(c, s.p[k]); b = Math.min(b, s.p[k + 1]); d = Math.max(d, s.p[k + 1]); } }); return [a, b, c, d]; }
 function selBox(st) {   // 화면 안 px: 네모, 크기·지우기 손잡이 자리
@@ -3092,7 +3146,7 @@ function selDown(st, e) {   // 고른 것이 있을 때의 누름. 처리했으�
       const P = st.at(ev), hit = items.filter(x => x.tx && P[0] > x.p[0] && P[0] < x.p[2] && P[1] > x.p[1] && P[1] < x.p[3]).pop() || items.find(x => x.tx);
       selClear(); txEdit(st, ev, items.filter(x => x.tx && Math.abs(x.w - hit.w) <= hit.w * 0.02)); return;
     }
-    if (!moved) { if (h === "move" && ev.type === "pointerup" && items.length === 1 && items[0].l && (ev.pointerType !== "pen" || INK.tool !== "lasso")) { selClear(); lkOpen(items[0]); } return; }   // 막 놓은 제목을 그대로 누르면 카드 열기
+    if (!moved) { if (h === "move" && ev.type === "pointerup" && items.length === 1 && items[0].l && (ev.pointerType !== "pen" || INK.tool !== "lasso")) { selClear(); lkOpen(items[0]); } else if (h === "move" && ev.type === "pointerup" && items.length && st === memoNow) selMenuOpen(st, items, ev.clientX, ev.clientY); return; }   // 고른 것을 한 번 더 누름 = 복사·MD 메뉴   // 막 놓은 제목을 그대로 누르면 카드 열기
     if (!items.length) return;
     { const S = new Set(items), O = st.ownOf; items.forEach(x => { if (x.bx && x.o !== undefined && !(O && S.has(O(x)))) { delete x.o; selTouch(x); } }); }   // 끌어 옮긴 박스는 개요 순서를 버리고 자리 순서로 (안에 같이 옮긴 박스는 그대로)
     new Set(items.filter(x => x.tx && x.g).map(x => x.g)).forEach(g => { const mine = items.filter(x => x.g === g); if (mine.length < st.strokes.filter(x => x.g === g).length) { const n = txGid(); mine.forEach(x => { x.g = n; selTouch(x); }); } });   // 상자에서 일부 줄만 떼어 옮기면 그 줄들은 따로 상자
@@ -3376,8 +3430,9 @@ function picCrop(st, s) {
 // 사진 붙여넣기·끌어 놓기 (과목노트): 클립보드·파일의 그림을 마지막 손 자리(없으면 화면 가운데)에
 addEventListener("paste", e => {
   if (!memoNow || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/")); if (!f) return;
-  e.preventDefault(); const r = memoNow.box.getBoundingClientRect(), pt = lastPt && lastPt[0] > r.left && lastPt[0] < r.right && lastPt[1] > r.top && lastPt[1] < r.bottom ? lastPt : [r.left + r.width / 2, r.top + r.height / 2]; addPhoto(f, memoNow, pt[0], pt[1]);
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/")), r = memoNow.box.getBoundingClientRect(), pt = lastPt && lastPt[0] > r.left && lastPt[0] < r.right && lastPt[1] > r.top && lastPt[1] < r.bottom ? lastPt : [r.left + r.width / 2, r.top + r.height / 2];
+  if (!f) { const t = e.clipboardData?.getData("text/plain") || "", c = clipGet(); if (c && c.md && t.trim() === c.md.trim()) { e.preventDefault(); clipPaste(memoNow, pt[0], pt[1]); } return; }   // HiTo 에서 복사한 것 = 획 그대로 (사용자 2026-12-17)
+  e.preventDefault(); addPhoto(f, memoNow, pt[0], pt[1]);
 });
 addEventListener("dragover", e => { if (memoNow && [...(e.dataTransfer?.items || [])].some(x => x.kind === "file")) e.preventDefault(); });
 addEventListener("drop", e => { if (!memoNow) return; const f = [...(e.dataTransfer?.files || [])].find(x => x.type.startsWith("image/")); if (!f) return; const r = memoNow.box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return; e.preventDefault(); addPhoto(f, memoNow, e.clientX, e.clientY); });
