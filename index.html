@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797504229856">
+<meta name="hito-build" content="1797504549770">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4803,9 +4803,12 @@ function memoMake(sub, q) {
   const cardBump = (dx, dy) => box.animate?.([{ transform: "none" }, { transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 200, easing: "ease-out" });   // 더 갈 곳 없음
   const cardShow = b => { if (!b || !st.strokes.includes(b)) return; cardCur = b; { const p = own(b); if (p) cardLast.set(p, b); } flyTo(b, cardF); tb.pos(cardKey, b.bx); const L = cardList2(); cardUI(L.indexOf(b) + 1, L.length); };
   const leafs = () => { const o = st.outline(); return o.filter((r, i) => !(o[i + 1] && o[i + 1][1] > r[1])).map(r => r[0]); };   // 안에 박스 없는 박스들, 개요 순서 (사용자 2026-12-17 "항상 안에 박스 없는 애들끼리 넘어가")
-  st.cardStep = dir => { if (!st.cardOn || !cardCur) return; const L = cardList2(), n = L[L.indexOf(cardCur) + dir];
+  st.cardStep = dir => { if (!st.cardOn || !cardCur) return;   // 좌우 = 같은 부모 안 형제. 끝이면 다음 쪽은 부모와 나란한 다음 박스(없으면 더 위로), 앞쪽은 부모로 (사용자 2026-12-17)
+    const S = cardSibs(cardCur); let n = S[S.indexOf(cardCur) + dir];
+    if (!n) { if (dir < 0) n = own(cardCur); else { let p = own(cardCur); while (p && !n) { const T = cardSibs(p); n = T[T.indexOf(p) + 1]; if (!n) p = own(p); } } }
     if (n) cardShow(n); else cardBump(-dir * 24, 0); };
-  const cardList2 = () => { const o = st.outline(), d = (o.find(r => r[0] === cardCur) || [0, 0])[1], L = leafs(); if (L.includes(cardCur)) return L; return o.filter(r => r[1] === d).map(r => r[0]); };   // 맨 아래 박스면 맨 아래 박스끼리, 안에 박스 있는 박스면 같은 단계 박스끼리 (사용자 2026-12-17 "안에 박스 있는 박스면 병렬 다음 박스")
+  const cardSibs = b => { const p = own(b) || null; return st.outline().map(r => r[0]).filter(x => (own(x) || null) === p); };
+  const cardList2 = () => cardSibs(cardCur);
   st.cardUp = () => { if (st.cardOn && cardCur) { const p = own(cardCur); if (p) cardShow(p); else cardBump(0, 24); } };
   st.cardDown = () => { if (!st.cardOn || !cardCur) return; const k = cardLast.get(cardCur); if (k && st.strokes.includes(k) && own(k) === cardCur) return cardShow(k); const o = st.outline(), i = o.findIndex(r => r[0] === cardCur); if (o[i + 1] && o[i + 1][1] === o[i][1] + 1) cardShow(o[i + 1][0]); else cardBump(0, -24); };
   st.cardTap = (x, y) => {   // 한 장씩 보기 탭 (사용자 2026-12-17): 하위 박스 = 그리로 한 단계 내려감, 제목 줄 = 한 단계 위, 흐린 바깥 = 그 자리 가장 안쪽 박스, 글·빈 곳 = 그대로
