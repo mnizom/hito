@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797428218658">
+<meta name="hito-build" content="1797491194026">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4650,10 +4650,18 @@ function memoMake(sub, q) {
   let cardI = 0, cardCur = null; st.cardOn = false; const cardKey = "카드자리." + sub;
   const cardList = () => { const kids = treeNow(), loose = looseNow(), out = [], seen = new Set(), walk = p => (kids.get(p) || []).forEach(b => { if ((kids.get(b) || []).length) { if (loose.has(b)) out.push(b); return walk(b); } if (loose.has(b)) return out.push(b); const pa = own(b); if (!pa) out.push(b); else if (!seen.has(pa)) { seen.add(pa); out.push(pa); } }); walk(null); return out; };
   // 한 장씩 보기 = 나무 길 (사용자 2026-12-09): ← → 같은 단계 옆 카드(부모를 넘어 개요 순서), ↑ 한 단계 위, ↓ 첫 하위 카드. 손가락 좌우 = 옆, 아래로 밀기 = 위 단계, 위로 밀기 = 하위 단계
-  const cardShow = b => { if (!b || !st.strokes.includes(b)) return; cardCur = b; flyTo(b); tb.pos(cardKey, b.bx); const o = st.outline(), d = (o.find(r => r[0] === b) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]); cardUI(L.indexOf(b) + 1, L.length); };
-  st.cardStep = dir => { if (!st.cardOn || !cardCur) return; const o = st.outline(), d = (o.find(r => r[0] === cardCur) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]), j = L.indexOf(cardCur) + dir; if (L[j]) cardShow(L[j]); };
-  st.cardUp = () => { if (st.cardOn && cardCur) { const p = own(cardCur); if (p) cardShow(p); } };
-  st.cardDown = () => { if (!st.cardOn || !cardCur) return; const o = st.outline(), i = o.findIndex(r => r[0] === cardCur); if (o[i + 1] && o[i + 1][1] === o[i][1] + 1) cardShow(o[i + 1][0]); };
+  const cardLast = new Map(); let cardF = +localStorage.getItem("카드배율") || 1;   // 한 장씩 보기에서 손으로 맞춘 배율 (카드 꽉 찬 것 대비) 을 다음 카드에도 (사용자 2026-12-17)   // 부모 → 마지막으로 본 하위 (사용자 2026-12-17: ↓ 는 보던 하위로)
+  const cardBump = (dx, dy) => box.animate?.([{ transform: "none" }, { transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 200, easing: "ease-out" });   // 더 갈 곳 없음
+  const cardShow = b => { if (!b || !st.strokes.includes(b)) return; cardCur = b; { const p = own(b); if (p) cardLast.set(p, b); } flyTo(b, cardF); tb.pos(cardKey, b.bx); const o = st.outline(), d = (o.find(r => r[0] === b) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]); cardUI(L.indexOf(b) + 1, L.length); };
+  st.cardStep = dir => { if (!st.cardOn || !cardCur) return; const o = st.outline(), d = (o.find(r => r[0] === cardCur) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]), j = L.indexOf(cardCur) + dir; if (L[j]) cardShow(L[j]); else cardBump(-dir * 24, 0); };
+  st.cardUp = () => { if (st.cardOn && cardCur) { const p = own(cardCur); if (p) cardShow(p); else cardBump(0, 24); } };
+  st.cardDown = () => { if (!st.cardOn || !cardCur) return; const k = cardLast.get(cardCur); if (k && st.strokes.includes(k) && own(k) === cardCur) return cardShow(k); const o = st.outline(), i = o.findIndex(r => r[0] === cardCur); if (o[i + 1] && o[i + 1][1] === o[i][1] + 1) cardShow(o[i + 1][0]); else cardBump(0, -24); };
+  st.cardTap = (x, y) => {   // 한 장씩 보기 탭 (사용자 2026-12-17): 하위 박스 = 그리로 한 단계 내려감, 제목 줄·바깥 = 한 단계 위, 글·빈 곳 = 그대로
+    const c = cardCur; if (!st.cardOn || !c) return false;
+    if (x < c.p[0] || x > c.p[2] || y < c.p[1] || y > c.p[3] || y < c.p[1] + bandH(c)) { st.cardUp(); return true; }
+    let b = boxAt(x, y); while (b && b !== c && own(b) !== c) b = own(b);
+    if (b && b !== c) { cardShow(b); return true; } return false;
+  };
   st.goPath = b => { if (st.cardOn) cardShow(b); else flyTo(b); };
   st.cardMode = on => {
     if (q) return; st.cardOn = !!on; if (!on) { cardCur = null; cardUI(); draw(); return; }
@@ -4777,7 +4785,8 @@ function memoMake(sub, q) {
     boxName(placeIn(par), true);
   };
   const ask = (b, ev) => { if (ev.pointerType === "mouse") return boxName(b); pend = b; setTimeout(() => { if (pend === b) { pend = null; boxName(b); } }, 350); };   // 아이패드 자판은 touchend 에서 열어야 뜸
-  const flyTo = b => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1], z = Math.max(zMin(), Math.min(ZM, Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
+  const fitZ = b => { const W = box.clientWidth, H = box.clientHeight, bw = b.p[2] - b.p[0], bh = b.p[3] - b.p[1]; return Math.min(0.9 * W / bw, 0.85 * H / bh) * 3 / W; };
+  const flyTo = (b, f = 1) => { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const z = Math.max(zMin(), Math.min(ZM, fitZ(b) * f)), k2 = W / 3 * z, [cx, cy] = mid2(b); back = { ...cam }; fly(cx - W / 2 / k2, cy - H / 2 / k2, z); };   // 제목만 보이는 박스를 누르면 그 박스로 들어감
   // 노트 검색 (사용자 2026-12-12 "각 박스 하나하나 그 과목에서 검색"): 박스 제목 또는 박스에 바로 든 글에 검색어 → 제목에 든 것 먼저, 그다음 글, 각각 노트 위→아래·왼→오른 순서
   if (!q) st.find = qs => { const w = qs.trim().toLowerCase(); if (!w) return []; const L = looseNow(), B = boxes(), ord = (a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0];
     const T = B.filter(b => (b.t || "").toLowerCase().includes(w)).sort(ord), X = B.filter(b => !T.includes(b) && (L.get(b) || []).some(x => x.tx && x.tx.toLowerCase().includes(w))).sort(ord); return T.concat(X); };
@@ -4959,6 +4968,7 @@ function memoMake(sub, q) {
     const k0 = S(), x = cam.x + px / k0, y = cam.y + py / k0;
     cam.z = Math.min(ZM, Math.max(zMin(), cam.z * f));
     const k = S(); cam.x = x - px / k; cam.y = y - py / k; fix(); paint(); keep();
+    if (st.cardOn && cardCur) { cardF = Math.min(1.5, Math.max(0.15, cam.z / fitZ(cardCur))); localStorage.setItem("카드배율", cardF); }   // 손으로 줄이거나 키운 비율 기억
   };
   st.fit = () => {   // 한 장 전체, 한 번 더 누르면 보던 자리로
     stop(); const whole = cam.z <= zMin() * 1.01;
@@ -5045,7 +5055,7 @@ function memoMake(sub, q) {
     unhold(); if (ready) { if (e.type === "pointercancel") { ready = pick = null; draw(); } else if (e.pointerType !== "touch") nameEdit(); return; }   // 손가락은 touchend 에서 열어야 아이패드 자판이 뜸
     if (!T.delete(e.pointerId)) return;
     if (st.cardOn && swOk && !T.size && moved >= 6) { swOk = false; if (e.type === "pointerup") { const p = loc(e), dx = p.x - sw.x, dy = p.y - sw.y; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) st.cardStep(dx < 0 ? 1 : -1); else if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.2) { if (dy > 0) st.cardUp(); else st.cardDown(); } } return; }
-    if (!T.size && moved < 6 && e.type === "pointerup") { const m = lkAt(st, e); if (m) { selClear(); lkOpen(m); } else if (tapOk) cellIn(loc(e)); return; }   // 카드 제목 누름, 아니면 중단원 칸으로
+    if (!T.size && moved < 6 && e.type === "pointerup") { const m = lkAt(st, e); if (m) { selClear(); lkOpen(m); } else if (st.cardOn) { const [x, y] = st.at(e); st.cardTap(x, y); } else if (tapOk) cellIn(loc(e)); return; }   // 카드 제목 누름, 아니면 중단원 칸으로
     if (T.size) { vx = vy = 0; vt = Infinity; return; }   // 두 손가락 뒤에는 미끄러짐 없음
     if (e.type !== "pointerup" || e.timeStamp - vt > 60 || vt === Infinity || Math.hypot(vx, vy) < 0.2) return;
     let t0 = performance.now();
