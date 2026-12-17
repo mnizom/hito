@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797498509877">
+<meta name="hito-build" content="1797498658581">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3863,7 +3863,7 @@ let pexHome = null;
 function pexPlace() {
   const on = typeof isPhone !== "undefined" && isPhone && portMq.matches && document.body.classList.contains("pex");
   if (on && jbar.parentNode !== document.body) { pexHome = [jbar.parentNode, jbar.nextSibling, jmemo.parentNode, jmemo.nextSibling]; document.body.append(jbar, jmemo); }
-  else if (!on && pexHome && jbar.parentNode === document.body) { pexHome[0].insertBefore(jbar, pexHome[1]); pexHome[2].insertBefore(jmemo, pexHome[3]); pexHome = null; }
+  else if (!on && pexHome && jbar.parentNode === document.body) { const [pa, na, pb, nb] = pexHome; pexHome = null; try { pb.insertBefore(jmemo, nb && nb.parentNode === pb ? nb : null); pa.insertBefore(jbar, na && na.parentNode === pa ? na : null); } catch (e) { console.warn(e); } }   // jbar 바로 다음이 jmemo 라 jmemo 먼저 제자리로 (2026-12-17 버튼이 노트로 남던 것)
   const b = document.getElementById("pexT"); if (b) b.textContent = document.body.classList.contains("pex") ? "노트" : "시험";
 }
 function exClose(quiet) {
