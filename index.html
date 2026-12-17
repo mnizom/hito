@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797498719438">
+<meta name="hito-build" content="1797498935157">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3900,7 +3900,7 @@ function exHx() {   // 시험 화면(문제 줄·선지)은 그대로 두고 카
 }
 function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
-  exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length };
+  exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length, ...(r.memo && Object.keys(r.memo).length ? { memo: r.memo } : {}) };
   exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
   const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
   if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
@@ -3962,6 +3962,14 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
     jmemo.append(b);
   });
+  if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
+    const ta = document.createElement("textarea"); ta.className = "exmemo"; ta.value = (r.memo || {})[k] || ""; ta.rows = 3; ta.spellcheck = false;
+    ta.style.cssText = "display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:10px 12px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--hair);font-size:15px;line-height:1.5;font-family:inherit;resize:none;outline:none;overflow:hidden";
+    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.max(72, ta.scrollHeight) + "px"; };
+    let tmr = 0; ta.oninput = () => { fit(); r.memo = r.memo || {}; const v = ta.value.trim() ? ta.value : ""; if (v) r.memo[k] = v; else delete r.memo[k]; clearTimeout(tmr); tmr = setTimeout(exSave, 600); };
+    ta.onblur = () => { clearTimeout(tmr); exSave(); };
+    jmemo.append(ta); requestAnimationFrame(fit);
+  }
 }
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
 // chMap = 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
