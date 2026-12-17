@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797493811826">
+<meta name="hito-build" content="1797495212739">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2738,6 +2738,14 @@ function tbIns(M, col, k) {   // k 번째 자리에 행(열) 넣기. 그 자리�
   if (col) M.forEach(r => r.splice(k, 0, "")); else M.splice(k, 0, M[0].map(() => ""));
   return M;
 }
+function tbMove(M, col, a, b) {   // a 번째 행(열)을 b 자리로 (b = 뺀 뒤 기준). 걸친 합친 칸은 풂 (사용자 2026-12-17 손잡이)
+  const cut = test => [...tbRegs(M).S.values()].forEach(s => { const lo = col ? s.j0 : s.i0, hi = col ? s.j1 : s.i1; if (test(lo, hi)) tbSplit(M, s.i0, s.j0); });
+  cut((lo, hi) => lo <= a && a <= hi && hi > lo);
+  const take = col ? M.map(r => r.splice(a, 1)[0]) : M.splice(a, 1)[0];
+  cut((lo, hi) => lo < b && b <= hi);
+  if (col) M.forEach((r, i) => r.splice(b, 0, take[i])); else M.splice(b, 0, take);
+  return M;
+}
 function tbDel(M, col, k) {
   [...tbRegs(M).S.values()].forEach(s => { const lo = col ? s.j0 : s.i0, hi = col ? s.j1 : s.i1; if (lo <= k && k <= hi && hi > lo) tbSplit(M, s.i0, s.j0); });
   if (col) M.forEach(r => r.splice(k, 1)); else M.splice(k, 1);
@@ -2892,6 +2900,32 @@ function tbEdit(st, row, P) {
     RG.S.forEach(s => { if (s.j1 > s.j0) { let h = 0; for (let j = s.j0; j <= s.j1; j++) h += cw[j]; const n = need(E[s.i0][s.j0], s.i0); if (n > h) cw[s.j1] += n - h; } });
     const rh = rl.map(n => (TX_GAP + (n - 1) * TX_LH) * f);
     RG.S.forEach(s => { const el = E[s.i0][s.j0]; let w = 0, h = 0; for (let j = s.j0; j <= s.j1; j++) w += cw[j]; for (let i = s.i0; i <= s.i1; i++) h += rh[i]; el.style.width = w + (s.j1 - s.j0) + "px"; el.style.height = h + (s.i1 - s.i0) + "px"; });
+    CW = cw; grips();
+  };
+  // 행·열 손잡이와 + (사용자 2026-12-17 "페이지스처럼"): 손잡이 끌기 = 행(열) 옮기기, 손잡이 콕 = 그 행(열) 고르기, + = 끝에 행(열) 넣기
+  let CW = []; const gr = document.createElement("div"); gr.style.cssText = "position:absolute;left:0;top:0;width:0;height:0"; wrap.append(gr);
+  const GC = "rgba(110,104,120,.4)", mk = (css, txt) => { const d = document.createElement("div"); d.style.cssText = "position:absolute;touch-action:none;box-sizing:border-box;" + css; if (txt) d.textContent = txt; gr.append(d); return d; };
+  const grips = () => {
+    gr.textContent = ""; const T = tb.getBoundingClientRect(), tw = T.width, th = T.height, nR = M.length, nC = M[0].length;
+    const rows = [...tb.rows].map(r => { const q = r.getBoundingClientRect(); return [q.top - T.top, q.height]; });
+    const cols = []; let x = 0; CW.forEach(w => { cols.push([x, w + 1]); x += w + 1; });
+    rows.forEach(([y, h], i) => { const d = mk("left:-17px;top:" + (y + 2) + "px;width:9px;height:" + Math.max(8, h - 4) + "px;border-radius:5px;background:" + GC + ";cursor:grab"); d.onpointerdown = ev => grab(ev, false, i); });
+    cols.forEach(([x0, w], j) => { const d = mk("top:-15px;left:" + (x0 + 2) + "px;height:9px;width:" + Math.max(8, w - 4) + "px;border-radius:5px;background:" + GC + ";cursor:grab"); d.onpointerdown = ev => grab(ev, true, j); });
+    const plus = "width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 15px/1 sans-serif;color:var(--ink,#222);background:var(--surface,#fff);box-shadow:0 0 0 1px " + GC + ";cursor:pointer;";
+    const ar = mk(plus + "left:-22px;top:" + (th + 4) + "px", "+"), ac = mk(plus + "left:" + (tw + 4) + "px;top:-20px", "+");
+    ar.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); sync(); tbIns(M, false, nR); render(nR, 0); };
+    ac.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); sync(); tbIns(M, true, nC); render(0, nC); };
+  };
+  const grab = (ev, col, a) => {
+    ev.preventDefault(); ev.stopPropagation(); const el = ev.currentTarget, id = ev.pointerId; try { el.setPointerCapture(id); } catch {}
+    sync(); const x0 = ev.clientX, y0 = ev.clientY; let moved = false, t = a; const line = mk("background:#2f6fdf;" + (col ? "width:2px;top:0;height:" + tb.offsetHeight + "px" : "height:2px;left:0;width:" + tb.offsetWidth + "px")); line.style.display = "none";
+    const edges = () => { const T = tb.getBoundingClientRect(); if (!col) return [...tb.rows].map(r => { const q = r.getBoundingClientRect(); return [q.top + q.height / 2, q.top - T.top]; }).concat([[Infinity, T.height]]); const o = []; let x = 0; CW.forEach(w => { o.push([T.left + x + (w + 1) / 2, x]); x += w + 1; }); return o.concat([[Infinity, x]]); };
+    const E = edges();
+    const mv = e => { if (e.pointerId !== id) return; const v = col ? e.clientX : e.clientY; if (!moved && Math.abs(v - (col ? x0 : y0)) < 4) return; moved = true; t = E.findIndex(q => v < q[0]); line.style.display = ""; line.style[col ? "left" : "top"] = (E[t][1] - 1) + "px"; };
+    const up = e => { if (e.pointerId !== id) return; el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); line.remove();
+      if (!moved) { const nR = M.length, nC = M[0].length; render(col ? 0 : a, col ? a : 0); sel = col ? [[0, a], [nR - 1, a]] : [[a, 0], [a, nC - 1]]; paintSel(); return; }
+      const b = t > a ? t - 1 : t; if (e.type === "pointerup" && b !== a) { tbMove(M, col, a, b); render(col ? 0 : b, col ? b : 0); } };
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   };
   const paintSel = () => { const E = C(); let a = 0, b = 0, c = -1, d = -1; if (sel) { a = Math.min(sel[0][0], sel[1][0]); c = Math.max(sel[0][0], sel[1][0]); b = Math.min(sel[0][1], sel[1][1]); d = Math.max(sel[0][1], sel[1][1]); }
     RG.S.forEach(s => E[s.i0][s.j0].classList.toggle("sel", !!sel && s.i0 <= c && s.i1 >= a && s.j0 <= d && s.j1 >= b)); };
