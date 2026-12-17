@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797495212739">
+<meta name="hito-build" content="1797495355299">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3078,19 +3078,17 @@ function clipPaste(st, x, y) {   // 화면 자리 (x, y) 가 붙인 것의 왼�
   st.strokes.push(...add); INK.hist.push({ st, undo: () => add.forEach(s => { const i = st.strokes.indexOf(s); if (i >= 0) st.strokes.splice(i, 1); }) });
   inkSave(st); st.draw(); selSet(st, add); return true;
 }
-const selMenu = document.createElement("div"); selMenu.hidden = true;
-selMenu.style.cssText = "position:fixed;z-index:60;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--hair);transform:translate(-50%,-100%)";
-selMenu.innerHTML = "<button data-a=c>복사</button><button data-a=m>MD</button>";
+const selMenu = document.createElement("div");
+selMenu.style.cssText = "position:fixed;z-index:60;display:none;gap:2px;padding:3px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--hair);transform:translate(-50%,-100%)";
+selMenu.innerHTML = "<button data-a=c>복사</button>";   // MD 버튼 뺌 (사용자 2026-12-17 "복사만, 어차피 클립보드에")
 selMenu.querySelectorAll("button").forEach(b => b.style.cssText = "padding:7px 14px;border-radius:999px;color:var(--ink);font:inherit;font-size:13px");
 function selMenuOpen(st, items, x, y) {
-  if (!selMenu.isConnected) document.body.append(selMenu);
-  selMenu.style.left = Math.max(60, Math.min(innerWidth - 60, x)) + "px"; selMenu.style.top = Math.max(50, y - 14) + "px"; selMenu.hidden = false;
-  const close = () => { selMenu.hidden = true; removeEventListener("pointerdown", out, true); };
+  if (!selMenu.isConnected) document.body.append(selMenu); selMenu._close?.();
+  selMenu.style.left = Math.max(60, Math.min(innerWidth - 60, x)) + "px"; selMenu.style.top = Math.max(50, y - 14) + "px"; selMenu.style.display = "flex";
+  const close = () => { selMenu.style.display = "none"; removeEventListener("pointerdown", out, true); };
   const out = e => { if (!selMenu.contains(e.target)) close(); };
-  setTimeout(() => addEventListener("pointerdown", out, true));
+  selMenu._close = close; setTimeout(() => addEventListener("pointerdown", out, true));
   selMenu.querySelector("[data-a=c]").onclick = () => { selCopy(st, items); close(); };
-  selMenu.querySelector("[data-a=m]").onclick = () => { const md = selMd(st, items), a = document.createElement("a"), nm = (items.filter(x => x.bx).sort((p, q) => (q.p[2] - q.p[0]) * (q.p[3] - q.p[1]) - (p.p[2] - p.p[0]) * (p.p[3] - p.p[1]))[0]?.t || "노트").replace(/[/:*?"<>|]/g, " ").trim();
-    a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = nm + ".md"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); close(); };
 }
 const selAll = () => SEL.shot ? SEL.items.concat([{ p: SEL.shot.p }]) : SEL.items;
 function selRange(items) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; items.forEach(s => { for (let k = 0; k < s.p.length; k += 2) { a = Math.min(a, s.p[k]); c = Math.max(c, s.p[k]); b = Math.min(b, s.p[k + 1]); d = Math.max(d, s.p[k + 1]); } }); return [a, b, c, d]; }
