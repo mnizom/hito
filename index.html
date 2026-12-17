@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797495355299">
+<meta name="hito-build" content="1797495473010">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2437,7 +2437,16 @@ body.memo #inkbar { flex-wrap: wrap; justify-content: flex-end; } body.memo #ink
 tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+#pbar { display: none; }
+@media (orientation: portrait) {   /* 세로 화면 = 과목 선택 + 박스 노트만 (사용자 2026-12-17) */
+  body:not(.solo) #pbar { display: flex; align-items: center; position: fixed; left: 0; right: 0; top: 0; z-index: 26; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bg); }
+  body:not(.solo) #pbar select { font: 600 16px "IBM Plex Sans KR", system-ui, sans-serif; color: var(--ink); background: var(--surface); border: 0; border-radius: 8px; padding: 6px 10px; box-shadow: 0 0 0 1px var(--hair); }
+  body.memo:not(.solo) #memo { display: block !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: calc(max(8px, env(safe-area-inset-top)) + 46px) !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }
+  body:not(.solo) #memofull, body:not(.solo) #hpg { display: none !important; }
+  body:not(.solo) #hd, body:not(.solo) #app, body:not(.solo) #mback { visibility: hidden; }
+}
 </style></head><body class="split">
+<div id="pbar"><select id="psub" aria-label="과목"></select></div>
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="pmT" hidden aria-pressed="false">명제</button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div><div id="prop" hidden></div>
@@ -3739,6 +3748,9 @@ function drawSubs() {
   const dd = document.getElementById("subdd");
   if (dd.options.length !== home.subjects.length) { dd.textContent = ""; home.subjects.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s.name; dd.append(o); }); dd.onchange = () => pickSub(home.subjects[+dd.value]); }
   dd.value = home.subjects.indexOf(hs);
+  const pd = document.getElementById("psub");   // 세로 화면 과목 선택 (사용자 2026-12-17)
+  if (pd && pd.options.length !== home.subjects.length) { pd.textContent = ""; home.subjects.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s.name; pd.append(o); }); pd.onchange = () => pickSub(home.subjects[+pd.value]); }
+  if (pd) pd.value = home.subjects.indexOf(hs);
 }
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
