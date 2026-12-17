@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797497993948">
+<meta name="hito-build" content="1797498347907">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2438,15 +2438,15 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 #pbar { display: none; }
-@media (orientation: portrait) {   /* 세로 화면 = 과목 선택 + 박스 노트만 (사용자 2026-12-17) */
-  body:not(.solo) #pbar { display: flex; align-items: center; position: fixed; left: 0; right: 0; top: 0; z-index: 26; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bg); }
-  body:not(.solo) #pbar select { font: 600 16px "IBM Plex Sans KR", system-ui, sans-serif; color: var(--ink); background: var(--surface); border: 0; border-radius: 8px; padding: 6px 10px; box-shadow: 0 0 0 1px var(--hair); }
-  body.memo:not(.solo) #memo { display: block !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: calc(max(8px, env(safe-area-inset-top)) + 46px) !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }
-  body:not(.solo) #memofull, body:not(.solo) #hpg, body:not(.solo) #inkbar, body:not(.solo) #memosave, body:not(.solo) #memoreload, body:not(.solo) #memocardT, body:not(.solo) #memocard, body:not(.solo) #memopath { display: none !important; }   /* 펜 도구·저장·새로고침·한 장씩 버튼·경로도 숨김 (사용자 2026-12-17) */
-  body:not(.solo) #memofit, body:not(.solo) #memofind { top: 10px !important; bottom: auto !important; left: auto !important; }   /* 오른쪽 위: 전체 보기 + 검색만 */
-  body:not(.solo) #memofit { right: 10px !important; }
-  body:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
-  body:not(.solo) #hd, body:not(.solo) #app, body:not(.solo) #mback { visibility: hidden; }
+@media (orientation: portrait) {   /* 휴대폰 세로 화면 = 과목 선택 + 박스 노트만 (사용자 2026-12-17, 아이폰에서만) */
+  body.phone:not(.solo) #pbar { display: flex; align-items: center; position: fixed; left: 0; right: 0; top: 0; z-index: 26; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bg); }
+  body.phone:not(.solo) #pbar select { font: 600 16px "IBM Plex Sans KR", system-ui, sans-serif; color: var(--ink); background: var(--surface); border: 0; border-radius: 8px; padding: 6px 10px; box-shadow: 0 0 0 1px var(--hair); }
+  body.phone.memo:not(.solo) #memo { display: block !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: calc(max(8px, env(safe-area-inset-top)) + 46px) !important; width: auto !important; height: auto !important; z-index: 25 !important; border-radius: 0 !important; }
+  body.phone:not(.solo) #memofull, body.phone:not(.solo) #hpg, body.phone:not(.solo) #inkbar, body.phone:not(.solo) #memosave, body.phone:not(.solo) #memoreload, body.phone:not(.solo) #memocardT, body.phone:not(.solo) #memocard, body.phone:not(.solo) #memopath { display: none !important; }   /* 펜 도구·저장·새로고침·한 장씩 버튼·경로도 숨김 (사용자 2026-12-17) */
+  body.phone:not(.solo) #memofit, body.phone:not(.solo) #memofind { top: 10px !important; bottom: auto !important; left: auto !important; }   /* 오른쪽 위: 전체 보기 + 검색만 */
+  body.phone:not(.solo) #memofit { right: 10px !important; }
+  body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
+  body.phone:not(.solo) #hd, body.phone:not(.solo) #app, body.phone:not(.solo) #mback { visibility: hidden; }
 }
 </style></head><body class="split">
 <div id="pbar"><select id="psub" aria-label="과목"></select></div>
@@ -4449,9 +4449,11 @@ function setMemo(sub) {
 }
 // 세로 화면 = 한 장씩 보기 자동 (사용자 2026-12-17). 가로로 돌리면 자동으로 켠 것만 끔. 전체 보기 버튼 = 한 장씩 보기 ↔ 노트 전체
 const portMq = matchMedia("(orientation: portrait)"); let portAuto = false;
-const portCard = () => { if (!portMq.matches || !memoNow || document.body.classList.contains("solo")) return; if (!memoNow.cardOn) { memoNow.cardMode(true); portAuto = !!memoNow.cardOn; cardUI(); } };
+const isPhone = /iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700 && !/iPad|Macintosh/.test(navigator.userAgent));   // 휴대폰만 (아이패드 X)
+document.body.classList.toggle("phone", isPhone);
+const portCard = () => { if (!isPhone || !portMq.matches || !memoNow || document.body.classList.contains("solo")) return; if (!memoNow.cardOn) { memoNow.cardMode(true); portAuto = !!memoNow.cardOn; cardUI(); } };
 portMq.addEventListener("change", () => { if (portMq.matches) portCard(); else if (portAuto && memoNow?.cardOn) { memoNow.cardMode(false); portAuto = false; } });
-memoFit.onclick = () => { if (portMq.matches && memoNow && !memoNow.cardOn && !document.body.classList.contains("solo")) { portCard(); return; } if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
+memoFit.onclick = () => { if (isPhone && portMq.matches && memoNow && !memoNow.cardOn && !document.body.classList.contains("solo")) { portCard(); return; } if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
 new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
 // 선지판 (오른쪽 위): 과목의 모든 문항이 한 장에 바둑판으로, 선지 1~5 가 작은 글씨로 미리 적혀 있음. 문제를 넘겨도 종이는 그대로 (사용자 2026-12-05)
