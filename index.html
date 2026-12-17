@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797498935157">
+<meta name="hito-build" content="1797499016713">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2438,6 +2438,11 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 #pbar { display: none; }
+.exambr { display: flex; justify-content: flex-end; padding: 0 2px 6px; }   /* 시험 애매 표시 (사용자 2026-12-17) */
+.exambr button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
+.exambr button.on { color: #fff; background: #d97706; }
+.exnums button.amb { position: relative; }
+.exnums button.amb::after { content: ""; position: absolute; right: 2px; top: 2px; width: 6px; height: 6px; border-radius: 50%; background: #d97706; }
 @media (orientation: portrait) {   /* 휴대폰 세로 화면 = 과목 선택 + 박스 노트만 (사용자 2026-12-17, 아이폰에서만) */
   body.phone:not(.solo) #pbar { display: flex; align-items: center; position: fixed; left: 0; right: 0; top: 0; z-index: 26; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--bg); }
   body.phone:not(.solo) #pbar select { font: 600 16px "IBM Plex Sans KR", system-ui, sans-serif; color: var(--ink); background: var(--surface); border: 0; border-radius: 8px; padding: 6px 10px; box-shadow: 0 0 0 1px var(--hair); }
@@ -2448,7 +2453,11 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #pbar { justify-content: space-between; gap: 8px; }
   body.phone:not(.solo) #pexT { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
   body.phone.pex:not(.solo) #pexT { background: var(--ink); color: var(--surface); }
-  body.phone.pex:not(.solo) #memo { display: none !important; }   /* 시험 (사용자 2026-12-17 "아이폰에서 시험, 풀고 채점까지") */
+  body.phone.pex:not(.solo) #memo { display: none !important; }
+  body.phone.pex:not(.solo) #jbar .lkq { display: none !important; }   /* 폰에서는 문제 끌어오기 없음 */
+  body.phone.pex:not(.solo) #jmemo .jq { font-size: 17px; line-height: 1.55; }   /* 문제·선지 글씨 크게 */
+  body.phone.pex:not(.solo) #jmemo .jo { font-size: 16px; line-height: 1.5; padding: 7px 8px; }
+  body.phone.pex:not(.solo) #jmemo .jox button { width: 30px; height: 28px; font-size: 14px; }   /* 시험 (사용자 2026-12-17 "아이폰에서 시험, 풀고 채점까지") */
   body.phone.pex:not(.solo) > #jbar:not([hidden]) { display: flex !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 48px) !important; height: auto !important; min-height: 40px; z-index: 27 !important; flex-wrap: wrap; }
   body.phone.pex:not(.solo) > #jmemo:not([hidden]) { display: block !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 96px) !important; bottom: 0 !important; max-height: none !important; z-index: 27 !important; overflow-y: auto; padding-bottom: 24px; }
   body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
@@ -3900,7 +3909,7 @@ function exHx() {   // 시험 화면(문제 줄·선지)은 그대로 두고 카
 }
 function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
-  exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length, ...(r.memo && Object.keys(r.memo).length ? { memo: r.memo } : {}) };
+  exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length, ...(r.memo && Object.keys(r.memo).length ? { memo: r.memo } : {}), ...(r.amb && Object.keys(r.amb).length ? { amb: r.amb } : {}) };
   exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
   const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
   if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
@@ -3942,8 +3951,9 @@ function exRes() {
 }
 function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev): 정답·내 답·O△X 맞고 틀림·고친 선지
   const r = ex.r, ks = exKs(), k = ks[ex.i], it = exItem(k), rev = ex.m === "rev", nums = document.createElement("div"); nums.className = "exnums";
-  ks.forEach((kk, j) => { const b = exBtn(String(j + 1), () => exGo(j)), x = exItem(kk); if (rev) b.classList.add(x && r.a[kk] && isRight(x, r.a[kk]) ? "ok" : "bad"); else if (r.a[kk]) b.classList.add("on"); if (j === ex.i) b.classList.add("cur"); nums.append(b); });
+  ks.forEach((kk, j) => { const b = exBtn(String(j + 1), () => exGo(j)), x = exItem(kk); if (rev) b.classList.add(x && r.a[kk] && isRight(x, r.a[kk]) ? "ok" : "bad"); else if (r.a[kk]) b.classList.add("on"); if (j === ex.i) b.classList.add("cur"); if ((r.amb || {})[kk]) b.classList.add("amb"); nums.append(b); });
   jmemo.append(nums);
+  { const ar = document.createElement("div"), ab = exBtn("애매", () => { r.amb = r.amb || {}; if (r.amb[k]) delete r.amb[k]; else r.amb[k] = 1; exSave(); exDraw(); }, (r.amb || {})[k] ? "on" : ""); ar.className = "exambr"; ar.append(ab); jmemo.append(ar); }   // 애매 (사용자 2026-12-17)
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
   if (rev) jmemo.classList.add("ans");
