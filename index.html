@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797496014142">
+<meta name="hito-build" content="1797497993948">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4903,13 +4903,51 @@ function memoMake(sub, q) {
   if (!q) st.find = qs => { const w = qs.trim().toLowerCase(); if (!w) return []; const L = looseNow(), B = boxes(), ord = (a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0];
     const T = B.filter(b => (b.t || "").toLowerCase().includes(w)).sort(ord), X = B.filter(b => !T.includes(b) && (L.get(b) || []).some(x => x.tx && x.tx.toLowerCase().includes(w))).sort(ord); return T.concat(X); };
   if (!q) st.flyBox = b => { hl = b; flyTo(b); paint(); setTimeout(() => { if (hl === b) { hl = null; paint(); } }, 2500); };
+  // 박스 끌기 흐름 (사용자 2026-12-17 "밀려나게 + 경계 넘으면 바깥 박스 늘어나며 쏙"): 끄는 동안 실시간. 놓일 박스 안의 형제 박스가 겹치면 가까운 방향으로 안의 것째 밀림(밀린 것이 또 밀면 같은 방향),
+  // 놓일 박스는 끄는 박스·밀린 것이 다 들어가게 필요한 만큼 가로·세로 늘고(제목 줄 높이 그대로), 늘어난 박스가 옆 형제를 밀고, 위로 이어짐. 매번 시작 때 자리에서 다시 계산
+  function flowMake(mv) {
+    const P0 = new Map(), HW0 = new Map(), O0 = new Map(), K = new Map(), D = new Map(), T = new Set();
+    st.strokes.forEach(s => { if (s.ed) return; P0.set(s, s.p.slice()); if (s.bx) HW0.set(s, s.hw); const o = own(s) || null; O0.set(s, o); if (!K.has(o)) K.set(o, []); K.get(o).push(s); });
+    const desc = x => { if (D.has(x)) return D.get(x); const o = []; (K.get(x) || []).forEach(c => { o.push(c); if (c.bx) o.push(...desc(c)); }); D.set(x, o); return o; };
+    const shift = (x, dx, dy) => [x, ...desc(x)].forEach(q => { if (mv.has(q)) return; q.p = q.p.map((v, i) => v + (i % 2 ? dy : dx)); T.add(q); selTouch(q); });
+    const hit = (a, c, g) => a[0] < c[2] + g && c[0] < a[2] + g && a[1] < c[3] + g && c[1] < a[3] + g;
+    const push = (par, o, skip, g) => {   // par 안 형제 박스를 o 에서 비켜 놓음. 밀린 것들의 범위를 돌려줌
+      const sib = (K.get(par) || []).filter(x => x.bx && !mv.has(x) && !skip.has(x)), Q = [[o, null]], moved = []; let n = 0;
+      while (Q.length && n++ < 400) {
+        const [r, dir] = Q.shift();
+        sib.forEach(x => { if (x.p === r || !hit(x.p, r, g * 0.999)) return; const p = x.p;
+          const c = { r: r[2] - p[0] + g, l: -(p[2] - r[0] + g), d: r[3] - p[1] + g, u: -(p[3] - r[1] + g) }, k = dir || Object.keys(c).sort((a, b) => Math.abs(c[a]) - Math.abs(c[b]))[0];
+          if (k === "r" || k === "l") shift(x, c[k], 0); else shift(x, 0, c[k]); moved.push(x); Q.push([x.p, k]); });
+      }
+      return moved;
+    };
+    const uni = L => L.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[2]), Math.max(a[3], p[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    return {
+      run(b, par) {
+        T.forEach(q => { q.p = P0.get(q).slice(); if (HW0.has(q)) q.hw = HW0.get(q); selTouch(q); }); T.clear();
+        let cur = par, kid = b, skip = new Set([b]);
+        for (let n = 0; n < 40; n++) {
+          const g = cur ? Math.max(bandH(cur) * 0.35, (cur.p[2] - cur.p[0]) * 0.01) : (kid.p[2] - kid.p[0]) * 0.04;
+          const moved = push(cur, kid.p, skip, g); if (!cur) break;
+          const need = uni([kid.p, ...moved.map(x => x.p)]), p = cur.p, bh = bandH(cur), pad = g;
+          const np = [Math.min(p[0], need[0] - pad), Math.min(p[1], need[1] - bh - pad), Math.max(p[2], need[2] + pad), Math.max(p[3], need[3] + pad)];
+          if (np.every((v, i) => Math.abs(v - p[i]) < 1e-9)) break;
+          if (cur.hw) cur.hw = bh / (np[2] - np[0]);
+          cur.p = np; T.add(cur); selTouch(cur);
+          kid = cur; skip = new Set([cur]); cur = O0.get(cur);
+        }
+      },
+      undo() { return [...T].map(q => ({ s: q, p: P0.get(q), hw: HW0.get(q) })); },
+      reset() { T.forEach(q => { q.p = P0.get(q).slice(); if (HW0.has(q)) q.hw = HW0.get(q); selTouch(q); }); T.clear(); }
+    };
+  }
   function boxPen(e) {
-    const id = e.pointerId, isPen = e.pointerType === "pen", touch = () => { if (isPen) INK.penAt = Date.now(); }, k = S(), P0 = st.at(e), g0 = grab(P0), pts = [lim(P0[0], PL), lim(P0[1], PH)], me = INK.cur = { st, s: pts }; let moved = false, from = null, R = null, A = 0, mv = null;
+    const id = e.pointerId, isPen = e.pointerType === "pen", touch = () => { if (isPen) INK.penAt = Date.now(); }, k = S(), P0 = st.at(e), g0 = grab(P0), pts = [lim(P0[0], PL), lim(P0[1], PH)], me = INK.cur = { st, s: pts }; let moved = false, from = null, R = null, A = 0, mv = null, flow = null;
     if (e.pointerType === "pen") penDown = true;
     if (g0) {   // 제목 줄 = 안에 든 것과 통째로 이동, 모서리 = 크기 (안에 든 것은 그대로)
       const b = g0.b; R = b.p.slice(); A = area(b);
       from = (g0.how === "move" ? st.strokes.filter(s => s !== b && !s.ed && inR(b, ...ctr(s)) && (!s.bx || area(s) < A)).concat([b]) : [b]).map(s => ({ s, p: s.p.slice() }));
-      mv = new Set(from.map(f => f.s));
+      mv = new Set(from.map(f => f.s)); if (g0.how === "move") flow = flowMake(mv);
     }
     const move = ev => {
       if (ev.pointerId !== id) return; touch(); if (me.cancel) return;
@@ -4921,7 +4959,8 @@ function memoMake(sub, q) {
         if (g0.how === "move") {
           dx = Math.max(-R[0], Math.min(PL - R[2], dx)); dy = Math.max(-R[1], Math.min(PH - R[3], dy));
           from.forEach(f => { f.s.p = f.p.map((v, i) => v + (i % 2 ? dy : dx)); selTouch(f.s); });
-          const c = mid2(b); hl = holder(boxes().filter(x => x._m !== "hid" && !mv.has(x)), c[0], c[1], A);   // 놓으면 들어갈 박스
+          flow?.reset(); const c = mid2(b); hl = holder(boxes().filter(x => x._m !== "hid" && !mv.has(x)), c[0], c[1], A);   // 놓으면 들어갈 박스
+          flow?.run(b, hl);
         } else { const m = 40 / k; b.p = [R[0], R[1], Math.max(R[0] + m, Math.min(PL, R[2] + dx)), Math.max(R[1] + m, Math.min(PH, R[3] + dy))]; selTouch(b); }
         paint(); return;
       }
@@ -4933,8 +4972,8 @@ function memoMake(sub, q) {
       const ok = !me.cancel && ev.type === "pointerup";
       if (from) {
         if (!moved) { draw(); if (ok) ask(g0.b, ev); return; }   // 제목 줄을 콕 = 제목 고치기
-        if (!ok) { from.forEach(f => { f.s.p = f.p; selTouch(f.s); }); layV++; draw(); return; }
-        const was = from.map(f => ({ s: f.s, p: f.p })); INK.hist.push({ st, undo: () => { was.forEach(f => { f.s.p = f.p; selTouch(f.s); }); layV++; } });
+        if (!ok) { flow?.reset(); from.forEach(f => { f.s.p = f.p; selTouch(f.s); }); layV++; draw(); return; }
+        const was = from.map(f => ({ s: f.s, p: f.p })).concat(flow ? flow.undo() : []); layV++; INK.hist.push({ st, undo: () => { was.forEach(f => { f.s.p = f.p; if (f.s.bx && "hw" in f) { if (f.hw) f.s.hw = f.hw; else delete f.s.hw; } selTouch(f.s); }); layV++; } });
         st.save(); draw(); return;
       }
       if (!ok) { draw(); return; }
