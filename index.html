@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797491194026">
+<meta name="hito-build" content="1797491486278">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4656,9 +4656,10 @@ function memoMake(sub, q) {
   st.cardStep = dir => { if (!st.cardOn || !cardCur) return; const o = st.outline(), d = (o.find(r => r[0] === cardCur) || [0, 0])[1], L = o.filter(r => r[1] === d).map(r => r[0]), j = L.indexOf(cardCur) + dir; if (L[j]) cardShow(L[j]); else cardBump(-dir * 24, 0); };
   st.cardUp = () => { if (st.cardOn && cardCur) { const p = own(cardCur); if (p) cardShow(p); else cardBump(0, 24); } };
   st.cardDown = () => { if (!st.cardOn || !cardCur) return; const k = cardLast.get(cardCur); if (k && st.strokes.includes(k) && own(k) === cardCur) return cardShow(k); const o = st.outline(), i = o.findIndex(r => r[0] === cardCur); if (o[i + 1] && o[i + 1][1] === o[i][1] + 1) cardShow(o[i + 1][0]); else cardBump(0, -24); };
-  st.cardTap = (x, y) => {   // 한 장씩 보기 탭 (사용자 2026-12-17): 하위 박스 = 그리로 한 단계 내려감, 제목 줄·바깥 = 한 단계 위, 글·빈 곳 = 그대로
+  st.cardTap = (x, y) => {   // 한 장씩 보기 탭 (사용자 2026-12-17): 하위 박스 = 그리로 한 단계 내려감, 제목 줄 = 한 단계 위, 흐린 바깥 = 그 자리 가장 안쪽 박스, 글·빈 곳 = 그대로
     const c = cardCur; if (!st.cardOn || !c) return false;
-    if (x < c.p[0] || x > c.p[2] || y < c.p[1] || y > c.p[3] || y < c.p[1] + bandH(c)) { st.cardUp(); return true; }
+    if (x < c.p[0] || x > c.p[2] || y < c.p[1] || y > c.p[3]) { const d = boxAt(x, y); if (d) { cardShow(d); return true; } return false; }   // 흐린 바깥 = 누른 자리의 가장 안쪽 박스로 (사용자 2026-12-17)
+    if (y < c.p[1] + bandH(c)) { st.cardUp(); return true; }
     let b = boxAt(x, y); while (b && b !== c && own(b) !== c) b = own(b);
     if (b && b !== c) { cardShow(b); return true; } return false;
   };
