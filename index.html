@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797499016713">
+<meta name="hito-build" content="1797499161086">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2457,7 +2457,11 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jbar .lkq { display: none !important; }   /* 폰에서는 문제 끌어오기 없음 */
   body.phone.pex:not(.solo) #jmemo .jq { font-size: 17px; line-height: 1.55; }   /* 문제·선지 글씨 크게 */
   body.phone.pex:not(.solo) #jmemo .jo { font-size: 16px; line-height: 1.5; padding: 7px 8px; }
-  body.phone.pex:not(.solo) #jmemo .jox button { width: 30px; height: 28px; font-size: 14px; }   /* 시험 (사용자 2026-12-17 "아이폰에서 시험, 풀고 채점까지") */
+  body.phone.pex:not(.solo) #jmemo .jox button { width: 30px; height: 28px; font-size: 14px; }
+  body.phone.pex:not(.solo) #jmemo .exnav { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 12px; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--bg); }
+  body.phone.pex:not(.solo) #jmemo .exnav button { flex: 1; height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
+  body.phone.pex:not(.solo) #jmemo .exnav button:disabled { opacity: .35; }
+  body.phone.pex:not(.solo) > #jmemo:not([hidden]) { padding-bottom: 0 !important; }   /* 시험 (사용자 2026-12-17 "아이폰에서 시험, 풀고 채점까지") */
   body.phone.pex:not(.solo) > #jbar:not([hidden]) { display: flex !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 48px) !important; height: auto !important; min-height: 40px; z-index: 27 !important; flex-wrap: wrap; }
   body.phone.pex:not(.solo) > #jmemo:not([hidden]) { display: block !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 96px) !important; bottom: 0 !important; max-height: none !important; z-index: 27 !important; overflow-y: auto; padding-bottom: 24px; }
   body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
@@ -3979,6 +3983,8 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     let tmr = 0; ta.oninput = () => { fit(); r.memo = r.memo || {}; const v = ta.value.trim() ? ta.value : ""; if (v) r.memo[k] = v; else delete r.memo[k]; clearTimeout(tmr); tmr = setTimeout(exSave, 600); };
     ta.onblur = () => { clearTimeout(tmr); exSave(); };
     jmemo.append(ta); requestAnimationFrame(fit);
+    const nav = document.createElement("div"), pv = exBtn("‹ 이전", () => exGo(ex.i - 1)), nx = exBtn("다음 ›", () => exGo(ex.i + 1));   // 아래 이전·다음 (사용자 2026-12-17)
+    pv.disabled = ex.i < 1; nx.disabled = ex.i >= ks.length - 1; nav.className = "exnav"; nav.append(pv, nx); jmemo.append(nav);
   }
 }
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
