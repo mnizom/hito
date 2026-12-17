@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797498347907">
+<meta name="hito-build" content="1797498509877">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2445,11 +2445,17 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #memofull, body.phone:not(.solo) #hpg, body.phone:not(.solo) #inkbar, body.phone:not(.solo) #memosave, body.phone:not(.solo) #memoreload, body.phone:not(.solo) #memocardT, body.phone:not(.solo) #memocard, body.phone:not(.solo) #memopath { display: none !important; }   /* 펜 도구·저장·새로고침·한 장씩 버튼·경로도 숨김 (사용자 2026-12-17) */
   body.phone:not(.solo) #memofit, body.phone:not(.solo) #memofind { top: 10px !important; bottom: auto !important; left: auto !important; }   /* 오른쪽 위: 전체 보기 + 검색만 */
   body.phone:not(.solo) #memofit { right: 10px !important; }
+  body.phone:not(.solo) #pbar { justify-content: space-between; gap: 8px; }
+  body.phone:not(.solo) #pexT { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+  body.phone.pex:not(.solo) #pexT { background: var(--ink); color: var(--surface); }
+  body.phone.pex:not(.solo) #memo { display: none !important; }   /* 시험 (사용자 2026-12-17 "아이폰에서 시험, 풀고 채점까지") */
+  body.phone.pex:not(.solo) > #jbar:not([hidden]) { display: flex !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 48px) !important; height: auto !important; min-height: 40px; z-index: 27 !important; flex-wrap: wrap; }
+  body.phone.pex:not(.solo) > #jmemo:not([hidden]) { display: block !important; visibility: visible !important; position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; top: calc(max(8px, env(safe-area-inset-top)) + 96px) !important; bottom: 0 !important; max-height: none !important; z-index: 27 !important; overflow-y: auto; padding-bottom: 24px; }
   body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
   body.phone:not(.solo) #hd, body.phone:not(.solo) #app, body.phone:not(.solo) #mback { visibility: hidden; }
 }
 </style></head><body class="split">
-<div id="pbar"><select id="psub" aria-label="과목"></select></div>
+<div id="pbar"><select id="psub" aria-label="과목"></select><button id="pexT">시험</button></div>
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="pmT" hidden aria-pressed="false">명제</button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div><div id="prop" hidden></div>
@@ -3850,10 +3856,18 @@ async function exOpen() {
   if (!hs) return; const sub = hs.sub;
   if (exSub !== sub || !exD) { const v = await stateSafe("시험_" + sub); if (hs?.sub !== sub) return; exD = v || {}; exSub = sub; }
   ex = exD.cur ? { m: "run", r: exD.cur, i: exD.cur.i || 0 } : { m: "pick" };
-  jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; exDraw();
+  jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; document.body.classList.add("pex"); pexPlace(); exDraw();
+}
+// 휴대폰 세로 시험 (사용자 2026-12-17): 문제 줄·문제 칸을 body 로 옮겨 화면 전체에 (원래 자리는 세로 화면에서 숨겨져 있음), 끝나면 제자리
+let pexHome = null;
+function pexPlace() {
+  const on = typeof isPhone !== "undefined" && isPhone && portMq.matches && document.body.classList.contains("pex");
+  if (on && jbar.parentNode !== document.body) { pexHome = [jbar.parentNode, jbar.nextSibling, jmemo.parentNode, jmemo.nextSibling]; document.body.append(jbar, jmemo); }
+  else if (!on && pexHome && jbar.parentNode === document.body) { pexHome[0].insertBefore(jbar, pexHome[1]); pexHome[2].insertBefore(jmemo, pexHome[3]); pexHome = null; }
+  const b = document.getElementById("pexT"); if (b) b.textContent = document.body.classList.contains("pex") ? "노트" : "시험";
 }
 function exClose(quiet) {
-  ex = null; exArm = 0; jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
+  ex = null; exArm = 0; document.body.classList.remove("pex"); pexPlace(); jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
   if (!quiet) { if (jit) jblGo(jit); else { jmemo.textContent = ""; jmemo.hidden = true; } }
 }
 const exSave = () => tb.save("시험_" + exSub, exD);
@@ -3866,7 +3880,7 @@ function exBar() {
     t.textContent = ex.r.y + " · " + (ex.i + 1) + "/" + n + (ex.m === "run" ? " (" + ex.r.ks.filter(k => ex.r.a[k]).length + ")" : "");
     w.append(p, t, q);
     if (ex.m === "run") w.append(exBtn(exArm ? "채점 확인" : "채점", exGrade, exArm ? "arm" : "k"));
-    else w.append(exBtn("해설", () => { exHxOn = !exHxOn; if (exHxOn) exHx(); else exBar(); }, exHxOn ? "on" : ""), exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); }));
+    else { if (!document.body.classList.contains("pex") || !isPhone || !portMq.matches) w.append(exBtn("해설", () => { exHxOn = !exHxOn; if (exHxOn) exHx(); else exBar(); }, exHxOn ? "on" : "")); w.append(exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); })); }   // 휴대폰 세로는 해설 없음 (나중에)
   } else {
     t.textContent = ex.m === "res" ? ex.r.y : "시험"; w.append(t);
     if (ex.m === "res") w.append(exBtn("연도", () => { ex = { m: "pick" }; exDraw(); }));
@@ -4452,7 +4466,8 @@ const portMq = matchMedia("(orientation: portrait)"); let portAuto = false;
 const isPhone = /iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700 && !/iPad|Macintosh/.test(navigator.userAgent));   // 휴대폰만 (아이패드 X)
 document.body.classList.toggle("phone", isPhone);
 const portCard = () => { if (!isPhone || !portMq.matches || !memoNow || document.body.classList.contains("solo")) return; if (!memoNow.cardOn) { memoNow.cardMode(true); portAuto = !!memoNow.cardOn; cardUI(); } };
-portMq.addEventListener("change", () => { if (portMq.matches) portCard(); else if (portAuto && memoNow?.cardOn) { memoNow.cardMode(false); portAuto = false; } });
+document.getElementById("pexT").onclick = () => { if (ex) exClose(); else exOpen(); };
+portMq.addEventListener("change", () => { pexPlace(); if (portMq.matches) portCard(); else if (portAuto && memoNow?.cardOn) { memoNow.cardMode(false); portAuto = false; } });
 memoFit.onclick = () => { if (isPhone && portMq.matches && memoNow && !memoNow.cardOn && !document.body.classList.contains("solo")) { portCard(); return; } if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
 new ResizeObserver(() => memoNow?.draw()).observe(memoEl);
