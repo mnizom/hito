@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797504549770">
+<meta name="hito-build" content="1797697696778">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2438,6 +2438,8 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
 .hxn.a { color: #b45309; }
 @keyframes here { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 #pbar { display: none; }
+.exyr button.wd { min-width: 0 !important; width: 28px; height: 28px; padding: 0 !important; border-radius: 50%; font-size: 14px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); box-shadow: none; margin-left: -2px; }
+.exyr button.wd.on { color: #fff; background: #1f9d55; }
 .exambr { display: flex; justify-content: flex-end; padding: 0 2px 6px; }   /* 시험 애매 표시 (사용자 2026-12-17) */
 .exambr button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
 .exambr button.on { color: #fff; background: #d97706; }
@@ -3937,7 +3939,8 @@ function exPick() {
     const row = document.createElement("div"), c = document.createElement("span"); row.className = "exyr";
     c.textContent = items.filter(x => exYr(x.k) === y).length + "문항";
     row.append(exBtn(y, () => exStart(y)), c);
-    rec.filter(r => r.y === y).sort((a, b) => b.t0 - a.t0).forEach(r => row.append(exBtn(r.s + "/" + r.n + " · " + exDate(r.t0), () => { ex = { m: "res", r }; exDraw(); jmemo.scrollTop = 0; }, "rc")));
+    rec.filter(r => r.y === y).sort((a, b) => b.t0 - a.t0).forEach(r => { row.append(exBtn(r.s + "/" + r.n + " · " + exDate(r.t0), () => { ex = { m: "res", r }; exDraw(); jmemo.scrollTop = 0; }, "rc"));
+      const ck = exBtn("✓", () => { if (r.wd) delete r.wd; else r.wd = 1; exSave(); exDraw(); }, "wd" + (r.wd ? " on" : "")); ck.setAttribute("aria-label", "오답 완료"); row.append(ck); });   // 회차마다 오답 완료 체크 (사용자 2026-12-20), 기록 rec.wd
     jmemo.append(row);
   });
 }
