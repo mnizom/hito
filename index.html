@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797697696778">
+<meta name="hito-build" content="1797769591099">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2364,6 +2364,9 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jox button.right { box-shadow: 0 0 0 2px #1f9d55; }
 .jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
 #jmemo.exrev .jo { cursor: default; }
+.bsl { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 30px; }   /* 기출 박스 해설: 선지 아래 노트 박스 목록 (사용자 2026-12-20) */
+.bsl.q { padding: 4px 0 10px; }
+.bsl button { max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; text-align: left; color: var(--ink); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
 .exyr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid var(--surface-2); }
 .exyr > button { min-width: 64px; height: 32px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--surface); background: var(--ink); }
 .exyr > span { font-size: 12px; color: var(--ink-2); margin-right: 4px; }
@@ -2460,6 +2463,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jmemo .jq { font-size: 17px; line-height: 1.55; }   /* 문제·선지 글씨 크게 */
   body.phone.pex:not(.solo) #jmemo .jo { font-size: 16px; line-height: 1.5; padding: 7px 8px; }
   body.phone.pex:not(.solo) #jmemo .jox button { width: 30px; height: 28px; font-size: 14px; }
+  body.phone.pex:not(.solo) #jmemo .bsl button { padding: 7px 12px; font-size: 14px; }
   body.phone.pex:not(.solo) #jmemo .exnav { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 12px; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--bg); }
   body.phone.pex:not(.solo) #jmemo .exnav button { flex: 1; height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
   body.phone.pex:not(.solo) #jmemo .exnav button:disabled { opacity: .35; }
@@ -3848,6 +3852,8 @@ function jPaint(it) {
   const p = picks[it.k], num = p && /^[1-5]$/.test(String(p));
   const ox = oxMap[it.k] || ""; jmemo.classList.toggle("ans", !!p && p !== "p");
   jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.querySelectorAll(".jox button").forEach(c => c.classList.toggle("on", ox[n - 1] === c.dataset.m)); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
+  jmemo.querySelectorAll(".bsl").forEach(e => e.remove());
+  if (p && p !== "p") { bsLoad(hs.sub); const d = bsMap[hs.sub]?.[it.k]; if (d) { const l = bsList(hs.sub, d.q); if (l) { l.classList.add("q"); jmemo.querySelector(".jo")?.before(l); } jmemo.querySelectorAll(".jo").forEach(b => { const l2 = bsList(hs.sub, d.o?.[b.dataset.n]); if (l2) b.after(l2); }); } }
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
 // 시험 모드 (사용자 2026-12-16): 연도 하나를 풀고(정답·고친 선지 안 보임) 채점. 선지마다 O·△·X 도 같이 기록
@@ -3879,10 +3885,26 @@ function pexPlace() {
   const on = typeof isPhone !== "undefined" && isPhone && portMq.matches && document.body.classList.contains("pex");
   if (on && jbar.parentNode !== document.body) { pexHome = [jbar.parentNode, jbar.nextSibling, jmemo.parentNode, jmemo.nextSibling]; document.body.append(jbar, jmemo); }
   else if (!on && pexHome && jbar.parentNode === document.body) { const [pa, na, pb, nb] = pexHome; pexHome = null; try { pb.insertBefore(jmemo, nb && nb.parentNode === pb ? nb : null); pa.insertBefore(jbar, na && na.parentNode === pa ? na : null); } catch (e) { console.warn(e); } }   // jbar 바로 다음이 jmemo 라 jmemo 먼저 제자리로 (2026-12-17 버튼이 노트로 남던 것)
-  const b = document.getElementById("pexT"); if (b) b.textContent = document.body.classList.contains("pex") ? "노트" : "시험";
+  const b = document.getElementById("pexT"); if (b) b.textContent = document.body.classList.contains("pex") ? "노트" : exPeek ? "문제" : "시험";
+}
+// 기출 박스 해설 (사용자 2026-12-20): 문항마다 노트 박스 id {k: {q: [단서 박스], o: {1..5: [박스]}}}, 본인 계정 자리 users/<계정>/textbook_boxsol (hito-app/scripts/박스해설올리기.mjs)
+const bsMap = {}; let bsWait = null, exPeek = false;   // exPeek = 휴대폰 세로 시험 중 박스 보러 노트로 잠깐 나옴
+function bsLoad(sub) { if (bsMap[sub] || !tb.boxsol) return; bsMap[sub] = {}; tb.boxsol(sub).then(d => { bsMap[sub] = d?.q || {}; if (ex) exDraw(); else if (jit) jPaint(jit); }, () => { delete bsMap[sub]; }); }
+function bsList(sub, ids) {
+  const m = memoNow; if (!ids?.length || !m?.boxById || memos[sub] !== m) return null;
+  if (m.ready && bsWait !== m) { bsWait = m; m.ready.then(() => { if (ex) exDraw(); else if (jit) jPaint(jit); }); }
+  const w = document.createElement("div"); w.className = "bsl";
+  ids.forEach(id => { const b = m.boxById(id); if (!b) return; const p = m.boxPath(b).filter(Boolean), c = document.createElement("button"); c.textContent = p.slice(-2).join(" › "); c.title = p.join(" › "); c.onclick = e => { e.stopPropagation(); bsGo(b); }; w.append(c); });
+  return w.children.length ? w : null;
+}
+function bsGo(b) {
+  const m = memoNow; if (!m) return;
+  if (document.body.classList.contains("pex") && isPhone && portMq.matches) { exPeek = true; document.body.classList.remove("pex"); pexPlace(); }
+  if (m.cardOn) m.cardMode(false);
+  requestAnimationFrame(() => requestAnimationFrame(() => m.flyBox(b)));
 }
 function exClose(quiet) {
-  ex = null; exArm = 0; document.body.classList.remove("pex"); pexPlace(); jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
+  ex = null; exArm = 0; exPeek = false; document.body.classList.remove("pex"); pexPlace(); jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
   if (!quiet) { if (jit) jblGo(jit); else { jmemo.textContent = ""; jmemo.hidden = true; } }
 }
 const exSave = () => tb.save("시험_" + exSub, exD);
@@ -3963,7 +3985,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
   { const ar = document.createElement("div"), ab = exBtn("애매", () => { r.amb = r.amb || {}; if (r.amb[k]) delete r.amb[k]; else r.amb[k] = 1; exSave(); exDraw(); }, (r.amb || {})[k] ? "on" : ""); ar.className = "exambr"; ar.append(ab); jmemo.append(ar); }   // 애매 (사용자 2026-12-17)
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
-  if (rev) jmemo.classList.add("ans");
+  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = bsList(exSub, bsMap[exSub]?.[k]?.q); if (l) { l.classList.add("q"); jmemo.append(l); } }
   [1, 2, 3, 4, 5].forEach(n => {
     const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), o = document.createElement("i"), tr = rev ? exTrue(k, n) : null, sel = String(r.a[k] || "") === String(n);
     b.className = "jo"; b.dataset.n = n; i.textContent = n; o.className = "jox";
@@ -3978,6 +4000,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     if (rev && it) { b.classList.toggle("ok", isRight(it, n)); b.classList.toggle("bad", sel && !isRight(it, n)); }
     if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
     jmemo.append(b);
+    if (rev) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n]); if (l) jmemo.append(l); }
   });
   if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
     const ta = document.createElement("textarea"); ta.className = "exmemo"; ta.value = (r.memo || {})[k] || ""; ta.rows = 3; ta.spellcheck = false;
@@ -4493,7 +4516,7 @@ const portMq = matchMedia("(orientation: portrait)"); let portAuto = false;
 const isPhone = /iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700 && !/iPad|Macintosh/.test(navigator.userAgent));   // 휴대폰만 (아이패드 X)
 document.body.classList.toggle("phone", isPhone);
 const portCard = () => { if (!isPhone || !portMq.matches || !memoNow || document.body.classList.contains("solo")) return; if (!memoNow.cardOn) { memoNow.cardMode(true); portAuto = !!memoNow.cardOn; cardUI(); } };
-document.getElementById("pexT").onclick = () => { if (ex) exClose(); else exOpen(); };
+document.getElementById("pexT").onclick = () => { if (exPeek && ex) { exPeek = false; document.body.classList.add("pex"); pexPlace(); return; } if (ex) exClose(); else exOpen(); };
 portMq.addEventListener("change", () => { pexPlace(); if (portMq.matches) portCard(); else if (portAuto && memoNow?.cardOn) { memoNow.cardMode(false); portAuto = false; } });
 memoFit.onclick = () => { if (isPhone && portMq.matches && memoNow && !memoNow.cardOn && !document.body.classList.contains("solo")) { portCard(); return; } if (memoNow?.cardOn) memoNow.cardMode(false); memoNow?.fit(); };
 const qFit = memoFit.cloneNode(true); qFit.id = "qfit"; qFit.onclick = () => qNow?.fit();
@@ -4790,6 +4813,7 @@ function memoMake(sub, q) {
   };
   if (!q) st.outline = () => { const kids = treeNow(), out = [], walk = (p, d) => (kids.get(p) || []).forEach(b => { out.push([b, d]); walk(b, d + 1); }); walk(null, 0); return out; };   // [박스, 깊이]
   st.goBox = b => { if (st.strokes.includes(b)) flyTo(b); };
+  if (!q) { st.boxById = id => st.strokes.find(s => s.bx === id) || null; st.boxPath = b => { const r = []; for (let x = b, n = 0; x && n < 12; x = own(x), n++) r.unshift(x.t || ""); return r; }; }   // 기출 박스 해설용 (2026-12-20)
   const spW = (() => { let v = 0; return () => { if (!v) { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); v = g.measureText(" ").width / 100; } return v; }; })();   // 빈칸 하나 폭 (글씨 크기 1 기준)
   if (!q) st.outlineFull = () => {   // 개요 창용: [{b, d, texts: 박스에 바로 든 글 줄(앞 빈칸으로 들여쓰기)}]
     const kids = treeNow(), loose = looseNow(), out = [], walk = (p, d) => (kids.get(p) || []).forEach(b => {
@@ -5669,6 +5693,7 @@ function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 
       inkGet: async (sub, key) => (await safe.read(inkK(inkDoc(sub, key))))?.s || null,   // 없으면 null, 읽기 실패는 오류 그대로
       inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
       choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data() || null),
+      boxsol: sub => c.collection(`users/${id}/textbook_boxsol`).doc(sub).get().then(d => d.data() || null),
       unsent: ms => safe.unsent(ms), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
