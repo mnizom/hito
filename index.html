@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797769833913">
+<meta name="hito-build" content="1797770363041">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3898,12 +3898,12 @@ function pexPlace() {
 // 기출 박스 해설 (사용자 2026-12-20): 문항마다 노트 박스 id {k: {q: [단서 박스], o: {1..5: [박스]}}}, 본인 계정 자리 users/<계정>/textbook_boxsol (hito-app/scripts/박스해설올리기.mjs)
 const bsMap = {}; let bsWait = null, exPeek = false;   // exPeek = 휴대폰 세로 시험 중 박스 보러 노트로 잠깐 나옴
 function bsLoad(sub) { if (bsMap[sub] || !tb.boxsol) return; bsMap[sub] = {}; tb.boxsol(sub).then(d => { bsMap[sub] = d?.q || {}; if (ex) exDraw(); else if (jit) jPaint(jit); }, () => { delete bsMap[sub]; }); }
-function bsList(sub, ids, cls) {
+function bsList(sub, ids, cls, slot) {
   const m = memoNow; if (!ids?.length || !m?.boxById || memos[sub] !== m) return null;
   if (m.ready && bsWait !== m) { bsWait = m; m.ready.then(() => { if (ex) exDraw(); else if (jit) jPaint(jit); }); }
   const w = document.createElement("div"); w.className = "bsl" + (cls ? " " + cls : "");
   const inl = document.body.classList.contains("pex") && isPhone && portMq.matches && m.boxBody, pan = [];   // 아이폰 세로 = 누르면 박스 내용을 그 자리 아래에 펼침 (사용자 2026-12-20 "문제 아래에")
-  ids.forEach(id => { const b = m.boxById(id); if (!b) return; const p = m.boxPath(b).filter(Boolean), c = document.createElement("button"), key = sub + "|" + id; c.textContent = p.slice(-2).join(" › "); c.title = p.join(" › ");
+  ids.forEach(id => { const b = m.boxById(id); if (!b) return; const p = m.boxPath(b).filter(Boolean), c = document.createElement("button"), key = sub + "|" + (slot || "") + "|" + id; c.textContent = p.slice(-2).join(" › "); c.title = p.join(" › ");
     if (inl) { if (bsOpen.has(key)) { c.classList.add("on"); pan.push(bsPanel(m, b)); } c.onclick = e => { e.stopPropagation(); if (bsOpen.has(key)) bsOpen.delete(key); else bsOpen.add(key); exDraw(); }; }
     else c.onclick = e => { e.stopPropagation(); bsGo(b); };
     w.append(c); });
@@ -4015,7 +4015,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
   { const ar = document.createElement("div"), ab = exBtn("애매", () => { r.amb = r.amb || {}; if (r.amb[k]) delete r.amb[k]; else r.amb[k] = 1; exSave(); exDraw(); }, (r.amb || {})[k] ? "on" : ""); ar.className = "exambr"; ar.append(ab); jmemo.append(ar); }   // 애매 (사용자 2026-12-17)
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
-  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = bsList(exSub, bsMap[exSub]?.[k]?.q, "q"); if (l) jmemo.append(l); }
+  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = bsList(exSub, bsMap[exSub]?.[k]?.q, "q", k + "|q"); if (l) jmemo.append(l); }
   [1, 2, 3, 4, 5].forEach(n => {
     const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), o = document.createElement("i"), tr = rev ? exTrue(k, n) : null, sel = String(r.a[k] || "") === String(n);
     b.className = "jo"; b.dataset.n = n; i.textContent = n; o.className = "jox";
@@ -4030,7 +4030,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     if (rev && it) { b.classList.toggle("ok", isRight(it, n)); b.classList.toggle("bad", sel && !isRight(it, n)); }
     if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
     jmemo.append(b);
-    if (rev) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n]); if (l) jmemo.append(l); }
+    if (rev) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n], "", k + "|" + n); if (l) jmemo.append(l); }
   });
   if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
     const ta = document.createElement("textarea"); ta.className = "exmemo"; ta.value = (r.memo || {})[k] || ""; ta.rows = 3; ta.spellcheck = false;
