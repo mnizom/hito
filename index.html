@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797773681412">
+<meta name="hito-build" content="1797779874920">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2476,6 +2476,14 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jmemo .bsdeck::-webkit-scrollbar { display: none; }
   body.phone.pex:not(.solo) #jmemo .bsdeck .bsx { flex: 0 0 88%; margin: 0; scroll-snap-align: center; max-height: 60vh; overflow-y: auto; box-sizing: border-box; }
   body.phone.pex:not(.solo) #jmemo .bstag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--surface); background: var(--ink-2); }
+  body.phone.pex:not(.solo) #jmemo .nsp { font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+  body.phone.pex:not(.solo) #jmemo .nsx .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; }
+  body.phone.pex:not(.solo) #jmemo .nsx ul { margin: 0; padding-left: 16px; }
+  body.phone.pex:not(.solo) #jmemo .nsx li { margin: 1px 0; }
+  body.phone.pex:not(.solo) #jmemo .nsx b { color: #c62828; }
+  body.phone.pex:not(.solo) #jmemo .nsx table { background: var(--surface); font-size: 12px; }
+  body.phone.pex:not(.solo) #jmemo .nsx td, body.phone.pex:not(.solo) #jmemo .nsx th { padding: 2px 4px; word-break: keep-all; overflow-wrap: normal; }
+  body.phone.pex:not(.solo) #jmemo .nsx th { text-align: left; font-weight: 700; border: 1px solid var(--hair); padding: 3px 5px; vertical-align: top; background: var(--surface-2); }
   body.phone.pex:not(.solo) #jmemo .bsx tr:first-child td { font-weight: 700; background: var(--surface-2); }
   body.phone.pex:not(.solo) #jmemo .exnav { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 12px; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--bg); }
   body.phone.pex:not(.solo) #jmemo .exnav button { flex: 1; height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
@@ -3916,6 +3924,16 @@ function bsList(sub, ids, cls, slot) {
   if (!pan.length) return w;
   const f = document.createDocumentFragment(); f.append(w, ...pan); return f;
 }
+// 명제노트 소제목 카드 (사용자 2026-12-21 "아이폰 각 문제에 박스 말고 명제노트"): {s: [{p 경로, t 소제목, h 카드 html}], q: {문항: [[소제목, "①③"]]}}, users/<계정>/textbook_notesec (hito-app/scripts/노트연결올리기.mjs)
+const nsMap = {};
+function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; tb.notesec(sub).then(d => { nsMap[sub] = d || {}; if (ex) exDraw(); }, () => { delete nsMap[sub]; }); }
+function nsDeck(sub, k) {
+  const d = nsMap[sub], L = d?.q?.[k]; if (!L?.length || !d.s) return null;
+  const w = document.createElement("div"); w.className = "bsdeck";
+  L.forEach(([i, lb]) => { const s = d.s[i]; if (!s) return; const c = document.createElement("div"), tg = document.createElement("span"), p = document.createElement("div"), h = document.createElement("div"), b = document.createElement("div");
+    c.className = "bsx nsx"; tg.className = "bstag"; tg.textContent = lb.split("").join(" "); p.className = "nsp"; p.textContent = s.p; h.className = "bsxh"; h.textContent = s.t; b.innerHTML = s.h; c.append(tg, p, h, b); w.append(c); });
+  return w.children.length ? w : null;
+}
 const bsOpen = new Set(), bsPic = new Map();   // bsPic = 사진 번호 → 주소 (다시 그릴 때 또 받지 않게)
 function bsDeck(sub, d) {   // 문항의 박스 전부 (단서 → ①~⑤ 순, 겹치면 한 번) 를 카드로, 카드 머리에 쓰이는 자리
   const m = memoNow; if (!d || !m?.boxById || !m.boxBody || memos[sub] !== m) return null;
@@ -4048,7 +4066,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     jmemo.append(b);
     if (rev && !deck) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n], "", k + "|" + n); if (l) jmemo.append(l); }
   });
-  if (deck) { const dk = bsDeck(exSub, bsMap[exSub]?.[k]); if (dk) jmemo.append(dk); }
+  if (deck) { nsLoad(exSub); const dk = nsDeck(exSub, k) || bsDeck(exSub, bsMap[exSub]?.[k]); if (dk) jmemo.append(dk); }
   if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
     const ta = document.createElement("textarea"); ta.className = "exmemo"; ta.value = (r.memo || {})[k] || ""; ta.rows = 3; ta.spellcheck = false;
     ta.style.cssText = "display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:10px 12px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--hair);font-size:15px;line-height:1.5;font-family:inherit;resize:none;outline:none;overflow:hidden";
@@ -5742,6 +5760,7 @@ function hitoDisk(){   // IndexedDB "hito-safe": 아직 서버에 안 올라간 
       inkSave: (sub, key, s) => safe.write(inkK(inkDoc(sub, key)), { s }, 1200),
       choice: sub => c.collection(`users/${id}/textbook_choice`).doc(sub).get().then(d => d.data() || null),
       boxsol: sub => c.collection(`users/${id}/textbook_boxsol`).doc(sub).get().then(d => d.data() || null),
+      notesec: sub => c.collection(`users/${id}/textbook_notesec`).doc(sub).get().then(d => d.data() || null),
       unsent: ms => safe.unsent(ms), kick: () => safe.flush(),
       listen: listen && sample ? listen : null,
       write: !!sample,   // 빈칸에 쓰고 채점 (아이패드 펜슬 손글씨 입력)
