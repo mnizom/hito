@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797780236173">
+<meta name="hito-build" content="1797780590124">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3950,15 +3950,14 @@ function bsList(sub, ids, cls, slot) {
 const nsMap = {};
 function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; tb.notesec(sub).then(d => { nsMap[sub] = d || {}; if (ex) exDraw(); nsHome(); }, () => { delete nsMap[sub]; }); }
 // 아이폰 홈 = 단원 고르기 → 그 단원 명제노트 카드 → 카드 위 ▶ = 연결된 문제 풀기 (사용자 2026-12-21 "박스 전체 그림 말고"). 고른 단원은 기기마다 localStorage
-let nshOn = (() => { try { return localStorage.getItem("hito.nsh") !== "0"; } catch (e) { return true; } })();
+const nshOn = true;   // 아이폰은 박스 노트 안 보여도 됨 (사용자 2026-12-21): 명제노트 있는 과목은 늘 단원 화면
 const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 function nsHome() {
   const el = document.getElementById("nsh"), bt = document.getElementById("pnsT"); if (!el || !bt) return;
   const sub = hs?.sub; if (!document.body.classList.contains("phone") || !sub) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
   nsLoad(sub); const d = nsMap[sub];
   if (!d?.s?.length) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
-  bt.hidden = false; bt.textContent = nshOn ? "박스" : "단원";
-  bt.onclick = () => { nshOn = !nshOn; try { localStorage.setItem("hito.nsh", nshOn ? "1" : "0"); } catch (e) {} nsHome(); if (!nshOn) memoNow?.draw(); };
+  bt.hidden = true;
   document.body.classList.toggle("nsh", nshOn); if (!nshOn) return;
   const chs = [], qm = {}, key = "hito.nsh." + sub; let sel = lsJ(key) || [];
   d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
