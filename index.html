@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797781829640">
+<meta name="hito-build" content="1797781965792">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4033,7 +4033,7 @@ function nsOxDraw() {
     if (x.k !== lk) { lk = x.k; const q = document.createElement("div"); q.className = "jq nsoq"; q.textContent = x.k + "  " + (chStem[o.sub]?.[x.k] || ""); jmemo.append(q); }
     const r = document.createElement("div"), b = document.createElement("b"), tx = document.createElement("span"), bx = document.createElement("i"), p = o.pick[i];
     r.className = "jo nsor"; b.textContent = x.n; tx.textContent = chMap[o.sub]?.[x.k]?.[x.n - 1] || ""; bx.className = "jox";
-    ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; if (p === m) c.classList.add("on"); if (o.graded) { if (m === x.ans) c.classList.add("right"); else if (p === m) c.classList.add("wrong"); } else c.onclick = ev => { ev.stopPropagation(); if (o.pick[i] === m) delete o.pick[i]; else o.pick[i] = m; exDraw(); }; bx.append(c); });
+    ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; c.dataset.m = m; c.setAttribute("aria-label", x.n + "번 " + m); if (p === m) c.classList.add("on"); if (o.graded) { if (m === x.ans) c.classList.add("right"); else if (p === m) c.classList.add("wrong"); } else c.onclick = ev => { ev.stopPropagation(); if (o.pick[i] === m) delete o.pick[i]; else o.pick[i] = m; exDraw(); }; bx.append(c); });
     r.append(b, tx, bx); if (o.graded) r.classList.add(p === x.ans ? "ok" : "bad"); jmemo.append(r);
     if (o.graded && x.fix) { const f = document.createElement("div"); f.className = "nsof"; f.textContent = "→ " + x.fix; jmemo.append(f); }
   });
