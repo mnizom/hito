@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797780780199">
+<meta name="hito-build" content="1797781015156">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2377,6 +2377,12 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh .nshh span { flex: 1; min-width: 0; }
 #nsh .nshh button { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
 #nsh .nsp { font-size: 11px; color: var(--ink-2); margin: 2px 0 2px; }
+#nsh .nshl { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+#nsh .nshl button { padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
+#nsh .nshl button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1.5px #1f9d55; }
+#nsh .nsht { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -10px 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
+#nsh .nsht.done { color: #1f6b3a; border-bottom-color: #1f9d55; }
+#nsh .nsht button { flex: none; width: 34px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
 #nsh .nshd { margin: 18px 0 8px; padding-bottom: 4px; font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
 #nsh .nshd:first-of-type { margin-top: 4px; }
 #nsh .nshs { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
@@ -3960,33 +3966,39 @@ function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; t
 // 아이폰 홈 = 단원 고르기 → 그 단원 명제노트 카드 → 카드 위 ▶ = 연결된 문제 풀기 (사용자 2026-12-21 "박스 전체 그림 말고"). 고른 단원은 기기마다 localStorage
 const nshOn = true;   // 아이폰은 박스 노트 안 보여도 됨 (사용자 2026-12-21): 명제노트 있는 과목은 늘 단원 화면
 const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-function nsHome() {
+// 홈에서 들어가 푼 문제 (사용자 2026-12-21 "다 푼 기준은 홈화면에서 들어가서 푼 거"): 상태 "홈풀이_<과목>" = {문항: 고른 답}
+const nsDone = {};
+function nsDoneLoad(sub) { if (nsDone[sub]) return; nsDone[sub] = {}; stateSafe("홈풀이_" + sub).then(v => { nsDone[sub] = { ...(v || {}), ...nsDone[sub] }; nsHome(); }); }
+function nsMark(sub, pairs) { nsDoneLoad(sub); pairs.forEach(([k, a]) => { nsDone[sub][k] = a; }); tb.save("홈풀이_" + sub, nsDone[sub]); }
+function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계 = 그 대단원 카드 (한 번에 하나, 사용자 2026-12-21)
   const el = document.getElementById("nsh"), bt = document.getElementById("pnsT"); if (!el || !bt) return;
   const sub = hs?.sub; if (!document.body.classList.contains("phone") || !sub) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
   nsLoad(sub); const d = nsMap[sub];
   if (!d?.s?.length) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
-  bt.hidden = true;
-  document.body.classList.toggle("nsh", nshOn); if (!nshOn) return;
-  const chs = [], qm = {}, key = "hito.nsh." + sub; let sel = lsJ(key) || [];
+  bt.hidden = true; document.body.classList.add("nsh"); nsDoneLoad(sub);
+  const chs = [], qm = {}, key = "hito.nsh.ch." + sub, dn = nsDone[sub] || {};
   d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
   Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
-  sel = sel.filter(c => chs.includes(c));
-  const solved = k => /^[1-5](,[1-5])*$/.test(String(picks[k] || "")), cdone = i => (qm[i] || []).length > 0 && qm[i].every(solved);   // 다 풀면 색 (사용자 2026-12-21): 카드 = 걸린 문제 전부 답 있음, 단원 = 문제 걸린 카드 전부 다 풂
-  const chDone = {}; chs.forEach(c => { const L = d.s.map((s, i) => i).filter(i => s0(i) === c && (qm[i] || []).length); chDone[c] = L.length > 0 && L.every(cdone); });
-  function s0(i) { return d.s[i].p.split(" › ")[0]; }
-  const st = el.scrollTop; el.textContent = "";
-  const row = document.createElement("div"); row.className = "nshc";
-  chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("on", sel.includes(c)); b.classList.toggle("done", !!chDone[c]); b.onclick = () => { const s2 = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c]; lsJ(key, s2); nsHome(); }; row.append(b); });
-  el.append(row);
-  let lc = null, ls = null;   // 대단원(장) · 중단원(절) 구분선 (사용자 2026-12-21)
+  const cdone = i => (qm[i] || []).length > 0 && qm[i].every(k => dn[k]);
+  const chOf = i => d.s[i].p.split(" › ")[0];
+  const chDone = c => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === c && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
+  let cur = lsJ(key); if (!chs.includes(cur)) cur = null;
+  const go = c => { lsJ(key, c); el.scrollTop = 0; nsHome(); };
+  const st = el.dataset.ch === String(cur) ? el.scrollTop : 0; el.dataset.ch = String(cur); el.textContent = "";
+  if (!cur) {
+    const row = document.createElement("div"); row.className = "nshl";
+    chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("done", chDone(c)); b.onclick = () => go(c); row.append(b); });
+    el.append(row); el.scrollTop = st; return;
+  }
+  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "대단원 목록"); back.onclick = () => go(null); tt.textContent = cur; top.classList.toggle("done", chDone(cur)); top.append(back, tt); el.append(top);
+  let ls = null;   // 중단원(절) 구분선
   d.s.forEach((s, i) => {
-    if (!sel.includes(s.p.split(" › ")[0])) return;
-    const [pc, ps = ""] = s.p.split(" › ");
-    if (pc !== lc) { const h = document.createElement("div"); h.className = "nshd"; h.textContent = pc; el.append(h); lc = pc; ls = null; }
+    if (chOf(i) !== cur) return;
+    const ps = s.p.split(" › ")[1] || "";
     if (ps && ps !== ls) { const h = document.createElement("div"); h.className = "nshs"; h.textContent = ps; el.append(h); ls = ps; }
-    const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), p = document.createElement("div"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
+    const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); hd.className = "nshh"; t.textContent = s.t; hd.append(t);
-    if (ks.length) { const go = document.createElement("button"); go.textContent = "▶ " + ks.length; go.setAttribute("aria-label", "연결된 문제 " + ks.length + "개 풀기"); go.onclick = () => nsSolve(ks, s.t); hd.append(go); }
+    if (ks.length) { const g = document.createElement("button"); g.textContent = "▶ " + ks.length; g.setAttribute("aria-label", "연결된 문제 " + ks.length + "개 풀기"); g.onclick = () => nsSolve(ks, s.t); hd.append(g); }
     b.innerHTML = s.h; c.append(hd, b); el.append(c);
   });
   el.scrollTop = st;
@@ -4073,7 +4085,7 @@ function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않�
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
   exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length, ...(r.memo && Object.keys(r.memo).length ? { memo: r.memo } : {}), ...(r.amb && Object.keys(r.amb).length ? { amb: r.amb } : {}) };
   exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; if (!ex.tmp) delete exD.cur; exSave();
-  const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
+  const done = r.ks.filter(k => r.a[k]); if (ex.tmp && done.length) nsMark(exSub, done.map(k => [k, r.a[k]]));   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
   if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
   ex = done.length ? { m: "rev", r: rec, i: 0, ks: done } : { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0; if (ex.m === "rev" && exHxOn) exHx();   // 채점하면 푼 문항만 고친 선지로
 }
