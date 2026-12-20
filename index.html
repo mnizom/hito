@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797779959743">
+<meta name="hito-build" content="1797780236173">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2364,6 +2364,20 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jox button.right { box-shadow: 0 0 0 2px #1f9d55; }
 .jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
 #jmemo.exrev .jo { cursor: default; }
+#nsh { display: none; }
+#nsh .nshc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+#nsh .nshc button { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
+#nsh .nshc button.on { color: var(--surface); background: var(--ink); }
+#nsh .nsx { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 12.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+#nsh .nshh { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 14px; }
+#nsh .nshh span { flex: 1; min-width: 0; }
+#nsh .nshh button { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
+#nsh .nsp { font-size: 11px; color: var(--ink-2); margin: 2px 0 2px; }
+#nsh .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
+#nsh ul { margin: 0; padding-left: 16px; } #nsh li { margin: 1px 0; } #nsh b { color: #c62828; }
+#nsh table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 10.5px; line-height: 1.35; }
+#nsh td, #nsh th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
+#nsh th { background: var(--surface-2); font-weight: 700; }
 .bsl { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 30px; }   /* 기출 박스 해설: 선지 아래 노트 박스 목록 (사용자 2026-12-20) */
 .bsl.q { padding: 4px 0 10px; }
 .bsl button { max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; text-align: left; color: var(--ink); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
@@ -2456,6 +2470,10 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #memofit, body.phone:not(.solo) #memofind { top: 10px !important; bottom: auto !important; left: auto !important; }   /* 오른쪽 위: 전체 보기 + 검색만 */
   body.phone:not(.solo) #memofit { right: 10px !important; }
   body.phone:not(.solo) #pbar { justify-content: space-between; gap: 8px; }
+  body.phone.nsh:not(.solo):not(.pex) #memo { display: none !important; }
+  body.phone.nsh:not(.solo):not(.pex) #nsh { display: block; position: fixed; left: 0; right: 0; bottom: 0; top: calc(max(8px, env(safe-area-inset-top)) + 46px); z-index: 20; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 10px max(16px, env(safe-area-inset-bottom)); background: var(--bg); }
+  body.phone:not(.solo) #pnsT { margin-left: auto; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+  body.phone.pex:not(.solo) #pnsT { display: none; }
   body.phone:not(.solo) #pexT { padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
   body.phone.pex:not(.solo) #pexT { background: var(--ink); color: var(--surface); }
   body.phone.pex:not(.solo) #memo { display: none !important; }
@@ -2499,7 +2517,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #hd, body.phone:not(.solo) #app, body.phone:not(.solo) #mback { visibility: hidden; }
 }
 </style></head><body class="split">
-<div id="pbar"><select id="psub" aria-label="과목"></select><button id="pexT">시험</button></div>
+<div id="pbar"><select id="psub" aria-label="과목"></select><button id="pnsT" hidden>박스</button><button id="pexT">시험</button></div><div id="nsh"></div>
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="pmT" hidden aria-pressed="false">명제</button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
 <div id="app"><aside id="subs"></aside><div id="side"><section id="exs"></section><nav id="ol"></nav></div><main id="view">
 <div id="jbar" hidden><button id="jprev" aria-label="이전 문제"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="jno" type="text" inputmode="numeric" autocomplete="off" aria-label="연도문항번호"><button id="jnext" aria-label="다음 문제"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div><div id="jmemo" hidden></div><div id="prop" hidden></div>
@@ -3808,7 +3826,7 @@ function drawSubs() {
 const stateSafe = k => tb.stateGet(k).catch(() => new Promise(ok => setTimeout(ok, 3000)).then(() => stateSafe(k)));   // 못 읽으면 다시 (빈 기록으로 보고 덮어쓰지 않게)
 async function pickSub(s) {
   if (ex) exClose(true);
-  hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub);
+  hs = s; act = null; tb.pos("공부홈", s.sub); drawSubs(); setMemo(s.sub); nsHome();
   exsEl.textContent = ""; items = []; jblGo(null); chLoad(s.sub); oxLoad(s.sub); propFill();
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
@@ -3930,7 +3948,42 @@ function bsList(sub, ids, cls, slot) {
 }
 // 명제노트 소제목 카드 (사용자 2026-12-21 "아이폰 각 문제에 박스 말고 명제노트"): {s: [{p 경로, t 소제목, h 카드 html}], q: {문항: [[소제목, "①③"]]}}, users/<계정>/textbook_notesec (hito-app/scripts/노트연결올리기.mjs)
 const nsMap = {};
-function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; tb.notesec(sub).then(d => { nsMap[sub] = d || {}; if (ex) exDraw(); }, () => { delete nsMap[sub]; }); }
+function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; tb.notesec(sub).then(d => { nsMap[sub] = d || {}; if (ex) exDraw(); nsHome(); }, () => { delete nsMap[sub]; }); }
+// 아이폰 홈 = 단원 고르기 → 그 단원 명제노트 카드 → 카드 위 ▶ = 연결된 문제 풀기 (사용자 2026-12-21 "박스 전체 그림 말고"). 고른 단원은 기기마다 localStorage
+let nshOn = (() => { try { return localStorage.getItem("hito.nsh") !== "0"; } catch (e) { return true; } })();
+const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+function nsHome() {
+  const el = document.getElementById("nsh"), bt = document.getElementById("pnsT"); if (!el || !bt) return;
+  const sub = hs?.sub; if (!document.body.classList.contains("phone") || !sub) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
+  nsLoad(sub); const d = nsMap[sub];
+  if (!d?.s?.length) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
+  bt.hidden = false; bt.textContent = nshOn ? "박스" : "단원";
+  bt.onclick = () => { nshOn = !nshOn; try { localStorage.setItem("hito.nsh", nshOn ? "1" : "0"); } catch (e) {} nsHome(); if (!nshOn) memoNow?.draw(); };
+  document.body.classList.toggle("nsh", nshOn); if (!nshOn) return;
+  const chs = [], qm = {}, key = "hito.nsh." + sub; let sel = lsJ(key) || [];
+  d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
+  Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
+  sel = sel.filter(c => chs.includes(c));
+  const st = el.scrollTop; el.textContent = "";
+  const row = document.createElement("div"); row.className = "nshc";
+  chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("on", sel.includes(c)); b.onclick = () => { const s2 = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c]; lsJ(key, s2); nsHome(); }; row.append(b); });
+  el.append(row);
+  d.s.forEach((s, i) => {
+    if (!sel.includes(s.p.split(" › ")[0])) return;
+    const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), p = document.createElement("div"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
+    c.className = "nsx"; hd.className = "nshh"; t.textContent = s.t; hd.append(t);
+    if (ks.length) { const go = document.createElement("button"); go.textContent = "▶ " + ks.length; go.setAttribute("aria-label", "연결된 문제 " + ks.length + "개 풀기"); go.onclick = () => nsSolve(ks, s.t); hd.append(go); }
+    p.className = "nsp"; p.textContent = s.p; b.innerHTML = s.h; c.append(hd, p, b); el.append(c);
+  });
+  el.scrollTop = st;
+}
+async function nsSolve(ks, title) {   // 카드에 걸린 문제만 시험 화면으로 (연도 시험 진행 중인 것은 그대로 둠)
+  if (!hs) return; const sub = hs.sub;
+  if (exSub !== sub || !exD) { const v = await stateSafe("시험_" + sub); if (hs?.sub !== sub) return; exD = v || {}; exSub = sub; }
+  ks = ks.filter(k => exItem(k)); if (!ks.length) return;
+  ex = { m: "run", r: { y: title, ks, a: {}, ox: {}, t0: Date.now(), i: 0 }, i: 0, tmp: 1 };
+  jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; document.body.classList.add("pex"); pexPlace(); exDraw(); jmemo.scrollTop = 0;
+}
 function nsDeck(sub, k) {
   const d = nsMap[sub], L = d?.q?.[k]; if (!L?.length || !d.s) return null;
   const w = document.createElement("div"); w.className = "bsdeck";
@@ -4005,7 +4058,7 @@ function exHx() {   // 시험 화면(문제 줄·선지)은 그대로 두고 카
 function exGrade() {   // 두 번 눌러야 채점 (잘못 눌러 끝나지 않게)
   if (!exArm) { exArm = 1; exBar(); setTimeout(() => { if (exArm) { exArm = 0; if (ex?.m === "run") exBar(); } }, 3000); return; }
   exArm = 0; const r = ex.r, rec = { y: r.y, ks: r.ks, a: r.a, ox: r.ox, t0: r.t0, t1: Date.now(), s: exScore(r).s, n: r.ks.length, ...(r.memo && Object.keys(r.memo).length ? { memo: r.memo } : {}), ...(r.amb && Object.keys(r.amb).length ? { amb: r.amb } : {}) };
-  exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; delete exD.cur; exSave();
+  exD.rec = exD.rec || {}; exD.rec[r.t0] = rec; if (!ex.tmp) delete exD.cur; exSave();
   const done = r.ks.filter(k => r.a[k]);   // 푼 문항 → 평소 기출 기록에도 (사용자 2026-12-16)
   if (hs?.sub === exSub && done.length) { done.forEach(k => { picks[k] = String(r.a[k]); solvedMark(exSub + "|" + k, picks[k]); }); tb.save("기출_" + exSub, picks); document.querySelectorAll(".ex").forEach(row => { const it = exItem(row.dataset.k); if (it && done.includes(it.k)) paintRow(it, row); }); jProg(); }
   ex = done.length ? { m: "rev", r: rec, i: 0, ks: done } : { m: "res", r: rec }; exDraw(); jmemo.scrollTop = 0; if (ex.m === "rev" && exHxOn) exHx();   // 채점하면 푼 문항만 고친 선지로
@@ -4583,7 +4636,7 @@ function setMemo(sub) {
 // 세로 화면 = 한 장씩 보기 자동 (사용자 2026-12-17). 가로로 돌리면 자동으로 켠 것만 끔. 전체 보기 버튼 = 한 장씩 보기 ↔ 노트 전체
 const portMq = matchMedia("(orientation: portrait)"); let portAuto = false;
 const isPhone = /iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 700 && !/iPad|Macintosh/.test(navigator.userAgent));   // 휴대폰만 (아이패드 X)
-document.body.classList.toggle("phone", isPhone);
+document.body.classList.toggle("phone", isPhone); nsHome();
 const portCard = () => { if (!isPhone || !portMq.matches || !memoNow || document.body.classList.contains("solo")) return; if (!memoNow.cardOn) { memoNow.cardMode(true); portAuto = !!memoNow.cardOn; cardUI(); } };
 document.getElementById("pexT").onclick = () => { if (exPeek && ex) { exPeek = false; document.body.classList.add("pex"); pexPlace(); return; } if (ex) exClose(); else exOpen(); };
 portMq.addEventListener("change", () => { pexPlace(); if (portMq.matches) portCard(); else if (portAuto && memoNow?.cardOn) { memoNow.cardMode(false); portAuto = false; } });
