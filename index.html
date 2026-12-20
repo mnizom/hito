@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797770363041">
+<meta name="hito-build" content="1797773485711">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2471,6 +2471,10 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jmemo .bsxt { font-weight: 700; margin-top: 8px; color: var(--ink-2); }
   body.phone.pex:not(.solo) #jmemo .bsx table { border-collapse: collapse; margin: 4px 0; width: 100%; font-size: 13px; }
   body.phone.pex:not(.solo) #jmemo .bsx td { border: 1px solid var(--hair); padding: 3px 5px; vertical-align: top; }
+  body.phone.pex:not(.solo) #jmemo .bsdeck { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px -8px 0; padding: 0 8px 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  body.phone.pex:not(.solo) #jmemo .bsdeck::-webkit-scrollbar { display: none; }
+  body.phone.pex:not(.solo) #jmemo .bsdeck .bsx { flex: 0 0 88%; margin: 0; scroll-snap-align: center; max-height: 60vh; overflow-y: auto; box-sizing: border-box; }
+  body.phone.pex:not(.solo) #jmemo .bstag { display: inline-block; margin-bottom: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--surface); background: var(--ink-2); }
   body.phone.pex:not(.solo) #jmemo .bsx tr:first-child td { font-weight: 700; background: var(--surface-2); }
   body.phone.pex:not(.solo) #jmemo .exnav { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 12px; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--bg); }
   body.phone.pex:not(.solo) #jmemo .exnav button { flex: 1; height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
@@ -3912,6 +3916,15 @@ function bsList(sub, ids, cls, slot) {
   const f = document.createDocumentFragment(); f.append(w, ...pan); return f;
 }
 const bsOpen = new Set();
+function bsDeck(sub, d) {   // 문항의 박스 전부 (단서 → ①~⑤ 순, 겹치면 한 번) 를 카드로, 카드 머리에 쓰이는 자리
+  const m = memoNow; if (!d || !m?.boxById || !m.boxBody || memos[sub] !== m) return null;
+  if (m.ready && bsWait !== m) { bsWait = m; m.ready.then(() => { if (ex) exDraw(); }); }
+  const at = new Map(), add = (ids, lb) => (ids || []).forEach(id => { if (!at.has(id)) at.set(id, []); if (!at.get(id).includes(lb)) at.get(id).push(lb); });
+  add(d.q, "단서"); [1, 2, 3, 4, 5].forEach(n => add(d.o?.[n], "①②③④⑤"[n - 1]));
+  const w = document.createElement("div"); w.className = "bsdeck";
+  at.forEach((lb, id) => { const b = m.boxById(id); if (!b) return; const c = bsPanel(m, b), tg = document.createElement("span"); tg.className = "bstag"; tg.textContent = lb.join(" "); c.prepend(tg); w.append(c); });
+  return w.children.length ? w : null;
+}
 function bsPanel(m, b) {   // 박스 하나: 제목 · 글 줄 · "| |" 표 · 안 박스
   const box = document.createElement("div"); box.className = "bsx";
   const hd = document.createElement("div"), go = document.createElement("button"); hd.className = "bsxh"; hd.textContent = m.boxPath(b).filter(Boolean).join(" › "); go.textContent = "↗"; go.setAttribute("aria-label", "노트에서 보기"); go.onclick = e => { e.stopPropagation(); bsGo(b); }; hd.append(go); box.append(hd);
@@ -4015,7 +4028,8 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
   { const ar = document.createElement("div"), ab = exBtn("애매", () => { r.amb = r.amb || {}; if (r.amb[k]) delete r.amb[k]; else r.amb[k] = 1; exSave(); exDraw(); }, (r.amb || {})[k] ? "on" : ""); ar.className = "exambr"; ar.append(ab); jmemo.append(ar); }   // 애매 (사용자 2026-12-17)
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
-  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = bsList(exSub, bsMap[exSub]?.[k]?.q, "q", k + "|q"); if (l) jmemo.append(l); }
+  const deck = rev && isPhone && portMq.matches && document.body.classList.contains("pex");   // 아이폰 세로 = 박스는 선지들 아래 카드로 모아 옆으로 넘김 (사용자 2026-12-20)
+  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = deck ? null : bsList(exSub, bsMap[exSub]?.[k]?.q, "q", k + "|q"); if (l) jmemo.append(l); }
   [1, 2, 3, 4, 5].forEach(n => {
     const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), o = document.createElement("i"), tr = rev ? exTrue(k, n) : null, sel = String(r.a[k] || "") === String(n);
     b.className = "jo"; b.dataset.n = n; i.textContent = n; o.className = "jox";
@@ -4030,8 +4044,9 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     if (rev && it) { b.classList.toggle("ok", isRight(it, n)); b.classList.toggle("bad", sel && !isRight(it, n)); }
     if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
     jmemo.append(b);
-    if (rev) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n], "", k + "|" + n); if (l) jmemo.append(l); }
+    if (rev && !deck) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n], "", k + "|" + n); if (l) jmemo.append(l); }
   });
+  if (deck) { const dk = bsDeck(exSub, bsMap[exSub]?.[k]); if (dk) jmemo.append(dk); }
   if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
     const ta = document.createElement("textarea"); ta.className = "exmemo"; ta.value = (r.memo || {})[k] || ""; ta.rows = 3; ta.spellcheck = false;
     ta.style.cssText = "display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:10px 12px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--hair);font-size:15px;line-height:1.5;font-family:inherit;resize:none;outline:none;overflow:hidden";
