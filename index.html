@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797780683565">
+<meta name="hito-build" content="1797780780199">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2377,6 +2377,10 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh .nshh span { flex: 1; min-width: 0; }
 #nsh .nshh button { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
 #nsh .nsp { font-size: 11px; color: var(--ink-2); margin: 2px 0 2px; }
+#nsh .nshd { margin: 18px 0 8px; padding-bottom: 4px; font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
+#nsh .nshd:first-of-type { margin-top: 4px; }
+#nsh .nshs { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+#nsh .nshs::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 #nsh .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
 #nsh ul { margin: 0; padding-left: 16px; } #nsh li { margin: 1px 0; } #nsh b { color: #c62828; }
 #nsh table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 10.5px; line-height: 1.35; }
@@ -3974,12 +3978,16 @@ function nsHome() {
   const row = document.createElement("div"); row.className = "nshc";
   chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("on", sel.includes(c)); b.classList.toggle("done", !!chDone[c]); b.onclick = () => { const s2 = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c]; lsJ(key, s2); nsHome(); }; row.append(b); });
   el.append(row);
+  let lc = null, ls = null;   // 대단원(장) · 중단원(절) 구분선 (사용자 2026-12-21)
   d.s.forEach((s, i) => {
     if (!sel.includes(s.p.split(" › ")[0])) return;
+    const [pc, ps = ""] = s.p.split(" › ");
+    if (pc !== lc) { const h = document.createElement("div"); h.className = "nshd"; h.textContent = pc; el.append(h); lc = pc; ls = null; }
+    if (ps && ps !== ls) { const h = document.createElement("div"); h.className = "nshs"; h.textContent = ps; el.append(h); ls = ps; }
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), p = document.createElement("div"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); hd.className = "nshh"; t.textContent = s.t; hd.append(t);
     if (ks.length) { const go = document.createElement("button"); go.textContent = "▶ " + ks.length; go.setAttribute("aria-label", "연결된 문제 " + ks.length + "개 풀기"); go.onclick = () => nsSolve(ks, s.t); hd.append(go); }
-    p.className = "nsp"; p.textContent = s.p; b.innerHTML = s.h; c.append(hd, p, b); el.append(c);
+    b.innerHTML = s.h; c.append(hd, b); el.append(c);
   });
   el.scrollTop = st;
 }
