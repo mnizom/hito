@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797773485711">
+<meta name="hito-build" content="1797773681412">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2468,6 +2468,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jmemo .bsx { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 14px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
   body.phone.pex:not(.solo) #jmemo .bsxh { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; margin-bottom: 4px; }
   body.phone.pex:not(.solo) #jmemo .bsxh button { margin-left: auto; flex: none; width: 30px; height: 26px; border-radius: 8px; font-size: 14px; color: var(--ink-2); background: var(--surface-2); }
+  body.phone.pex:not(.solo) #jmemo .bsxi { display: block; width: 100%; height: auto; margin: 6px 0; border-radius: 8px; background: var(--surface-2); object-fit: contain; }
   body.phone.pex:not(.solo) #jmemo .bsxt { font-weight: 700; margin-top: 8px; color: var(--ink-2); }
   body.phone.pex:not(.solo) #jmemo .bsx table { border-collapse: collapse; margin: 4px 0; width: 100%; font-size: 13px; }
   body.phone.pex:not(.solo) #jmemo .bsx td { border: 1px solid var(--hair); padding: 3px 5px; vertical-align: top; }
@@ -3915,7 +3916,7 @@ function bsList(sub, ids, cls, slot) {
   if (!pan.length) return w;
   const f = document.createDocumentFragment(); f.append(w, ...pan); return f;
 }
-const bsOpen = new Set();
+const bsOpen = new Set(), bsPic = new Map();   // bsPic = 사진 번호 → 주소 (다시 그릴 때 또 받지 않게)
 function bsDeck(sub, d) {   // 문항의 박스 전부 (단서 → ①~⑤ 순, 겹치면 한 번) 를 카드로, 카드 머리에 쓰이는 자리
   const m = memoNow; if (!d || !m?.boxById || !m.boxBody || memos[sub] !== m) return null;
   if (m.ready && bsWait !== m) { bsWait = m; m.ready.then(() => { if (ex) exDraw(); }); }
@@ -3929,13 +3930,14 @@ function bsPanel(m, b) {   // 박스 하나: 제목 · 글 줄 · "| |" 표 · �
   const box = document.createElement("div"); box.className = "bsx";
   const hd = document.createElement("div"), go = document.createElement("button"); hd.className = "bsxh"; hd.textContent = m.boxPath(b).filter(Boolean).join(" › "); go.textContent = "↗"; go.setAttribute("aria-label", "노트에서 보기"); go.onclick = e => { e.stopPropagation(); bsGo(b); }; hd.append(go); box.append(hd);
   const put = (el, s) => String(s).split("<br>").forEach((x, i) => { if (i) el.append(document.createElement("br")); el.append(x); });
-  m.boxBody(b).forEach(({ t, d, texts }) => {
+  m.boxBody(b).forEach(({ t, d, items }) => {
     if (d) { const h = document.createElement("div"); h.className = "bsxt"; h.style.marginLeft = (d - 1) * 10 + "px"; h.textContent = t; box.append(h); }
-    let tb = null;
-    texts.forEach(s => {
+    let tbl = null;
+    items.forEach(({ tx: s, i: pi, r }) => {
+      if (s == null) { tbl = null; const im = document.createElement("img"); im.className = "bsxi"; im.alt = ""; im.style.aspectRatio = String(1 / (r || 1)); const u = bsPic.get(pi) || PICS[pi]?.img?.src; if (u) im.src = u; else if (tb.photo) tb.photo(pi).then(v => { bsPic.set(pi, v); im.src = v; }, () => {}); box.append(im); return; }
       const z = String(s).trim();
-      if (z.startsWith("|") && z.endsWith("|")) { if (!tb) { tb = document.createElement("table"); box.append(tb); } const tr = document.createElement("tr"); z.slice(1, -1).split("|").forEach(x => { const td = document.createElement("td"), v = x.trim(); put(td, v === "^" ? "" : v); tr.append(td); }); tb.append(tr); return; }
-      tb = null; const ln = document.createElement("div"); ln.className = "bsxl"; ln.style.marginLeft = Math.max(0, d - 1) * 10 + (/^[①-⑳]/.test(z) ? 14 : /^- /.test(z) ? 28 : 0) + "px"; put(ln, z); box.append(ln);
+      if (z.startsWith("|") && z.endsWith("|")) { if (!tbl) { tbl = document.createElement("table"); box.append(tbl); } const tr = document.createElement("tr"); z.slice(1, -1).split("|").forEach(x => { const td = document.createElement("td"), v = x.trim(); put(td, v === "^" ? "" : v); tr.append(td); }); tbl.append(tr); return; }
+      tbl = null; const ln = document.createElement("div"); ln.className = "bsxl"; ln.style.marginLeft = Math.max(0, d - 1) * 10 + (/^[①-⑳]/.test(z) ? 14 : /^- /.test(z) ? 28 : 0) + "px"; put(ln, z); box.append(ln);
     });
   });
   return box;
@@ -4858,7 +4860,7 @@ function memoMake(sub, q) {
   };
   if (!q) st.outline = () => { const kids = treeNow(), out = [], walk = (p, d) => (kids.get(p) || []).forEach(b => { out.push([b, d]); walk(b, d + 1); }); walk(null, 0); return out; };   // [박스, 깊이]
   st.goBox = b => { if (st.strokes.includes(b)) flyTo(b); };
-  if (!q) st.boxBody = b => { const kids = treeNow(), loose = looseNow(), out = [], walk = (x, d) => { const tx = (loose.get(x) || []).filter(s => s.tx).sort((a, c) => a.p[1] - c.p[1] || a.p[0] - c.p[0]); out.push({ t: x.t || "", d, texts: tx.map(s => s.tx) }); if (d < 4) (kids.get(x) || []).forEach(c => walk(c, d + 1)); }; walk(b, 0); return out; };   // 박스와 안 박스들의 제목·글 (아이폰 기출 박스 펼치기, 2026-12-20)
+  if (!q) st.boxBody = b => { const kids = treeNow(), loose = looseNow(), out = [], walk = (x, d) => { const its = (loose.get(x) || []).filter(s => s.tx || (s.i != null && !s.tx)).sort((a, c) => a.p[1] - c.p[1] || a.p[0] - c.p[0]); out.push({ t: x.t || "", d, items: its.map(s => s.tx ? { tx: s.tx } : { i: s.i, r: (s.p[3] - s.p[1]) / Math.max(1e-6, s.p[2] - s.p[0]) }) }); if (d < 4) (kids.get(x) || []).forEach(c => walk(c, d + 1)); }; walk(b, 0); return out; };   // 글·사진 위아래 순서대로   // 박스와 안 박스들의 제목·글 (아이폰 기출 박스 펼치기, 2026-12-20)
   if (!q) { st.boxById = id => st.strokes.find(s => s.bx === id) || null; st.boxPath = b => { const r = []; for (let x = b, n = 0; x && n < 12; x = own(x), n++) r.unshift(x.t || ""); return r; }; }   // 기출 박스 해설용 (2026-12-20)
   const spW = (() => { let v = 0; return () => { if (!v) { const g = document.createElement("canvas").getContext("2d"); g.font = TX_FONT(100); v = g.measureText(" ").width / 100; } return v; }; })();   // 빈칸 하나 폭 (글씨 크기 1 기준)
   if (!q) st.outlineFull = () => {   // 개요 창용: [{b, d, texts: 박스에 바로 든 글 줄(앞 빈칸으로 들여쓰기)}]
