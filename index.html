@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797781965792">
+<meta name="hito-build" content="1797782178732">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3981,7 +3981,8 @@ function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계
   const chs = [], qm = {}, key = "hito.nsh.ch." + sub, dn = nsDone[sub] || {};
   d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
   Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
-  const cdone = i => (qm[i] || []).length > 0 && qm[i].every(k => dn[k]);
+  const cp = {}; Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i, lb]) => String(lb).split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) (cp[i] = cp[i] || []).push(k + "|" + n); })));
+  const cdone = i => (cp[i] || []).length > 0 && cp[i].every(p => p in dn);   // 카드 = 걸린 선지 전부 홈에서 O·X
   const chOf = i => d.s[i].p.split(" › ")[0];
   const chDone = c => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === c && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
   let cur = lsJ(key); if (!chs.includes(cur)) cur = null;
@@ -4019,9 +4020,8 @@ function nsOxDraw() {
   const nOk = o.its.filter((x, i) => o.pick[i] === x.ans).length;
   tt.textContent = o.graded ? o.title + " · " + nOk + "/" + o.its.length : o.title; w.append(tt);
   if (!o.graded) w.append(exBtn("채점", () => {
-    o.graded = true; const byK = {};
-    o.its.forEach((x, i) => { (byK[x.k] = byK[x.k] || []).push(o.pick[i] ? (o.pick[i] === x.ans ? 1 : 0) : null); });
-    const pairs = Object.entries(byK).filter(([, v]) => v.every(z => z !== null)).map(([k, v]) => [k, v.join("")]);   // 걸린 선지 다 O·X 한 문항만 "홈에서 풂"
+    o.graded = true;
+    const pairs = o.its.map((x, i) => o.pick[i] ? [x.k + "|" + x.n, o.pick[i] === x.ans ? 1 : 0] : null).filter(Boolean);   // 선지 단위로 "홈에서 풂" (사용자 2026-12-21: 같은 문제 걸린 다른 카드까지 칠해지던 것)
     if (pairs.length) nsMark(o.sub, pairs);
     exDraw(); jmemo.scrollTop = 0;
   }, "k"));
