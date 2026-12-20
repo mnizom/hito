@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797780590124">
+<meta name="hito-build" content="1797780683565">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2368,6 +2368,10 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh .nshc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 #nsh .nshc button { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
 #nsh .nshc button.on { color: var(--surface); background: var(--ink); }
+#nsh .nshc button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1px #1f9d55; }
+#nsh .nshc button.on.done { color: #fff; background: #1f9d55; }
+#nsh .nsx.done { background: #f1f9f3; box-shadow: 0 0 0 2px #1f9d55; }
+#nsh .nsx.done .nshh button { background: #1f9d55; }
 #nsh .nsx { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 12.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 #nsh .nshh { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 14px; }
 #nsh .nshh span { flex: 1; min-width: 0; }
@@ -3831,7 +3835,7 @@ async function pickSub(s) {
   const [e, st, rf] = await Promise.all([load("기출_" + s.sub).catch(() => null), stateSafe("기출_" + s.sub), load("라플_" + s.sub).catch(() => null)]);
   if (hs !== s) return;
   rafl = rf?.t || null; olLabel();
-  items = e?.items || []; picks = st || {};
+  items = e?.items || []; picks = st || {}; nsHome();
   freq = {}; items.forEach(it => new Set(it.c || []).forEach(x => freq[x] = (freq[x] || 0) + 1));
   items.forEach(it => exsEl.append(exRow(it)));
   exsEl.scrollTop = 0;
@@ -3963,14 +3967,17 @@ function nsHome() {
   d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
   Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
   sel = sel.filter(c => chs.includes(c));
+  const solved = k => /^[1-5](,[1-5])*$/.test(String(picks[k] || "")), cdone = i => (qm[i] || []).length > 0 && qm[i].every(solved);   // 다 풀면 색 (사용자 2026-12-21): 카드 = 걸린 문제 전부 답 있음, 단원 = 문제 걸린 카드 전부 다 풂
+  const chDone = {}; chs.forEach(c => { const L = d.s.map((s, i) => i).filter(i => s0(i) === c && (qm[i] || []).length); chDone[c] = L.length > 0 && L.every(cdone); });
+  function s0(i) { return d.s[i].p.split(" › ")[0]; }
   const st = el.scrollTop; el.textContent = "";
   const row = document.createElement("div"); row.className = "nshc";
-  chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("on", sel.includes(c)); b.onclick = () => { const s2 = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c]; lsJ(key, s2); nsHome(); }; row.append(b); });
+  chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("on", sel.includes(c)); b.classList.toggle("done", !!chDone[c]); b.onclick = () => { const s2 = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c]; lsJ(key, s2); nsHome(); }; row.append(b); });
   el.append(row);
   d.s.forEach((s, i) => {
     if (!sel.includes(s.p.split(" › ")[0])) return;
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), p = document.createElement("div"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
-    c.className = "nsx"; hd.className = "nshh"; t.textContent = s.t; hd.append(t);
+    c.className = "nsx" + (cdone(i) ? " done" : ""); hd.className = "nshh"; t.textContent = s.t; hd.append(t);
     if (ks.length) { const go = document.createElement("button"); go.textContent = "▶ " + ks.length; go.setAttribute("aria-label", "연결된 문제 " + ks.length + "개 풀기"); go.onclick = () => nsSolve(ks, s.t); hd.append(go); }
     p.className = "nsp"; p.textContent = s.p; b.innerHTML = s.h; c.append(hd, p, b); el.append(c);
   });
@@ -4023,7 +4030,7 @@ function bsGo(b) {
   requestAnimationFrame(() => requestAnimationFrame(() => m.flyBox(b)));
 }
 function exClose(quiet) {
-  ex = null; exArm = 0; exPeek = false; document.body.classList.remove("pex"); pexPlace(); jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
+  ex = null; exArm = 0; exPeek = false; setTimeout(nsHome, 0); document.body.classList.remove("pex"); pexPlace(); jbar.classList.remove("exam"); jbar.querySelector(".exb")?.remove(); jmemo.classList.remove("exrev", "ans");
   if (!quiet) { if (jit) jblGo(jit); else { jmemo.textContent = ""; jmemo.hidden = true; } }
 }
 const exSave = () => tb.save("시험_" + exSub, exD);
