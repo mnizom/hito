@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797861708824">
+<meta name="hito-build" content="1797862001435">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2417,8 +2417,8 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 :is(#nsh, #prop.nsv) .nsz { margin: 0 auto 10px; overflow: visible; }
 :is(#nsh, #prop.nsv) .nsz > .nsx { width: 360px !important; max-width: none !important; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; font-family: "IBM Plex Sans KR", sans-serif; text-rendering: geometricPrecision; font-synthesis: none; }   /* 고정 판(360px) + 그림 확대, 두 기기 같은 웹 글꼴 */
 :is(#nsh, #prop.nsv) .nsz > .nsx :is(b, strong, th, .nshh, .nsdef) { font-weight: 600 !important; }
-:is(#nsh, #prop.nsv) .nsx > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
-:root[data-theme="dark"] :is(#nsh, #prop.nsv) .nsx > canvas.ink { mix-blend-mode: screen; }
+:is(#nsh, #prop.nsv) :is(.nsx, .nc) > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
+:root[data-theme="dark"] :is(#nsh, #prop.nsv) :is(.nsx, .nc) > canvas.ink { mix-blend-mode: screen; }
 :is(#nsh, #prop.nsv) .nshh .nsph { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--surface-2); box-shadow: none; }
 :is(#nsh, #prop.nsv) .nshh .nsph svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 :is(#nsh, #prop.nsv) .ncm { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800; line-height: 1; color: #fff; background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 45%, transparent); }
@@ -4100,12 +4100,11 @@ function nsRender(el, sub) {
       paint(); nc.append(m);
     });
     c.append(hd, b); { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(c); el.append(wz); }
-    if (typeof inkOn === "function" && tb.ink) {   // 카드에 펜 필기·사진 (사용자 2026-12-21 "카드에 펜·사진 붙이기"). 저장 = HiTo 필기와 같은 곳, 과목 "명제_<과목>" · 카드 제목
-      const K = sub + "|" + s.t, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t, sub: "명제_" + sub, keep: true });
-      inkOn(c, cd);
+    if (typeof inkOn === "function" && tb.ink) {   // 판서는 회색 칸(.nc)마다 따로: 세로 위치를 칸 위쪽에서 재서 기기마다 칸 간격이 달라도 칸을 따라감 (사용자 2026-12-21). 저장 = 과목 "명제_<과목>" · "명제:<카드제목>#<칸번호>"
+      const boxes = [...b.querySelectorAll(".nc")].map((nc, j) => { const K = sub + "|" + s.t + "#" + j, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t + "#" + j, sub: "명제_" + sub, keep: true }); inkOn(nc, cd); return [nc, cd]; });
       const ph = document.createElement("button"); ph.className = "nsph"; ph.setAttribute("aria-label", "사진");
       ph.innerHTML = "<svg viewBox='0 0 24 24'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>";
-      ph.onclick = e => { e.stopPropagation(); const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = () => { const file = f.files && f.files[0]; if (!file || !cd.inkSt) return; const r = c.getBoundingClientRect(); addPhoto(file, cd.inkSt, r.left + r.width / 2, Math.max(r.top, 0) + Math.min(r.height, innerHeight) / 2); }; f.click(); };
+      ph.onclick = e => { e.stopPropagation(); const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = () => { const file = f.files && f.files[0]; if (!file || !boxes.length) return; const cy = innerHeight / 2, hit = boxes.find(([nc]) => { const r = nc.getBoundingClientRect(); return r.top <= cy && r.bottom >= cy; }) || boxes[0], st = hit[1].inkSt; if (!st) return; const r = hit[0].getBoundingClientRect(); addPhoto(file, st, r.left + r.width / 2, r.top + Math.min(r.height, innerHeight) / 2); }; f.click(); };
       hd.append(ph);
     }
   });
