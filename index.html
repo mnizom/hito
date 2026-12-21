@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797860264718">
+<meta name="hito-build" content="1797860682454">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2575,14 +2575,19 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
   body.phone:not(.solo) #hd, body.phone:not(.solo) #app, body.phone:not(.solo) #mback { visibility: hidden; }
 }
-html body.split:not(.solo):not(.phone) #rtab { display: flex; position: fixed; z-index: 7; top: var(--jt); left: calc(var(--lx) + 6px); gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+html body.split:not(.solo):not(.phone) #rtab { display: flex; position: fixed; z-index: 7; top: var(--jt); left: 12px; gap: 4px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
 #rtab { display: none; }
 #rtab button { height: 30px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink-2); background: transparent; }
 #rtab button.on { color: var(--surface); background: var(--ink); }
 html body.split:not(.solo):not(.phone) #pmT { display: none !important; }
-html body.split.memo:not(.solo):not(.phone) #memo { top: calc(var(--jt) + 42px) !important; }
+html body.split.memo:not(.solo):not(.phone) #memo { top: calc(var(--jt) + 42px) !important; left: 12px !important; right: calc(var(--lx) + 6px) !important; width: auto !important; }
+/* 아이패드 좌우 통째로 바꿈 (사용자 2026-12-21): 푸는 칸(머리줄·D-day·문제 줄·문제)은 오른쪽 42%, 카드·노트는 왼쪽. 너비는 그대로 */
+html body.split:not(.solo):not(.phone):has(#jbar:not([hidden]))::before { left: calc(100vw - var(--lx) + 3px) !important; }
+html body.split:not(.solo):not(.phone):has(#jbar:not([hidden])) #hd { left: calc(100vw - var(--lx)) !important; }
+html body.split:not(.solo):not(.phone) #jbar:not([hidden]), html body.split:not(.solo):not(.phone) #jmemo:not([hidden]) { left: calc(100vw - var(--lx) + 12px) !important; }
+html body.split:not(.solo):not(.phone) #app { margin-left: calc(100vw - var(--lx)) !important; }
 html body.split.propon:not(.solo):not(.phone) #memo { display: none !important; }
-html body.split.propon:not(.solo):not(.phone) #prop { display: block !important; left: calc(var(--lx) + 6px); right: 12px; width: auto; top: calc(var(--jt) + 42px); bottom: 12px; }
+html body.split.propon:not(.solo):not(.phone) #prop { display: block !important; left: 12px; right: calc(var(--lx) + 6px); width: auto; top: calc(var(--jt) + 42px); bottom: 12px; }
 html body.split.memo:not(.solo):not(.phone) #ntT { display: none !important; } html body.split.memo.noteoff:not(.solo):not(.phone):not(.nsh) #memo { display: block !important; }   /* 노트 끄기 = 카드 보기였으니 같이 뺌 (2026-12-21) */
 </style></head><body class="split">
 <div id="pbar"><select id="psub" aria-label="과목"></select><button id="pnsT" hidden>박스</button><button id="pexT">시험</button></div><div id="nsh"></div>
