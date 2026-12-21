@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797851120708">
+<meta name="hito-build" content="1797852576742">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2409,6 +2409,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 :is(#nsh, #prop.nsv) .nshs { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 :is(#nsh, #prop.nsv) .nshs::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 :is(#nsh, #prop.nsv) .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
+body:not(.solo) #view, body:not(.solo) #jbar .ex .go { display: none !important; }   /* 예전 HiTo 카드(기초노트·심화카드, 끌어다 놓던 것)는 앱에서 뺌 (사용자 2026-12-21) */
+.nc .nsdef { margin: 0; font-weight: 700; line-height: 1.5; }   /* 카드 맨 위 정의 한 줄 (2026-12-21) */
 :is(#nsh, #prop.nsv) ul { margin: 0; padding-left: 16px; } :is(#nsh, #prop.nsv) li { margin: 1px 0; } :is(#nsh, #prop.nsv) b { color: #c62828; }
 :is(#nsh, #prop.nsv) table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 10.5px; line-height: 1.35; }
 :is(#nsh, #prop.nsv) td, :is(#nsh, #prop.nsv) th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
@@ -2451,6 +2453,7 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
   body.split.memo.noteoff:not(.solo) #memo { display: none !important; }   /* 노트를 끄면 그 자리에 카드 */
   body.split.memo.noteoff:not(.solo) #app { width: auto; margin-left: var(--lx); padding-top: var(--jt); }
   body.split.memo.noteoff:not(.solo) #jmemo:not([hidden]) { max-height: calc(100dvh - var(--jb) - var(--jh) - 18px); }
+  body.split:not(.solo) #jmemo:not([hidden]) { max-height: calc(100dvh - var(--jb) - var(--jh) - 18px); }   /* 카드 자리가 없어져 문제 칸이 아래까지 */
   body.split.memo.noteoff:not(.solo) #qv .lk { display: none !important; }
   body.split.memo:not(.solo) #qv .lk { display: grid; place-items: center; position: absolute; top: 10px; right: 14px; z-index: 5; width: 38px; height: 38px; border-radius: 50%; color: var(--ink-2); touch-action: none; cursor: grab; }   /* 과목노트에 연결하는 손잡이 */
   body.split.memo:not(.solo) #qv .lk svg { width: 20px; height: 20px; }
@@ -2552,6 +2555,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone:not(.solo) #memofind { right: 54px !important; flex-direction: row-reverse !important; }
   body.phone:not(.solo) #hd, body.phone:not(.solo) #app, body.phone:not(.solo) #mback { visibility: hidden; }
 }
+html body.split.memo:not(.solo) #ntT { display: none !important; } html body.split.memo.noteoff:not(.solo) #memo { display: block !important; }   /* 노트 끄기 = 카드 보기였으니 같이 뺌 (2026-12-21) */
 </style></head><body class="split">
 <div id="pbar"><select id="psub" aria-label="과목"></select><button id="pnsT" hidden>박스</button><button id="pexT">시험</button></div><div id="nsh"></div>
 <button id="mback" aria-label="목차">‹</button><div id="hd"><span class="l"><span class="l1"><span id="dday"></span><button id="hmT" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><button id="ntT" aria-label="노트" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6zM6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/></svg></button><button id="pmT" hidden aria-pressed="false">명제</button><button id="arT" hidden></button></span><span class="l2"><select id="subdd" aria-label="과목"></select><button id="exT">JBL</button><button id="olT">목차</button><button id="srT">검색</button><input id="srQ" type="text" aria-label="검색" hidden></span></span><span class="r"><button id="out" class="round" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
@@ -4133,7 +4137,7 @@ function exBar() {
     t.textContent = ex.r.y + " · " + (ex.i + 1) + "/" + n + (ex.m === "run" ? " (" + ex.r.ks.filter(k => ex.r.a[k]).length + ")" : "");
     w.append(p, t, q);
     if (ex.m === "run") w.append(exBtn(exArm ? "채점 확인" : "채점", exGrade, exArm ? "arm" : "k"));
-    else { if (!document.body.classList.contains("pex") || !isPhone || !portMq.matches) w.append(exBtn("해설", () => { exHxOn = !exHxOn; if (exHxOn) exHx(); else exBar(); }, exHxOn ? "on" : "")); w.append(exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); })); }   // 휴대폰 세로는 해설 없음 (나중에)
+    else { if (false) w.append(exBtn("해설", () => { exHxOn = !exHxOn; if (exHxOn) exHx(); else exBar(); }, exHxOn ? "on" : "")); w.append(exBtn("결과", () => { ex = { m: "res", r: ex.r }; exDraw(); })); }   // 휴대폰 세로는 해설 없음 (나중에)
   } else {
     t.textContent = ex.m === "res" ? ex.r.y : "시험"; w.append(t);
     if (ex.m === "res") w.append(exBtn("연도", () => { ex = { m: "pick" }; exDraw(); }));
