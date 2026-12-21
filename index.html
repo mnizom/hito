@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797862393490">
+<meta name="hito-build" content="1797863040475">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -3980,8 +3980,7 @@ function jPaint(it) {
   jmemo.querySelectorAll(".jo").forEach(b => { const n = b.dataset.n, r = isRight(it, n); b.querySelectorAll(".jox button").forEach(c => c.classList.toggle("on", ox[n - 1] === c.dataset.m)); b.classList.toggle("sel", String(p) === n); b.classList.toggle("ok", !!num && r); b.classList.toggle("bad", String(p) === n && !r); });
   jmemo.querySelectorAll(".bsl, .nsl").forEach(e => e.remove());
   if (p && p !== "p") {   // 답을 고르면 이 문제에 걸린 명제 카드 (박스노트 대신, 사용자 2026-12-21). 누르면 왼쪽(폰은 홈)에 그 카드
-    nsLoad(hs.sub); const L = nsMap[hs.sub]?.q?.[it.k], S = nsMap[hs.sub]?.s;
-    if (L?.length && S) { const w = document.createElement("div"); w.className = "nsl"; L.forEach(([i, lb]) => { const sc = S[i]; if (!sc) return; const b = document.createElement("button"); const n = document.createElement("i"); n.textContent = lb; b.append(n, " " + sc.t); b.onclick = () => nsGoCard(hs.sub, i); w.append(b); }); jmemo.querySelector(".jo")?.before(w); }
+    const w = nsChips(hs.sub, it.k); if (w) jmemo.querySelector(".jo")?.before(w);
   }
 }
 { const dd = document.getElementById("subdd"), l2 = document.querySelector("#hd .l2"), mq = matchMedia("(min-width: 701px)"), sb = document.getElementById("srT"), sq = document.getElementById("srQ"), put = () => { if (mq.matches && bodySplit()) { jbar.prepend(dd); jbar.append(sb, sq); } else { l2.prepend(dd); l2.append(sb, sq); } }, bodySplit = () => document.body.classList.contains("split"); put(); mq.addEventListener("change", put); }   // 과목 선택은 문항번호 왼쪽, 검색은 해설 오른쪽, 휴대폰은 머리줄 (사용자 2026-12-03)
@@ -4036,6 +4035,12 @@ function bsList(sub, ids, cls, slot) {
 const nsMap = {};
 function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; tb.notesec(sub).then(d => { nsMap[sub] = d || {}; if (ex) exDraw(); else if (jit) jPaint(jit); nsHome(); }, () => { delete nsMap[sub]; }); }
 let nsFocus = null;
+function nsChips(sub, k) {   // 문항에 걸린 명제 카드 버튼 (문제 풀기 · 시험 다시 보기 공통)
+  nsLoad(sub); const L = nsMap[sub]?.q?.[k], S = nsMap[sub]?.s; if (!L?.length || !S) return null;
+  const w = document.createElement("div"); w.className = "nsl";
+  L.forEach(([i, lb]) => { const sc = S[i]; if (!sc) return; const b = document.createElement("button"), n = document.createElement("i"); n.textContent = lb; b.append(n, " " + sc.t); b.onclick = () => nsGoCard(sub, i); w.append(b); });
+  return w.childElementCount ? w : null;
+}
 function nsGoCard(sub, i) {   // 카드 하나로 가기: 그 대단원·중단원 열고 카드 강조
   const d = nsMap[sub]; if (!d?.s?.[i]) return; const [ch, sec] = d.s[i].p.split(" › ");
   const secs = new Set(d.s.filter(x => x.p.split(" › ")[0] === ch).map(x => x.p.split(" › ")[1] || ""));
@@ -4298,7 +4303,7 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
   const t = chStem[exSub]?.[k], v = chMap[exSub]?.[k] || [], ox = String(r.ox[k] || ".....");
   if (t) { const q = document.createElement("div"); q.className = "jq"; q.textContent = t; jmemo.append(q); }
   const deck = rev && isPhone && portMq.matches && document.body.classList.contains("pex");   // 아이폰 세로 = 박스는 선지들 아래 카드로 모아 옆으로 넘김 (사용자 2026-12-20)
-  if (rev) { jmemo.classList.add("ans"); bsLoad(exSub); const l = deck ? null : bsList(exSub, bsMap[exSub]?.[k]?.q, "q", k + "|q"); if (l) jmemo.append(l); }
+  if (rev) { jmemo.classList.add("ans"); const l = deck ? null : nsChips(exSub, k); if (l) jmemo.append(l); }   // 다시 보기: 박스 대신 명제 카드 (사용자 2026-12-21)
   [1, 2, 3, 4, 5].forEach(n => {
     const b = document.createElement("div"), i = document.createElement("b"), x = document.createElement("span"), o = document.createElement("i"), tr = rev ? exTrue(k, n) : null, sel = String(r.a[k] || "") === String(n);
     b.className = "jo"; b.dataset.n = n; i.textContent = n; o.className = "jox";
@@ -4313,7 +4318,6 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
     if (rev && it) { b.classList.toggle("ok", isRight(it, n)); b.classList.toggle("bad", sel && !isRight(it, n)); }
     if (!rev) { b.setAttribute("role", "button"); b.onclick = () => { if (sel) delete r.a[k]; else r.a[k] = String(n); exSave(); exDraw(); }; }
     jmemo.append(b);
-    if (rev && !deck) { const l = bsList(exSub, bsMap[exSub]?.[k]?.o?.[n], "", k + "|" + n); if (l) jmemo.append(l); }
   });
   if (deck) { nsLoad(exSub); const dk = nsDeck(exSub, k) || bsDeck(exSub, bsMap[exSub]?.[k]); if (dk) jmemo.append(dk); }
   if (document.body.classList.contains("pex") && isPhone && portMq.matches) {   // 휴대폰 시험: 문항마다 글 메모 (사용자 2026-12-17). 기록 r.memo {문항: 글}, 채점 기록에도 남음
