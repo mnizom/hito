@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797862001435">
+<meta name="hito-build" content="1797862187425">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2585,6 +2585,7 @@ html body.split:not(.solo):not(.phone) #rtab { display: flex; position: fixed; z
 #rtab button.on { color: var(--surface); background: var(--ink); }
 html body.split:not(.solo):not(.phone) #pmT { display: none !important; }
 html body.split.memo:not(.solo):not(.phone) #memo { top: calc(var(--jt) + 42px) !important; left: 12px !important; right: calc(var(--lx) + 6px) !important; width: auto !important; }
+html body.split:not(.solo):not(.phone) { --lx: max(42vw, calc(100vw - 500px)); }   /* 왼쪽(카드·노트) 칸 = 최대 500px → 카드 약 1.25배, 나머지는 오른쪽 푸는 칸 (사용자 2026-12-21) */
 /* 아이패드 좌우 통째로 바꿈 (사용자 2026-12-21): 푸는 칸(머리줄·D-day·문제 줄·문제)은 오른쪽 42%, 카드·노트는 왼쪽. 너비는 그대로 */
 html body.split:not(.solo):not(.phone):has(#jbar:not([hidden]))::before { left: calc(100vw - var(--lx) + 3px) !important; }
 html body.split:not(.solo):not(.phone):has(#jbar:not([hidden])) #hd { left: calc(100vw - var(--lx)) !important; }
