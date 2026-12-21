@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797839733919">
+<meta name="hito-build" content="1797845708274">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2366,6 +2366,18 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
 #jmemo.exrev .jo { cursor: default; }
 #nsh { display: none; }
+:is(#nsh, #prop.nsv) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
+:is(#nsh, #prop.nsv) .nshtop .nshw { margin: 0; }
+:is(#nsh, #prop.nsv) .nshr { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
+#jmemo .nsocb { display: block; margin: 0 0 6px 30px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-align: left; color: var(--ink-2); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); }
+#jmemo .nsocb.on { color: var(--ink); }
+#jmemo .nsoc { margin: 0 0 10px 30px; padding: 8px 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 13px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+#jmemo .nsocp { font-size: 11px; color: var(--ink-2); margin-bottom: 4px; }
+#jmemo .nsoc .nc { background: var(--surface-2); border-radius: 8px; padding: 5px 8px; margin: 5px 0 0; overflow-x: auto; }
+#jmemo .nsoc ul { margin: 0; padding-left: 16px; } #jmemo .nsoc b { color: #c62828; }
+#jmemo .nsoc table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 11px; line-height: 1.35; background: var(--surface); }
+#jmemo .nsoc td, #jmemo .nsoc th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
+#jmemo .nsoc th { background: var(--surface-2); font-weight: 700; }
 :is(#nsh, #prop.nsv) .nshc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 :is(#nsh, #prop.nsv) .nshc button { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
 :is(#nsh, #prop.nsv) .nshc button.on { color: var(--surface); background: var(--ink); }
@@ -4001,7 +4013,11 @@ function nsRender(el, sub) {
   const go = c => { lsJ(key, c); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   const st = el.dataset.ch === String(cur) ? el.scrollTop : 0; el.dataset.ch = String(cur); el.textContent = "";
   if (!cur) {
-    { const W = wrongOf(null); if (W.length) el.append(wbtn(W, "오답 · 전체")); }
+    { const row0 = document.createElement("div"); row0.className = "nshtop"; const W = wrongOf(null); if (W.length) row0.append(wbtn(W, "오답 · 전체"));
+      const all = [], seen = new Set(); Object.values(cp).forEach(L => L.forEach(p => { if (!seen.has(p)) { seen.add(p); all.push(p); } }));
+      const rb = document.createElement("button"); rb.className = "nshr"; rb.textContent = "랜덤 20"; rb.setAttribute("aria-label", "과목 랜덤 O X 20개 (안 푼 선지 먼저)");
+      rb.onclick = () => { const sh = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; }; const fresh = sh(all.filter(p => !(p in dn))), old = sh(all.filter(p => p in dn)); const pick = [...fresh, ...old].slice(0, 20).map(p => { const [k, n] = p.split("|"); return [k, +n]; }); nsSolvePairs(pick, "랜덤"); };
+      row0.append(rb); el.append(row0); }
     const row = document.createElement("div"); row.className = "nshl";
     chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("done", chDone(c)); b.onclick = () => go(c); row.append(b); });
     el.append(row); el.scrollTop = st; return true;
@@ -4025,9 +4041,10 @@ async function nsSolve(ks, title, labels) {   // 홈 카드 ▶ = 카드에 걸�
 }
 function nsSolvePairs(pairs, title) {   // [문항, 선지] 목록을 O·X 로 (카드 풀기 · 오답 모아 풀기 공통)
   if (!hs) return; const sub = hs.sub, its = [];
-  pairs.forEach(([k, n]) => { const it = exItem(k); if (!it) return; const f = chFix[sub]?.[k]?.[n - 1]; its.push({ k, n, ans: f ? (f[0] ? "X" : "O") : (isRight(it, n) ? "O" : "X"), fix: f && f[0] ? f[1] : "" }); });
+  const nd = nsMap[sub];
+  pairs.forEach(([k, n]) => { const it = exItem(k); if (!it) return; const f = chFix[sub]?.[k]?.[n - 1], c = (nd?.q?.[k] || []).find(([, lb]) => String(lb).includes("①②③④⑤"[n - 1])); its.push({ k, n, ans: f ? (f[0] ? "X" : "O") : (isRight(it, n) ? "O" : "X"), fix: f && f[0] ? f[1] : "", c: c ? c[0] : null }); });
   if (!its.length) return;
-  ex = { m: "ox", tmp: 1, title, sub, its, pick: {}, graded: false };
+  ex = { m: "ox", tmp: 1, title, sub, its, pick: {}, graded: false, open: {} };
   jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; document.body.classList.add("pex"); pexPlace(); exDraw(); jmemo.scrollTop = 0;
 }
 function nsOxDraw() {
@@ -4052,6 +4069,11 @@ function nsOxDraw() {
     ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; c.dataset.m = m; c.setAttribute("aria-label", x.n + "번 " + m); if (p === m) c.classList.add("on"); if (o.graded) { if (m === x.ans) c.classList.add("right"); else if (p === m) c.classList.add("wrong"); } else c.onclick = ev => { ev.stopPropagation(); if (o.pick[i] === m) delete o.pick[i]; else o.pick[i] = m; exDraw(); }; bx.append(c); });
     r.append(b, tx, bx); if (o.graded) r.classList.add(p === x.ans ? "ok" : "bad"); jmemo.append(r);
     if (o.graded && x.fix) { const f = document.createElement("div"); f.className = "nsof"; f.textContent = "→ " + x.fix; jmemo.append(f); }
+    const cs = x.c != null ? nsMap[o.sub]?.s?.[x.c] : null;   // 채점 후 관련 카드 (사용자 2026-12-21 "랜덤 ox 문제 → 관련 카드")
+    if (o.graded && cs) {
+      const b2 = document.createElement("button"); b2.className = "nsocb" + (o.open[i] ? " on" : ""); b2.textContent = (o.open[i] ? "▾ " : "▸ ") + cs.t; b2.onclick = () => { o.open[i] = !o.open[i]; exDraw(); }; jmemo.append(b2);
+      if (o.open[i]) { const c = document.createElement("div"); c.className = "nsoc"; const p2 = document.createElement("div"); p2.className = "nsocp"; p2.textContent = cs.p; const h2 = document.createElement("div"); h2.innerHTML = cs.h; c.append(p2, h2); jmemo.append(c); }
+    }
   });
 }
 function nsDeck(sub, k) {
