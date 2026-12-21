@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797860945267">
+<meta name="hito-build" content="1797861080533">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2413,6 +2413,7 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 .nc .nsdef { margin: 0; font-weight: 700; line-height: 1.5; }
 :is(#nsh, #prop.nsv) .nc { position: relative; padding-right: 30px !important; }
 :is(#nsh, #prop.nsv) .nsx { position: relative; }
+:is(#nsh, #prop) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰 글자 자동 키움 끔: 두 기기 글자 크기·줄바꿈 같게 */
 #prop.nsv .nsx { width: var(--cw, auto); max-width: 100%; margin-left: auto; margin-right: auto; box-sizing: border-box; }   /* 아이폰과 같은 카드 폭 */
 #prop.nsv :is(.nshs, .nsht) { max-width: var(--cw, none); margin-left: auto; margin-right: auto; }
 :is(#nsh, #prop.nsv) .nsx > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
@@ -4107,7 +4108,7 @@ function nsRender(el, sub) {
     }
   });
   if (nsCW === null) { nsCW = 0; stateSafe("카드폭").then(v => { if (!nsCW) nsCW = +(v && v.w) || 0; nsHome(); }); }   // 아이폰 카드 폭(계정에 저장) → 아이패드도 같은 폭: 판서 자리 맞춤 (사용자 2026-12-21)
-  if (document.body.classList.contains("phone")) { const w = el.querySelector(".nsx")?.offsetWidth; if (w && w !== nsCW) { nsCW = w; tb.save("카드폭", { w }); } }
+  if (document.body.classList.contains("phone")) { const x = el.querySelector(".nsx"), w = x ? Math.round(x.getBoundingClientRect().width * 100) / 100 : 0; if (w && Math.abs(w - nsCW) > 0.05) { nsCW = w; tb.save("카드폭", { w }); } }
   else el.style.setProperty("--cw", (nsCW || 361) + "px");
   el.scrollTop = st; return true;
 }
