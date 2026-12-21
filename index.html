@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797861513524">
+<meta name="hito-build" content="1797861708824">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2415,7 +2415,8 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 :is(#nsh, #prop.nsv) .nsx { position: relative; }
 :is(#nsh, #prop) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰 글자 자동 키움 끔: 두 기기 글자 크기·줄바꿈 같게 */
 :is(#nsh, #prop.nsv) .nsz { margin: 0 auto 10px; overflow: visible; }
-:is(#nsh, #prop.nsv) .nsz > .nsx { width: 360px !important; max-width: none !important; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; font-family: -apple-system, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif; text-rendering: geometricPrecision; }   /* 고정 판(360px) + 그림 확대 */
+:is(#nsh, #prop.nsv) .nsz > .nsx { width: 360px !important; max-width: none !important; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; font-family: "IBM Plex Sans KR", sans-serif; text-rendering: geometricPrecision; font-synthesis: none; }   /* 고정 판(360px) + 그림 확대, 두 기기 같은 웹 글꼴 */
+:is(#nsh, #prop.nsv) .nsz > .nsx :is(b, strong, th, .nshh, .nsdef) { font-weight: 600 !important; }
 :is(#nsh, #prop.nsv) .nsx > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
 :root[data-theme="dark"] :is(#nsh, #prop.nsv) .nsx > canvas.ink { mix-blend-mode: screen; }
 :is(#nsh, #prop.nsv) .nshh .nsph { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--surface-2); box-shadow: none; }
@@ -4031,7 +4032,8 @@ const nshOn = true;   // 아이폰은 박스 노트 안 보여도 됨 (사용자
 const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 // 홈에서 들어가 푼 문제 (사용자 2026-12-21 "다 푼 기준은 홈화면에서 들어가서 푼 거"): 상태 "홈풀이_<과목>" = {문항: 고른 답}
 const nsDone = {};
-addEventListener("resize", () => { clearTimeout(window.__nsRz); window.__nsRz = setTimeout(() => nsHome(), 200); });   // 화면 돌리면 카드 확대 비율 다시
+addEventListener("resize", () => { clearTimeout(window.__nsRz); window.__nsRz = setTimeout(() => nsHome(), 200); });
+if (document.fonts) { document.fonts.ready.then(() => nsHome()); document.fonts.load("600 14px 'IBM Plex Sans KR'").then(() => nsHome(), () => {}); }   // 웹 글꼴 받은 뒤 카드 높이 다시 맞춤   // 화면 돌리면 카드 확대 비율 다시
 const nsInk = {};   // 카드 필기 상태 (과목|카드제목 → inkOn 카드)
 const nsChk = {};   // 회색 칸(.nc)마다 1 = 공부함, 2 = 다시 볼 것 (사용자 2026-12-21). 상태 "카드체크_<과목>" {"카드번호.칸번호": 1|2}
 function nsChkLoad(sub) { if (nsChk[sub]) return; nsChk[sub] = {}; stateSafe("카드체크_" + sub).then(v => { nsChk[sub] = { ...(v || {}), ...nsChk[sub] }; nsHome(); }); }
