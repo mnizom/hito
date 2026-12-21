@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797861080533">
+<meta name="hito-build" content="1797861259373">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2414,8 +2414,7 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 :is(#nsh, #prop.nsv) .nc { position: relative; padding-right: 30px !important; }
 :is(#nsh, #prop.nsv) .nsx { position: relative; }
 :is(#nsh, #prop) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰 글자 자동 키움 끔: 두 기기 글자 크기·줄바꿈 같게 */
-#prop.nsv .nsx { width: var(--cw, auto); max-width: 100%; margin-left: auto; margin-right: auto; box-sizing: border-box; }   /* 아이폰과 같은 카드 폭 */
-#prop.nsv :is(.nshs, .nsht) { max-width: var(--cw, none); margin-left: auto; margin-right: auto; }
+:is(#nsh, #prop.nsv) .nsx { width: 360px !important; max-width: none !important; zoom: var(--cz, 1); margin-left: auto; margin-right: auto; box-sizing: border-box; font-family: -apple-system, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif; }   /* 고정 판(360px) + 확대 */
 :is(#nsh, #prop.nsv) .nsx > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
 :root[data-theme="dark"] :is(#nsh, #prop.nsv) .nsx > canvas.ink { mix-blend-mode: screen; }
 :is(#nsh, #prop.nsv) .nshh .nsph { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--surface-2); box-shadow: none; }
@@ -4031,7 +4030,7 @@ const nshOn = true;   // 아이폰은 박스 노트 안 보여도 됨 (사용자
 const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 // 홈에서 들어가 푼 문제 (사용자 2026-12-21 "다 푼 기준은 홈화면에서 들어가서 푼 거"): 상태 "홈풀이_<과목>" = {문항: 고른 답}
 const nsDone = {};
-let nsCW = null;   // 카드 폭(px), 아이폰에서 잰 값
+addEventListener("resize", () => { clearTimeout(window.__nsRz); window.__nsRz = setTimeout(() => nsHome(), 200); });   // 화면 돌리면 카드 확대 비율 다시
 const nsInk = {};   // 카드 필기 상태 (과목|카드제목 → inkOn 카드)
 const nsChk = {};   // 회색 칸(.nc)마다 1 = 공부함, 2 = 다시 볼 것 (사용자 2026-12-21). 상태 "카드체크_<과목>" {"카드번호.칸번호": 1|2}
 function nsChkLoad(sub) { if (nsChk[sub]) return; nsChk[sub] = {}; stateSafe("카드체크_" + sub).then(v => { nsChk[sub] = { ...(v || {}), ...nsChk[sub] }; nsHome(); }); }
@@ -4107,9 +4106,7 @@ function nsRender(el, sub) {
       hd.append(ph);
     }
   });
-  if (nsCW === null) { nsCW = 0; stateSafe("카드폭").then(v => { if (!nsCW) nsCW = +(v && v.w) || 0; nsHome(); }); }   // 아이폰 카드 폭(계정에 저장) → 아이패드도 같은 폭: 판서 자리 맞춤 (사용자 2026-12-21)
-  if (document.body.classList.contains("phone")) { const x = el.querySelector(".nsx"), w = x ? Math.round(x.getBoundingClientRect().width * 100) / 100 : 0; if (w && Math.abs(w - nsCW) > 0.05) { nsCW = w; tb.save("카드폭", { w }); } }
-  else el.style.setProperty("--cw", (nsCW || 361) + "px");
+  { const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0); if (av > 0) el.style.setProperty("--cz", Math.max(0.6, Math.min(1.7, av / 360)).toFixed(4)); }   // 카드 = 모든 기기에서 폭 360px 같은 판, 화면에 맞게 확대만 → 판서가 두 기기에서 같은 자리 (사용자 2026-12-21)
   el.scrollTop = st; return true;
 }
 async function nsSolve(ks, title, labels, sub) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
