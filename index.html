@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797783295514">
+<meta name="hito-build" content="1797839733919">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2026,6 +2026,7 @@ body.side #side { display: flex; flex-direction: column; }
 #pmT[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 #pmT[hidden], .solo #pmT { display: none; }
 #prop { display: none; }
+body.propon.pex:not(.solo) #prop { display: none !important; }
 body.propon:not(.solo) #prop { display: block; position: fixed; left: 12px; width: calc(var(--lx, 100vw) - 24px); top: calc(var(--jb, 56px) + var(--jh, 0px) + 6px); bottom: 12px; z-index: 6; overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 28px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-2) 35%, transparent); }
 #prop h4 { margin: 16px 0 4px; padding-bottom: 3px; border-bottom: 1.5px solid var(--ink); font-size: 15px; }
 #prop h5 { margin: 10px 0 2px; font-size: 13.5px; color: var(--b); }
@@ -2365,39 +2366,39 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
 #jmemo.exrev .jo { cursor: default; }
 #nsh { display: none; }
-#nsh .nshc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-#nsh .nshc button { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
-#nsh .nshc button.on { color: var(--surface); background: var(--ink); }
-#nsh .nshc button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1px #1f9d55; }
-#nsh .nshc button.on.done { color: #fff; background: #1f9d55; }
-#nsh .nsx.done { background: #f1f9f3; box-shadow: 0 0 0 2px #1f9d55; }
-#nsh .nsx.done .nshh button { background: #1f9d55; }
-#nsh .nsx { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 12.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-#nsh .nshh { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 14px; }
-#nsh .nshh span { flex: 1; min-width: 0; }
-#nsh .nshh button { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
-#nsh .nsp { font-size: 11px; color: var(--ink-2); margin: 2px 0 2px; }
-#nsh .nshl { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
-#nsh .nshl button { padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
-#nsh .nshl button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1.5px #1f9d55; }
-#nsh .nsht { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -10px 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
-#nsh .nsht.done { color: #1f6b3a; border-bottom-color: #1f9d55; }
-#nsh .nsht button { flex: none; width: 34px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
+:is(#nsh, #prop.nsv) .nshc { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+:is(#nsh, #prop.nsv) .nshc button { padding: 6px 11px; border-radius: 999px; font-size: 13px; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
+:is(#nsh, #prop.nsv) .nshc button.on { color: var(--surface); background: var(--ink); }
+:is(#nsh, #prop.nsv) .nshc button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1px #1f9d55; }
+:is(#nsh, #prop.nsv) .nshc button.on.done { color: #fff; background: #1f9d55; }
+:is(#nsh, #prop.nsv) .nsx.done { background: #f1f9f3; box-shadow: 0 0 0 2px #1f9d55; }
+:is(#nsh, #prop.nsv) .nsx.done .nshh button { background: #1f9d55; }
+:is(#nsh, #prop.nsv) .nsx { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 12.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+:is(#nsh, #prop.nsv) .nshh { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 14px; }
+:is(#nsh, #prop.nsv) .nshh span { flex: 1; min-width: 0; }
+:is(#nsh, #prop.nsv) .nshh button { flex: none; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
+:is(#nsh, #prop.nsv) .nsp { font-size: 11px; color: var(--ink-2); margin: 2px 0 2px; }
+:is(#nsh, #prop.nsv) .nshl { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+:is(#nsh, #prop.nsv) .nshl button { padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
+:is(#nsh, #prop.nsv) .nshl button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1.5px #1f9d55; }
+:is(#nsh, #prop.nsv) .nsht { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -10px 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
+:is(#nsh, #prop.nsv) .nsht.done { color: #1f6b3a; border-bottom-color: #1f9d55; }
+:is(#nsh, #prop.nsv) .nsht button { flex: none; width: 34px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
 #jmemo .nsoq { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
 #jmemo .nsof { margin: -2px 0 6px 30px; font-size: 13px; line-height: 1.45; color: #1a7f37; }
-#nsh .nshw { flex: none; margin-left: auto; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: #e5383b; }
-#nsh > .nshw { display: block; margin: 4px 0 10px auto; }
-#nsh .nsht .nshw { width: auto; font-size: 13px; color: #fff; background: #e5383b; box-shadow: none; }
-#nsh .nsht span { flex: 1; min-width: 0; }
-#nsh .nshd { margin: 18px 0 8px; padding-bottom: 4px; font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
-#nsh .nshd:first-of-type { margin-top: 4px; }
-#nsh .nshs { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-#nsh .nshs::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
-#nsh .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
-#nsh ul { margin: 0; padding-left: 16px; } #nsh li { margin: 1px 0; } #nsh b { color: #c62828; }
-#nsh table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 10.5px; line-height: 1.35; }
-#nsh td, #nsh th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
-#nsh th { background: var(--surface-2); font-weight: 700; }
+:is(#nsh, #prop.nsv) .nshw { flex: none; margin-left: auto; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: #e5383b; }
+:is(#nsh, #prop.nsv) > .nshw { display: block; margin: 4px 0 10px auto; }
+:is(#nsh, #prop.nsv) .nsht .nshw { width: auto; font-size: 13px; color: #fff; background: #e5383b; box-shadow: none; }
+:is(#nsh, #prop.nsv) .nsht span { flex: 1; min-width: 0; }
+:is(#nsh, #prop.nsv) .nshd { margin: 18px 0 8px; padding-bottom: 4px; font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
+:is(#nsh, #prop.nsv) .nshd:first-of-type { margin-top: 4px; }
+:is(#nsh, #prop.nsv) .nshs { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+:is(#nsh, #prop.nsv) .nshs::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+:is(#nsh, #prop.nsv) .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; overflow-x: auto; }
+:is(#nsh, #prop.nsv) ul { margin: 0; padding-left: 16px; } :is(#nsh, #prop.nsv) li { margin: 1px 0; } :is(#nsh, #prop.nsv) b { color: #c62828; }
+:is(#nsh, #prop.nsv) table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 10.5px; line-height: 1.35; }
+:is(#nsh, #prop.nsv) td, :is(#nsh, #prop.nsv) th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
+:is(#nsh, #prop.nsv) th { background: var(--surface-2); font-weight: 700; }
 .bsl { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 30px; }   /* 기출 박스 해설: 선지 아래 노트 박스 목록 (사용자 2026-12-20) */
 .bsl.q { padding: 4px 0 10px; }
 .bsl button { max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; text-align: left; color: var(--ink); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
@@ -3977,12 +3978,16 @@ const lsJ = (k, v) => { try { if (v === undefined) return JSON.parse(localStorag
 const nsDone = {};
 function nsDoneLoad(sub) { if (nsDone[sub]) return; nsDone[sub] = {}; stateSafe("홈풀이_" + sub).then(v => { nsDone[sub] = { ...(v || {}), ...nsDone[sub] }; nsHome(); }); }
 function nsMark(sub, pairs) { nsDoneLoad(sub); pairs.forEach(([k, a]) => { nsDone[sub][k] = a; }); tb.save("홈풀이_" + sub, nsDone[sub]); }
-function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계 = 그 대단원 카드 (한 번에 하나, 사용자 2026-12-21)
+function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계 = 그 대단원 카드 (한 번에 하나, 사용자 2026-12-21). 아이폰 = #nsh, 아이패드·PC = 명제 버튼 칸 #prop
+  if (typeof propFill === "function" && document.body.classList.contains("propon")) propFill();
   const el = document.getElementById("nsh"), bt = document.getElementById("pnsT"); if (!el || !bt) return;
   const sub = hs?.sub; if (!document.body.classList.contains("phone") || !sub) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
   nsLoad(sub); const d = nsMap[sub];
   if (!d?.s?.length) { document.body.classList.remove("nsh"); bt.hidden = true; return; }
-  bt.hidden = true; document.body.classList.add("nsh"); nsDoneLoad(sub);
+  bt.hidden = true; document.body.classList.add("nsh"); nsRender(el, sub);
+}
+function nsRender(el, sub) {
+  const d = nsMap[sub]; if (!d?.s?.length) return false; nsDoneLoad(sub);
   const chs = [], qm = {}, key = "hito.nsh.ch." + sub, dn = nsDone[sub] || {};
   d.s.forEach(s => { const c = s.p.split(" › ")[0]; if (!chs.includes(c)) chs.push(c); });
   Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
@@ -3993,13 +3998,13 @@ function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계
   const chOf = i => d.s[i].p.split(" › ")[0];
   const chDone = c => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === c && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
   let cur = lsJ(key); if (!chs.includes(cur)) cur = null;
-  const go = c => { lsJ(key, c); el.scrollTop = 0; nsHome(); };
+  const go = c => { lsJ(key, c); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   const st = el.dataset.ch === String(cur) ? el.scrollTop : 0; el.dataset.ch = String(cur); el.textContent = "";
   if (!cur) {
     { const W = wrongOf(null); if (W.length) el.append(wbtn(W, "오답 · 전체")); }
     const row = document.createElement("div"); row.className = "nshl";
     chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("done", chDone(c)); b.onclick = () => go(c); row.append(b); });
-    el.append(row); el.scrollTop = st; return;
+    el.append(row); el.scrollTop = st; return true;
   }
   const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "대단원 목록"); back.onclick = () => go(null); tt.textContent = cur; top.classList.toggle("done", chDone(cur)); top.append(back, tt); { const W = wrongOf(cur); if (W.length) top.append(wbtn(W, "오답 · " + cur)); } el.append(top);
   let ls = null;   // 중단원(절) 구분선
@@ -4012,7 +4017,7 @@ function nsHome() {   // 1단계 = 대단원 목록, 대단원 누르면 2단계
     if (ks.length) { const lab = {}; ks.forEach(k => { const e2 = (d.q[k] || []).find(([j]) => j === i); if (e2) lab[k] = e2[1]; }); const nsel = Object.values(lab).join("").length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolve(ks, s.t, lab); hd.append(g); }
     b.innerHTML = s.h; c.append(hd, b); el.append(c);
   });
-  el.scrollTop = st;
+  el.scrollTop = st; return true;
 }
 async function nsSolve(ks, title, labels) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
   const pairs = []; ks.forEach(k => String(labels?.[k] || "①②③④⑤").split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) pairs.push([k, n]); }));
@@ -4523,6 +4528,8 @@ pmT.onclick = () => { const on = !document.body.classList.contains("propon"); pr
 function propFill() {
   if (!document.body.classList.contains("propon") || !hs) return;
   const sub = hs.sub, m = chProp[sub];
+  nsLoad(sub); if (nsMap[sub]?.s?.length) { propEl.classList.add("nsv"); propEl.dataset.sub = ""; nsRender(propEl, sub); return; }   // 명제노트 있는 과목 = 아이폰과 같은 대단원 → 카드 → ▶ O·X (사용자 2026-12-21 "명제 누르면 뜨게")
+  if (propEl.classList.contains("nsv")) { propEl.classList.remove("nsv"); propEl.textContent = ""; }
   if (pchkSub !== sub) {
     pchkSub = sub; pchk = {}; pchkOk = false; propEl.classList.add("wait");
     stateSafe("명제체크_" + sub).then(v => { if (pchkSub !== sub) return; pchk = v || {}; pchkOk = true; propEl.classList.remove("wait"); propEl.querySelectorAll("input").forEach(c => { c.checked = !!pchk[c.dataset.h]; c.disabled = false; }); });
