@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797845708274">
+<meta name="hito-build" content="1797851120708">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2368,6 +2368,8 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh { display: none; }
 :is(#nsh, #prop.nsv) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
 :is(#nsh, #prop.nsv) .nshtop .nshw { margin: 0; }
+#prop .propsub { margin: 4px auto 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 4px 6px; border-radius: 8px; border: 1.5px solid color-mix(in srgb, var(--ink-2) 35%, transparent); background: var(--surface); color: var(--ink); }
+#prop:not(.nsv) .propsub { display: block; margin-top: 8px; }
 :is(#nsh, #prop.nsv) .nshr { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--surface); background: var(--ink); }
 #jmemo .nsocb { display: block; margin: 0 0 6px 30px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-align: left; color: var(--ink-2); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); }
 #jmemo .nsocb.on { color: var(--ink); }
@@ -4006,7 +4008,7 @@ function nsRender(el, sub) {
   const cp = {}; Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i, lb]) => String(lb).split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) (cp[i] = cp[i] || []).push(k + "|" + n); })));
   const cdone = i => (cp[i] || []).length > 0 && cp[i].every(p => p in dn);   // 카드 = 걸린 선지 전부 홈에서 O·X
   const wrongOf = c => { const out = [], seen = new Set(); d.s.forEach((s, i) => { if (c && s.p.split(" › ")[0] !== c) return; (cp[i] || []).forEach(p => { if (dn[p] === 0 && !seen.has(p)) { seen.add(p); const [k, n] = p.split("|"); out.push([k, +n]); } }); }); return out; };   // 오답 모아 풀기 (사용자 2026-12-21): 마지막으로 틀린 선지, 맞히면 빠짐
-  const wbtn = (L, title) => { const b = document.createElement("button"); b.className = "nshw"; b.textContent = "오답 " + L.length; b.onclick = () => nsSolvePairs(L, title); return b; };
+  const wbtn = (L, title) => { const b = document.createElement("button"); b.className = "nshw"; b.textContent = "오답 " + L.length; b.onclick = () => nsSolvePairs(L, title, sub); return b; };
   const chOf = i => d.s[i].p.split(" › ")[0];
   const chDone = c => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === c && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
   let cur = lsJ(key); if (!chs.includes(cur)) cur = null;
@@ -4016,7 +4018,7 @@ function nsRender(el, sub) {
     { const row0 = document.createElement("div"); row0.className = "nshtop"; const W = wrongOf(null); if (W.length) row0.append(wbtn(W, "오답 · 전체"));
       const all = [], seen = new Set(); Object.values(cp).forEach(L => L.forEach(p => { if (!seen.has(p)) { seen.add(p); all.push(p); } }));
       const rb = document.createElement("button"); rb.className = "nshr"; rb.textContent = "랜덤 20"; rb.setAttribute("aria-label", "과목 랜덤 O X 20개 (안 푼 선지 먼저)");
-      rb.onclick = () => { const sh = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; }; const fresh = sh(all.filter(p => !(p in dn))), old = sh(all.filter(p => p in dn)); const pick = [...fresh, ...old].slice(0, 20).map(p => { const [k, n] = p.split("|"); return [k, +n]; }); nsSolvePairs(pick, "랜덤"); };
+      rb.onclick = () => { const sh = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; }; const fresh = sh(all.filter(p => !(p in dn))), old = sh(all.filter(p => p in dn)); const pick = [...fresh, ...old].slice(0, 20).map(p => { const [k, n] = p.split("|"); return [k, +n]; }); nsSolvePairs(pick, "랜덤", sub); };
       row0.append(rb); el.append(row0); }
     const row = document.createElement("div"); row.className = "nshl";
     chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("done", chDone(c)); b.onclick = () => go(c); row.append(b); });
@@ -4030,19 +4032,21 @@ function nsRender(el, sub) {
     if (ps && ps !== ls) { const h = document.createElement("div"); h.className = "nshs"; h.textContent = ps; el.append(h); ls = ps; }
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); hd.className = "nshh"; t.textContent = s.t; hd.append(t);
-    if (ks.length) { const lab = {}; ks.forEach(k => { const e2 = (d.q[k] || []).find(([j]) => j === i); if (e2) lab[k] = e2[1]; }); const nsel = Object.values(lab).join("").length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolve(ks, s.t, lab); hd.append(g); }
+    if (ks.length) { const lab = {}; ks.forEach(k => { const e2 = (d.q[k] || []).find(([j]) => j === i); if (e2) lab[k] = e2[1]; }); const nsel = Object.values(lab).join("").length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolve(ks, s.t, lab, sub); hd.append(g); }
     b.innerHTML = s.h; c.append(hd, b); el.append(c);
   });
   el.scrollTop = st; return true;
 }
-async function nsSolve(ks, title, labels) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
+async function nsSolve(ks, title, labels, sub) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
   const pairs = []; ks.forEach(k => String(labels?.[k] || "①②③④⑤").split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) pairs.push([k, n]); }));
-  nsSolvePairs(pairs, title);
+  nsSolvePairs(pairs, title, sub);
 }
-function nsSolvePairs(pairs, title) {   // [문항, 선지] 목록을 O·X 로 (카드 풀기 · 오답 모아 풀기 공통)
-  if (!hs) return; const sub = hs.sub, its = [];
-  const nd = nsMap[sub];
-  pairs.forEach(([k, n]) => { const it = exItem(k); if (!it) return; const f = chFix[sub]?.[k]?.[n - 1], c = (nd?.q?.[k] || []).find(([, lb]) => String(lb).includes("①②③④⑤"[n - 1])); its.push({ k, n, ans: f ? (f[0] ? "X" : "O") : (isRight(it, n) ? "O" : "X"), fix: f && f[0] ? f[1] : "", c: c ? c[0] : null }); });
+const nsItems = {};   // 명제 칸 과목이 노트 과목과 다를 때 그 과목 기출 (정답 번호)
+async function nsSolvePairs(pairs, title, sub) {   // [문항, 선지] 목록을 O·X 로 (카드 풀기 · 오답 모아 풀기 공통)
+  if (!hs) return; sub = sub || hs.sub; const its = [];
+  if (sub !== hs.sub) { await chLoad(sub); if (!nsItems[sub]) nsItems[sub] = (await load("기출_" + sub).catch(() => null))?.items || []; }
+  const nd = nsMap[sub], pool = sub === hs.sub ? items : nsItems[sub];
+  pairs.forEach(([k, n]) => { const it = pool.find(x => x.k === k); if (!it) return; const f = chFix[sub]?.[k]?.[n - 1], c = (nd?.q?.[k] || []).find(([, lb]) => String(lb).includes("①②③④⑤"[n - 1])); its.push({ k, n, ans: f ? (f[0] ? "X" : "O") : (isRight(it, n) ? "O" : "X"), fix: f && f[0] ? f[1] : "", c: c ? c[0] : null }); });
   if (!its.length) return;
   ex = { m: "ox", tmp: 1, title, sub, its, pick: {}, graded: false, open: {} };
   jbar.classList.add("exam"); jbar.hidden = false; jmemo.hidden = false; document.body.classList.add("pex"); pexPlace(); exDraw(); jmemo.scrollTop = 0;
@@ -4230,7 +4234,8 @@ function exQ() {   // 풀기(run): 고른 번호·O△X 만 / 다시 보기(rev)
 }
 const chStem = {}, chMap = {};   // chStem = 과목 → {문항: 문제} (2026-12-05)
 // chMap = 과목 → {문항: [선지 5개]}. 본인 계정 자리 users/<계정>/textbook_choice (hito-app/scripts/선지올리기.mjs, 사용자 2026-12-04)
-function chLoad(sub) { if (chMap[sub] || !tb.choice) return; chMap[sub] = {}; tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFix[sub] = d?.f || {}; chProp[sub] = d?.m || null; chFill(); }, () => { delete chMap[sub]; }); }
+const chLd = {};
+function chLoad(sub) { if (chMap[sub] || !tb.choice) return chLd[sub]; chMap[sub] = {}; return chLd[sub] = tb.choice(sub).then(d => { chMap[sub] = d?.q || {}; chStem[sub] = d?.t || {}; chFix[sub] = d?.f || {}; chProp[sub] = d?.m || null; chFill(); }, () => { delete chMap[sub]; }); }
 function chFill() { if (ex) exDraw(); else if (jit) jPanel(jit); propFill(); }
 // 고친 선지 (사용자 2026-12-07): chFix = 과목 → {문항: [[틀린부분, 고친문장, 고친부분] ×5]}. 답을 고르면(#jmemo.ans) 틀린부분 빨간 줄 + 아래에 고친 문장
 const chFix = {}, chProp = {};
@@ -4549,15 +4554,16 @@ function propSet(on) { document.body.classList.toggle("propon", on); pmT.setAttr
 pmT.onclick = () => { const on = !document.body.classList.contains("propon"); propSet(on); tb.pos("명제켬", on ? "1" : "0"); };
 function propFill() {
   if (!document.body.classList.contains("propon") || !hs) return;
-  const sub = hs.sub, m = chProp[sub];
-  nsLoad(sub); if (nsMap[sub]?.s?.length) { propEl.classList.add("nsv"); propEl.dataset.sub = ""; nsRender(propEl, sub); return; }   // 명제노트 있는 과목 = 아이폰과 같은 대단원 → 카드 → ▶ O·X (사용자 2026-12-21 "명제 누르면 뜨게")
+  const ps = home?.subjects?.find(x => x.sub === tb.posOf("명제과목")) || hs, sub = ps.sub; chLoad(sub); const m = chProp[sub];   // 명제 칸 과목은 노트 과목과 따로 (사용자 2026-12-21)
+  const pick = () => { const d = document.createElement("select"); d.className = "propsub"; d.setAttribute("aria-label", "명제 과목"); home.subjects.forEach(x => { const o = document.createElement("option"); o.value = x.sub; o.textContent = x.name; d.append(o); }); d.value = sub; d.onchange = () => { tb.pos("명제과목", d.value); propEl.dataset.sub = ""; propEl.scrollTop = 0; propFill(); }; return d; };
+  nsLoad(sub); if (nsMap[sub]?.s?.length) { propEl.classList.add("nsv"); propEl.dataset.sub = ""; nsRender(propEl, sub); propEl.querySelector(".nshtop")?.prepend(pick()); return; }   // 명제노트 있는 과목 = 아이폰과 같은 대단원 → 카드 → ▶ O·X (사용자 2026-12-21 "명제 누르면 뜨게")
   if (propEl.classList.contains("nsv")) { propEl.classList.remove("nsv"); propEl.textContent = ""; }
   if (pchkSub !== sub) {
     pchkSub = sub; pchk = {}; pchkOk = false; propEl.classList.add("wait");
     stateSafe("명제체크_" + sub).then(v => { if (pchkSub !== sub) return; pchk = v || {}; pchkOk = true; propEl.classList.remove("wait"); propEl.querySelectorAll("input").forEach(c => { c.checked = !!pchk[c.dataset.h]; c.disabled = false; }); });
   }
   if (propEl.dataset.sub === sub && propEl.childElementCount) return;
-  propEl.dataset.sub = sub; propEl.textContent = ""; propEl.scrollTop = 0; if (!m) return;
+  propEl.dataset.sub = sub; propEl.textContent = ""; propEl.scrollTop = 0; propEl.append(pick()); if (!m) return;
   let ch = null, sec = null;
   m.forEach(([c, ct, s, t, ps]) => {
     if (c !== ch) { ch = c; sec = null; const h = document.createElement("h4"); h.textContent = c + ". " + ct; propEl.append(h); }
