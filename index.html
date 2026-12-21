@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797861259373">
+<meta name="hito-build" content="1797861513524">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2414,7 +2414,8 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 :is(#nsh, #prop.nsv) .nc { position: relative; padding-right: 30px !important; }
 :is(#nsh, #prop.nsv) .nsx { position: relative; }
 :is(#nsh, #prop) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰 글자 자동 키움 끔: 두 기기 글자 크기·줄바꿈 같게 */
-:is(#nsh, #prop.nsv) .nsx { width: 360px !important; max-width: none !important; zoom: var(--cz, 1); margin-left: auto; margin-right: auto; box-sizing: border-box; font-family: -apple-system, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif; }   /* 고정 판(360px) + 확대 */
+:is(#nsh, #prop.nsv) .nsz { margin: 0 auto 10px; overflow: visible; }
+:is(#nsh, #prop.nsv) .nsz > .nsx { width: 360px !important; max-width: none !important; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; font-family: -apple-system, "Apple SD Gothic Neo", "Helvetica Neue", sans-serif; text-rendering: geometricPrecision; }   /* 고정 판(360px) + 그림 확대 */
 :is(#nsh, #prop.nsv) .nsx > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; mix-blend-mode: multiply; }
 :root[data-theme="dark"] :is(#nsh, #prop.nsv) .nsx > canvas.ink { mix-blend-mode: screen; }
 :is(#nsh, #prop.nsv) .nshh .nsph { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); background: var(--surface-2); box-shadow: none; }
@@ -4096,7 +4097,7 @@ function nsRender(el, sub) {
       m.onclick = cyc; nc.onclick = e => { if (!e.target.closest("a, button, input")) cyc(e); };   // 아이폰: 칸 자체를 누르면 체크 (사용자 2026-12-21)
       paint(); nc.append(m);
     });
-    c.append(hd, b); el.append(c);
+    c.append(hd, b); { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(c); el.append(wz); }
     if (typeof inkOn === "function" && tb.ink) {   // 카드에 펜 필기·사진 (사용자 2026-12-21 "카드에 펜·사진 붙이기"). 저장 = HiTo 필기와 같은 곳, 과목 "명제_<과목>" · 카드 제목
       const K = sub + "|" + s.t, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t, sub: "명제_" + sub, keep: true });
       inkOn(c, cd);
@@ -4106,7 +4107,9 @@ function nsRender(el, sub) {
       hd.append(ph);
     }
   });
-  { const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0); if (av > 0) el.style.setProperty("--cz", Math.max(0.6, Math.min(1.7, av / 360)).toFixed(4)); }   // 카드 = 모든 기기에서 폭 360px 같은 판, 화면에 맞게 확대만 → 판서가 두 기기에서 같은 자리 (사용자 2026-12-21)
+  { const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0), z = av > 0 ? Math.max(0.6, Math.min(1.7, av / 360)) : 1;   // 카드 = 모든 기기에서 폭 360px로 배치한 뒤 그림처럼 확대(transform) → 줄바꿈·위치가 두 기기에서 같음, 판서도 같은 자리 (사용자 2026-12-21)
+    const fit = () => el.querySelectorAll(".nsz").forEach(w => { const c = w.firstChild; if (!c) return; c.style.transform = "scale(" + z + ")"; w.style.width = (360 * z) + "px"; w.style.height = (c.offsetHeight * z) + "px"; });
+    fit(); requestAnimationFrame(fit); }
   el.scrollTop = st; return true;
 }
 async function nsSolve(ks, title, labels, sub) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
