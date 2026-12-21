@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797854959025">
+<meta name="hito-build" content="1797855547135">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -5749,8 +5749,12 @@ function cardFit() {
 load("공부홈").then(h => {
   if (!h?.subjects?.length) return startSolo();
   home = h;
-  const last = tb.posOf("공부홈");
-  pickSub(home.subjects.find(s => s.sub === last) || home.subjects[0]);
+  const extra = [["1_교합", "교합"]];   // 기출 과목이 아니어도 내 명제노트 카드가 있으면 과목 칸에 붙임 (사용자 2026-12-21 교합 합본). 공유 공부홈 데이터는 안 건드림
+  Promise.all(extra.map(([sub, name]) => home.subjects.some(x => x.sub === sub) || !tb.notesec ? null : tb.notesec(sub).then(d => { if (!d?.s?.length) return null; nsMap[sub] = d; return { sub, name }; }, () => null))).then(L => {
+    L.filter(Boolean).forEach(x => home.subjects.push(x));
+    const last = tb.posOf("공부홈");
+    pickSub(home.subjects.find(s => s.sub === last) || home.subjects[0]);
+  });
 }).catch(startSolo);
 Promise.all(tb.subjects.map(s => tb.state(s.id).then(st => [s.id, Object.values(st).filter(v => v.m && v.b).length]))).then(rows => {
   done = Object.fromEntries(rows);
