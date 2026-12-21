@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797854013343">
+<meta name="hito-build" content="1797854244868">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4011,7 +4011,7 @@ function nsRender(el, sub) {
   Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i]) => (qm[i] = qm[i] || []).push(k)));
   const cp = {}; Object.entries(d.q || {}).forEach(([k, L]) => L.forEach(([i, lb]) => String(lb).split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) (cp[i] = cp[i] || []).push(k + "|" + n); })));
   Object.entries(d.x || {}).forEach(([S, Q]) => Object.entries(Q).forEach(([k, L]) => L.forEach(([i, lb]) => { (qm[i] = qm[i] || []).push(S + "/" + k); String(lb).split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) (cp[i] = cp[i] || []).push(S + "/" + k + "|" + n); }); })));   // 다른 과목 선지도 이 카드에서 같이 풀기 (사용자 2026-12-21, 기초·병리 합본). 키 "과목/문항|선지"
-  const pp = p => { const m = String(p).match(/^(?:(.+)\/)?([^/|]+)\|(\d)$/); return m ? [m[2], +m[3], m[1]] : null; };
+  const pp = p => { const m = String(p).match(/^(?:(.+)\\/)?([^/|]+)\\|(\\d)$/); return m ? [m[2], +m[3], m[1]] : null; };
   const cdone = i => (cp[i] || []).length > 0 && cp[i].every(p => p in dn);   // 카드 = 걸린 선지 전부 홈에서 O·X
   const wrongOf = c => { const out = [], seen = new Set(); d.s.forEach((s, i) => { if (c && s.p.split(" › ")[0] !== c) return; (cp[i] || []).forEach(p => { if (dn[p] === 0 && !seen.has(p)) { seen.add(p); out.push(pp(p)); } }); }); return out; };   // 오답 모아 풀기 (사용자 2026-12-21): 마지막으로 틀린 선지, 맞히면 빠짐
   const wbtn = (L, title) => { const b = document.createElement("button"); b.className = "nshw"; b.textContent = "오답 " + L.length; b.onclick = () => nsSolvePairs(L, title, sub); return b; };
