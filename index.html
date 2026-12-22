@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797909139253">
+<meta name="hito-build" content="1797921366684">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2369,6 +2369,7 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 #nsh .nscar::-webkit-scrollbar { display: none; }
 #nsh .nss { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; box-sizing: border-box; }
+#nsh .nsxs .nshh span { opacity: .55; font-size: 13px; }
 #nsh .nspos { margin-left: auto; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding: 0 6px; }   /* 카드 넘기기 (2026-12-22) */
 :is(#nsh, #prop.nsv) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
 :is(#nsh, #prop.nsv) .nshtop .nshw { margin: 0; }
@@ -4185,9 +4186,19 @@ function nsRender(el, sub) {
       m.onclick = cyc; nc.onclick = e => { if (!e.target.closest("a, button, input")) cyc(e); };   // 아이폰: 칸 자체를 누르면 체크 (사용자 2026-12-21)
       paint(); nc.append(m);
     });
-    c.append(hd, b); { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(c); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.append(wz); car.append(sl); } else el.append(wz); }
+    c.append(hd, b); const ncs = [...b.querySelectorAll(".nc")], parts = [c];
+    if (car) {   // 아이폰: 카드 안 소제목(#####)마다 한 장씩 넘기기, 정의·분류는 첫 소제목과 같은 장 (사용자 2026-12-22)
+      const isG = x => x.classList && x.classList.contains("ncg"), kids = [...b.children];
+      if (kids.filter(isG).length > 1) {
+        const groups = []; let g = [];
+        kids.forEach(x => { if (isG(x) && g.some(isG)) { groups.push(g); g = []; } g.push(x); }); groups.push(g);
+        b.textContent = ""; groups[0].forEach(x => b.append(x));
+        groups.slice(1).forEach(G => { const c2 = document.createElement("div"), h2 = document.createElement("div"), t2 = document.createElement("span"), b2 = document.createElement("div"); c2.className = c.className + " nsxs"; c2.dataset.i = i; h2.className = "nshh"; t2.textContent = s.t; h2.append(t2); G.forEach(x => b2.append(x)); c2.append(h2, b2); parts.push(c2); });
+      }
+    }
+    parts.forEach((cc, si) => { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(cc); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = si; sl.dataset.n = parts.length; sl.append(wz); car.append(sl); } else el.append(wz); });
     if (typeof inkOn === "function" && tb.ink) {   // 판서는 회색 칸(.nc)마다 따로: 세로 위치를 칸 위쪽에서 재서 기기마다 칸 간격이 달라도 칸을 따라감 (사용자 2026-12-21). 저장 = 과목 "명제_<과목>" · "명제:<카드제목>#<칸번호>"
-      const boxes = [...b.querySelectorAll(".nc")].map((nc, j) => { const K = sub + "|" + s.t + "#" + j, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t + "#" + j, sub: "명제_" + sub, keep: true }); inkOn(nc, cd); return [nc, cd]; });
+      const boxes = ncs.map((nc, j) => { const K = sub + "|" + s.t + "#" + j, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t + "#" + j, sub: "명제_" + sub, keep: true }); inkOn(nc, cd); return [nc, cd]; });
       const ph = document.createElement("button"); ph.className = "nsph"; ph.setAttribute("aria-label", "사진");
       ph.innerHTML = "<svg viewBox='0 0 24 24'><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>";
       ph.onclick = e => { e.stopPropagation(); const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = () => { const file = f.files && f.files[0]; if (!file || !boxes.length) return; const cy = innerHeight / 2, hit = boxes.find(([nc]) => { const r = nc.getBoundingClientRect(); return r.top <= cy && r.bottom >= cy; }) || boxes[0], st = hit[1].inkSt; if (!st) return; const r = hit[0].getBoundingClientRect(); addPhoto(file, st, r.left + r.width / 2, r.top + Math.min(r.height, innerHeight) / 2); }; f.click(); };
@@ -4201,10 +4212,11 @@ function nsRender(el, sub) {
     const sl = [...car.children], kc = "hito.nsh.card." + sub;
     car.style.height = Math.max(200, el.getBoundingClientRect().bottom - car.getBoundingClientRect().top - parseFloat(getComputedStyle(el).paddingBottom || 0)) + "px";
     let want = nsFocus && nsFocus.sub === sub ? nsFocus.i : lsJ(kc); nsFocus = null;
-    let k0 = sl.findIndex(x => +x.dataset.i === want); if (k0 < 0) k0 = Math.max(0, sl.findIndex(x => !cs || secOf(+x.dataset.i) === cs));
+    let k0 = sl.findIndex(x => x.dataset.i + "." + x.dataset.s === String(want) || (+x.dataset.i === +want && x.dataset.s === "0")); if (k0 < 0) k0 = Math.max(0, sl.findIndex(x => !cs || secOf(+x.dataset.i) === cs));
     car.scrollLeft = k0 * car.clientWidth;
     const pos = document.createElement("span"); pos.className = "nspos"; top.insertBefore(pos, tt.nextSibling);
-    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), i0 = +sl[k].dataset.i; lsJ(kc, i0); tt.textContent = secOf(i0) || cur; pos.textContent = (k + 1) + "/" + sl.length; };
+    const tot = sl.filter(x => x.dataset.s === "0").length;
+    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), x = sl[k], i0 = +x.dataset.i, si = +x.dataset.s, n = +x.dataset.n, co = sl.slice(0, k + 1).filter(y => y.dataset.s === "0").length; lsJ(kc, i0 + "." + si); tt.textContent = secOf(i0) || cur; pos.textContent = co + "/" + tot + (n > 1 ? " · " + (si + 1) + "/" + n : ""); };
     car.addEventListener("scroll", () => { clearTimeout(car._t); car._t = setTimeout(upd, 60); }, { passive: true });
     if (sl.length) upd(); el.scrollTop = 0; return true;
   }
