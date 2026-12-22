@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797921366684">
+<meta name="hito-build" content="1797921461439">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2369,6 +2369,18 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 #nsh .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 #nsh .nscar::-webkit-scrollbar { display: none; }
 #nsh .nss { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; box-sizing: border-box; }
+#nsh .nsqz { padding: 10px 12px 20px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--hair); font-size: 14px; line-height: 1.45; word-break: keep-all; }
+#nsh .nsqh { font-size: 15.5px; font-weight: 700; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
+#nsh .nsqq { margin: 12px 0 4px; font-weight: 600; color: var(--ink-2); font-size: 13px; }
+#nsh .nsqr { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--hair); }
+#nsh .nsqr > b { min-width: 14px; color: var(--ink-2); }
+#nsh .nsqr > span { flex: 1; }
+#nsh .nsqr > i { display: flex; gap: 6px; font-style: normal; }
+#nsh .nsqr button { width: 38px; height: 34px; border-radius: 8px; border: 1px solid var(--hair); background: var(--surface-2); font-weight: 700; color: var(--ink); }
+#nsh .nsqr button.right { background: #2e9e5b; color: #fff; border-color: #2e9e5b; }
+#nsh .nsqr button.wrong { background: #e5383b; color: #fff; border-color: #e5383b; }
+#nsh .nsqf { color: #1f7a45; font-size: 13px; margin: 0 0 4px 22px; }
+#nsh .nsqf:empty { display: none; }   /* 카드 끝 O·X (2026-12-22) */
 #nsh .nsxs .nshh span { opacity: .55; font-size: 13px; }
 #nsh .nspos { margin-left: auto; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding: 0 6px; }   /* 카드 넘기기 (2026-12-22) */
 :is(#nsh, #prop.nsv) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
@@ -4196,7 +4208,9 @@ function nsRender(el, sub) {
         groups.slice(1).forEach(G => { const c2 = document.createElement("div"), h2 = document.createElement("div"), t2 = document.createElement("span"), b2 = document.createElement("div"); c2.className = c.className + " nsxs"; c2.dataset.i = i; h2.className = "nshh"; t2.textContent = s.t; h2.append(t2); G.forEach(x => b2.append(x)); c2.append(h2, b2); parts.push(c2); });
       }
     }
-    parts.forEach((cc, si) => { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(cc); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = si; sl.dataset.n = parts.length; sl.append(wz); car.append(sl); } else el.append(wz); });
+    const nq = car && (cp[i] || []).length ? 1 : 0;   // 아이폰: 카드 끝에 그 카드 선지 O·X 한 장 (사용자 2026-12-22 "소제목 끝나고 스와이프 하면 퀴즈")
+    parts.forEach((cc, si) => { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(cc); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = si; sl.dataset.n = parts.length + nq; sl.append(wz); car.append(sl); } else el.append(wz); });
+    if (nq) { const sl = document.createElement("div"), qz = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = parts.length; sl.dataset.n = parts.length + 1; sl.dataset.q = "1"; qz.className = "nsqz"; sl.append(qz); sl._fill = () => { if (!qz.dataset.done) { qz.dataset.done = "1"; nsQuizFill(qz, cp[i].map(pp), sub, s.t); } }; car.append(sl); }
     if (typeof inkOn === "function" && tb.ink) {   // 판서는 회색 칸(.nc)마다 따로: 세로 위치를 칸 위쪽에서 재서 기기마다 칸 간격이 달라도 칸을 따라감 (사용자 2026-12-21). 저장 = 과목 "명제_<과목>" · "명제:<카드제목>#<칸번호>"
       const boxes = ncs.map((nc, j) => { const K = sub + "|" + s.t + "#" + j, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t + "#" + j, sub: "명제_" + sub, keep: true }); inkOn(nc, cd); return [nc, cd]; });
       const ph = document.createElement("button"); ph.className = "nsph"; ph.setAttribute("aria-label", "사진");
@@ -4216,11 +4230,26 @@ function nsRender(el, sub) {
     car.scrollLeft = k0 * car.clientWidth;
     const pos = document.createElement("span"); pos.className = "nspos"; top.insertBefore(pos, tt.nextSibling);
     const tot = sl.filter(x => x.dataset.s === "0").length;
-    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), x = sl[k], i0 = +x.dataset.i, si = +x.dataset.s, n = +x.dataset.n, co = sl.slice(0, k + 1).filter(y => y.dataset.s === "0").length; lsJ(kc, i0 + "." + si); tt.textContent = secOf(i0) || cur; pos.textContent = co + "/" + tot + (n > 1 ? " · " + (si + 1) + "/" + n : ""); };
+    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), x = sl[k], i0 = +x.dataset.i, si = +x.dataset.s, n = +x.dataset.n, co = sl.slice(0, k + 1).filter(y => y.dataset.s === "0").length; lsJ(kc, i0 + "." + si); if (x._fill) x._fill(); tt.textContent = secOf(i0) || cur; pos.textContent = co + "/" + tot + (x.dataset.q ? " · O X" : n > 1 ? " · " + (si + 1) + "/" + n : ""); };
     car.addEventListener("scroll", () => { clearTimeout(car._t); car._t = setTimeout(upd, 60); }, { passive: true });
     if (sl.length) upd(); el.scrollTop = 0; return true;
   }
   el.scrollTop = st; return true;
+}
+async function nsQuizFill(box, pairs, sub, title) {   // 카드 넘기기 안의 O·X 한 장: 누르면 바로 채점, 틀리면 고친 문장 (홈풀이에 기록)
+  if (!hs) return; const its = [];
+  for (const S of new Set([sub, ...pairs.map(p => p[2]).filter(Boolean)])) if (S !== hs.sub) { await chLoad(S); if (!nsItems[S]) nsItems[S] = (await load("기출_" + S).catch(() => null))?.items || []; }
+  const pool = S => S === hs.sub ? items : (nsItems[S] || []);
+  pairs.forEach(([k, n, S]) => { const src = S || sub, it = pool(src).find(x => x.k === k); if (!it) return; const f = chFix[src]?.[k]?.[n - 1]; its.push({ k, n, s: S, src, ans: f ? (f[0] ? "X" : "O") : (isRight(it, n) ? "O" : "X"), fix: f && f[0] ? f[1] : "" }); });
+  box.textContent = ""; const h = document.createElement("div"); h.className = "nsqh"; h.textContent = title; box.append(h);
+  let lk = null;
+  its.forEach(x => {
+    if (x.src + x.k !== lk) { lk = x.src + x.k; const q = document.createElement("div"); q.className = "nsqq"; q.textContent = (x.s ? (home?.subjects?.find(z => z.sub === x.s)?.name || x.s) + " " : "") + x.k + "  " + (chStem[x.src]?.[x.k] || ""); box.append(q); }
+    const r = document.createElement("div"), b = document.createElement("b"), tx = document.createElement("span"), bx = document.createElement("i"), fx = document.createElement("div");
+    r.className = "nsqr"; b.textContent = x.n; tx.textContent = chMap[x.src]?.[x.k]?.[x.n - 1] || ""; fx.className = "nsqf";
+    ["O", "X"].forEach(m => { const c = document.createElement("button"); c.textContent = m; c.setAttribute("aria-label", x.n + "번 " + m); c.onclick = ev => { ev.stopPropagation(); if (r.dataset.a) return; r.dataset.a = m; const ok = m === x.ans; r.classList.add(ok ? "ok" : "bad"); bx.querySelectorAll("button").forEach(z => { if (z.textContent === x.ans) z.classList.add("right"); else if (z === c) z.classList.add("wrong"); }); if (x.fix) fx.textContent = "→ " + x.fix; nsMark(sub, [[(x.s ? x.s + "/" : "") + x.k + "|" + x.n, ok ? 1 : 0]]); }; bx.append(c); });
+    r.append(b, tx, bx); box.append(r, fx);
+  });
 }
 async function nsSolve(ks, title, labels, sub) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
   const pairs = []; ks.forEach(k => String(labels?.[k] || "①②③④⑤").split("").forEach(ch => { const n = "①②③④⑤".indexOf(ch) + 1; if (n > 0) pairs.push([k, n]); }));
