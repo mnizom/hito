@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797901404145">
+<meta name="hito-build" content="1797901600720">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2416,6 +2416,8 @@ body:not(.solo) #view > .top, body:not(.solo) #qv, body:not(.solo) #jbar .ex .go
 :is(#nsh, #prop) { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 아이폰 글자 자동 키움 끔: 두 기기 글자 크기·줄바꿈 같게 */
 :is(#nsh, #prop.nsv) .nsz { margin: 0 auto 10px; overflow: visible; }
 :is(#nsh, #prop.nsv) .nshh .nspl { font-size: 18px; font-weight: 700; line-height: 1; color: var(--ink-2); }
+:is(#nsh, #prop.nsv) .nsmv { cursor: pointer; } :is(#nsh, #prop.nsv) .nsmv canvas { display: block; max-width: 100%; }
+:is(#nsh, #prop.nsv) .nsmvt { font-weight: 600; margin-bottom: 2px; }
 :is(#nsh, #prop.nsv) .nsmc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 :is(#nsh, #prop.nsv) .nsmc button { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--a) 12%, var(--surface)); }
 #nsmemo { display: none; }
@@ -2428,7 +2430,7 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 #nsmemo .nsmt button { flex: none; height: 28px; min-width: 28px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--surface-2); }
 #nsmemo .nsmi { width: 100%; height: 36px; margin-bottom: 8px; padding: 0 10px; border: 0; border-radius: 10px; font: 700 15px "IBM Plex Sans KR", sans-serif; color: var(--ink); background: var(--surface-2); }
 #nsmemo .nsmz { margin: 0 auto; }
-#nsmemo .nsmp { position: relative; width: 360px; height: 480px; transform-origin: 0 0; border-radius: 10px; background: repeating-linear-gradient(var(--surface) 0 31px, var(--hair) 31px 32px); box-shadow: 0 0 0 1px var(--hair); }
+#nsmemo .nsmp { position: relative; width: 360px; height: 480px; transform-origin: 0 0; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
 #nsmemo .nsmp > canvas.ink { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
 :is(#nsh, #prop.nsv) .nsx.flash { box-shadow: 0 0 0 3px var(--a) !important; transition: box-shadow .3s; }
 #jmemo .nsl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
@@ -4052,7 +4054,7 @@ function nsLoad(sub) { if (nsMap[sub] || !tb.notesec) return; nsMap[sub] = {}; t
 let nsFocus = null;
 const nsMemo = {};   // 카드 메모 (사용자 2026-12-21): 과목 → {카드제목: [{id, t(제목)}]}, 상태 "카드메모_<과목>". 필기 = HiTo 필기 저장, 과목 "명제_<과목>" · "메모:<카드제목>#<id>"
 function nsMemoLoad(sub) { if (nsMemo[sub]) return; nsMemo[sub] = {}; stateSafe("카드메모_" + sub).then(v => { nsMemo[sub] = { ...(v || {}), ...nsMemo[sub] }; nsHome(); }); }
-function nsMemoClose() { document.body.classList.remove("nsmo"); const pn = document.getElementById("nsmemo"); if (pn) pn.textContent = ""; nsHome(); }
+function nsMemoClose() { Object.keys(nsMemoInk).forEach(k => { if (nsInk[k]?.ink) nsMemoInk[k] = nsInk[k].ink; }); document.body.classList.remove("nsmo"); const pn = document.getElementById("nsmemo"); if (pn) pn.textContent = ""; nsHome(); }
 function nsMemoOpen(sub, title, id) {
   nsMemoLoad(sub); const all = nsMemo[sub], L = (all[title] = all[title] || []), save = () => tb.save("카드메모_" + sub, all);
   let m = id && L.find(x => x.id === id); if (!m) { m = { id: Date.now().toString(36), t: "" }; L.push(m); save(); }
@@ -4071,6 +4073,16 @@ function nsMemoOpen(sub, title, id) {
   const fit = () => { const z = Math.max(0.5, (pn.clientWidth - 24) / 360); pad.style.transform = "scale(" + z + ")"; wz.style.width = (360 * z) + "px"; wz.style.height = (480 * z) + "px"; };   // 메모 판도 360×480 고정 판을 확대 → 기기마다 같은 자리
   fit(); requestAnimationFrame(fit);
   if (!m.t) inp.focus();
+}
+const nsMemoInk = {};   // 카드 안 메모 보기용 필기 (서버에서 받은 것)
+function nsMemoView(sub, title, m) {   // 카드 안에 회색 칸 모양으로: 제목(굵게) + 필기 그림 (사용자 2026-12-21 "누르지 않아도 카드 디자인이랑 똑같이")
+  const box = document.createElement("div"), lab = document.createElement("div"), cv = document.createElement("canvas"); box.className = "nc nsmv"; lab.className = "nsmvt"; lab.textContent = m.t || "메모"; box.append(lab, cv);
+  const K = "memo|" + sub + "|" + title + "|" + m.id, key = "메모:" + title + "#" + m.id;
+  const draw = list => { const W = 320, r = devicePixelRatio || 1, Z = 2; let my = 0; list.forEach(st => { const p = st.p || []; if (!st.i) for (let q = 1; q < p.length; q += 2) my = Math.max(my, p[q]); }); const H = Math.max(8, Math.ceil((my + 0.03) * W));
+    cv.width = W * r * Z; cv.height = H * r * Z; cv.style.width = W + "px"; cv.style.height = H + "px"; const g = cv.getContext("2d"); g.setTransform(r * Z, 0, 0, r * Z, 0, 0); g.clearRect(0, 0, W, H); list.forEach(st => { if (!st.i && typeof inkStroke === "function") inkStroke(g, st, W); }); const wz = box.closest(".nsz"); if (wz && wz.firstChild && wz.dataset.z) wz.style.height = (wz.firstChild.offsetHeight * parseFloat(wz.dataset.z)) + "px"; };
+  const cd = nsInk[K]; if (cd?.ink) draw(cd.ink); else if (nsMemoInk[K]) draw(nsMemoInk[K]); else if (tb.inkGet) { draw([]); tb.inkGet("명제_" + sub, key).then(list => { nsMemoInk[K] = (list || []).map(inkDec); draw(nsMemoInk[K]); }, () => {}); }
+  box.onclick = e => { e.stopPropagation(); nsMemoOpen(sub, title, m.id); };
+  return box;
 }
 function nsChips(sub, k) {   // 문항에 걸린 명제 카드 버튼 (문제 풀기 · 시험 다시 보기 공통)
   nsLoad(sub); const L = nsMap[sub]?.q?.[k], S = nsMap[sub]?.s; if (!L?.length || !S) return null;
@@ -4170,10 +4182,10 @@ function nsRender(el, sub) {
     }
     { const pl = document.createElement("button"); pl.className = "nsph nspl"; pl.textContent = "+"; pl.setAttribute("aria-label", "메모 추가"); pl.onclick = e => { e.stopPropagation(); nsMemoOpen(sub, s.t); }; hd.append(pl);
       nsMemoLoad(sub); const ML = (nsMemo[sub] || {})[s.t] || [];
-      if (ML.length) { const mw = document.createElement("div"); mw.className = "nsmc"; ML.forEach(m => { const mb = document.createElement("button"); mb.textContent = "✎ " + (m.t || "메모"); mb.onclick = e => { e.stopPropagation(); nsMemoOpen(sub, s.t, m.id); }; mw.append(mb); }); c.append(mw); } }
+      ML.forEach(m => b.append(nsMemoView(sub, s.t, m))); }
   });
   { const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0), z = av > 0 ? Math.max(0.6, Math.min(1.7, av / 360)) : 1;   // 카드 = 모든 기기에서 폭 360px로 배치한 뒤 그림처럼 확대(transform) → 줄바꿈·위치가 두 기기에서 같음, 판서도 같은 자리 (사용자 2026-12-21)
-    const fit = () => el.querySelectorAll(".nsz").forEach(w => { const c = w.firstChild; if (!c) return; c.style.transform = "scale(" + z + ")"; w.style.width = (360 * z) + "px"; w.style.height = (c.offsetHeight * z) + "px"; });
+    const fit = () => el.querySelectorAll(".nsz").forEach(w => { const c = w.firstChild; if (!c) return; c.style.transform = "scale(" + z + ")"; w.dataset.z = z; w.style.width = (360 * z) + "px"; w.style.height = (c.offsetHeight * z) + "px"; });
     fit(); requestAnimationFrame(fit); }
   el.scrollTop = st; return true;
 }
