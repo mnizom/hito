@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1797908654032">
+<meta name="hito-build" content="1797909139253">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2366,6 +2366,10 @@ body.fixw #qv .card { padding: var(--cpad) !important; font-size: var(--cfs); }
 .jox button.wrong { box-shadow: 0 0 0 2px #e5383b; }
 #jmemo.exrev .jo { cursor: default; }
 #nsh { display: none; }
+#nsh .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+#nsh .nscar::-webkit-scrollbar { display: none; }
+#nsh .nss { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; box-sizing: border-box; }
+#nsh .nspos { margin-left: auto; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding: 0 6px; }   /* 카드 넘기기 (2026-12-22) */
 :is(#nsh, #prop.nsv) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
 :is(#nsh, #prop.nsv) .nshtop .nshw { margin: 0; }
 #prop .propsub { margin: 4px auto 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 4px 6px; border-radius: 8px; border: 1.5px solid color-mix(in srgb, var(--ink-2) 35%, transparent); background: var(--surface); color: var(--ink); }
@@ -4144,8 +4148,8 @@ function nsRender(el, sub) {
   const key2 = "hito.nsh.sec." + sub, secOf = i => d.s[i].p.split(" › ")[1] || "";   // 중단원(절) = 목차 한 단계 (사용자 2026-12-21 "중단원을 목차로")
   const SL = []; if (cur) d.s.forEach((s, i) => { if (chOf(i) === cur && !SL.includes(secOf(i))) SL.push(secOf(i)); });
   let cs = SL.length > 1 && SL.includes(lsJ(key2)) ? lsJ(key2) : null;
-  const go = c => { lsJ(key, c); lsJ(key2, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
-  const goS = x => { lsJ(key2, x); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+  const go = c => { lsJ(key, c); lsJ(key2, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+  const goS = x => { lsJ(key2, x); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   nsChkLoad(sub); const ck = nsChk[sub] || {};
   const view = String(cur) + "|" + String(cs);
   const st = el.dataset.ch === view ? el.scrollTop : 0; el.dataset.ch = view; el.textContent = "";
@@ -4167,8 +4171,10 @@ function nsRender(el, sub) {
     SL.forEach(x => { const b = document.createElement("button"); b.textContent = x || "(기타)"; b.classList.toggle("done", secDone(x)); b.onclick = () => goS(x); row.append(b); });
     el.append(row); el.scrollTop = st; return true;
   }
+  const car = el.id === "nsh" ? document.createElement("div") : null;   // 아이폰: 카드 한 장씩 좌우로 넘기기, 대단원 안에서 절 넘어 이어짐 (사용자 2026-12-22)
+  if (car) { car.className = "nscar"; el.append(car); }
   d.s.forEach((s, i) => {
-    if (chOf(i) !== cur || (cs && secOf(i) !== cs)) return;
+    if (chOf(i) !== cur || (!car && cs && secOf(i) !== cs)) return;
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); c.dataset.i = i; hd.className = "nshh"; t.textContent = s.t; hd.append(t);
     if (ks.length && (cp[i] || []).length) { const nsel = cp[i].length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolvePairs(cp[i].map(pp), s.t, sub); hd.append(g); }
@@ -4179,7 +4185,7 @@ function nsRender(el, sub) {
       m.onclick = cyc; nc.onclick = e => { if (!e.target.closest("a, button, input")) cyc(e); };   // 아이폰: 칸 자체를 누르면 체크 (사용자 2026-12-21)
       paint(); nc.append(m);
     });
-    c.append(hd, b); { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(c); el.append(wz); }
+    c.append(hd, b); { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(c); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.append(wz); car.append(sl); } else el.append(wz); }
     if (typeof inkOn === "function" && tb.ink) {   // 판서는 회색 칸(.nc)마다 따로: 세로 위치를 칸 위쪽에서 재서 기기마다 칸 간격이 달라도 칸을 따라감 (사용자 2026-12-21). 저장 = 과목 "명제_<과목>" · "명제:<카드제목>#<칸번호>"
       const boxes = [...b.querySelectorAll(".nc")].map((nc, j) => { const K = sub + "|" + s.t + "#" + j, cd = nsInk[K] || (nsInk[K] = { key: "명제:" + s.t + "#" + j, sub: "명제_" + sub, keep: true }); inkOn(nc, cd); return [nc, cd]; });
       const ph = document.createElement("button"); ph.className = "nsph"; ph.setAttribute("aria-label", "사진");
@@ -4191,6 +4197,17 @@ function nsRender(el, sub) {
   { const cs = getComputedStyle(el), av = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0), z = av > 0 ? Math.max(0.6, Math.min(1.7, av / 360)) : 1;   // 카드 = 모든 기기에서 폭 360px로 배치한 뒤 그림처럼 확대(transform) → 줄바꿈·위치가 두 기기에서 같음, 판서도 같은 자리 (사용자 2026-12-21)
     const fit = () => el.querySelectorAll(".nsz").forEach(w => { const c = w.firstChild; if (!c) return; c.style.transform = "scale(" + z + ")"; w.dataset.z = z; w.style.width = (360 * z) + "px"; w.style.height = (c.offsetHeight * z) + "px"; });
     fit(); requestAnimationFrame(fit); }
+  if (car) {
+    const sl = [...car.children], kc = "hito.nsh.card." + sub;
+    car.style.height = Math.max(200, el.getBoundingClientRect().bottom - car.getBoundingClientRect().top - parseFloat(getComputedStyle(el).paddingBottom || 0)) + "px";
+    let want = nsFocus && nsFocus.sub === sub ? nsFocus.i : lsJ(kc); nsFocus = null;
+    let k0 = sl.findIndex(x => +x.dataset.i === want); if (k0 < 0) k0 = Math.max(0, sl.findIndex(x => !cs || secOf(+x.dataset.i) === cs));
+    car.scrollLeft = k0 * car.clientWidth;
+    const pos = document.createElement("span"); pos.className = "nspos"; top.insertBefore(pos, tt.nextSibling);
+    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), i0 = +sl[k].dataset.i; lsJ(kc, i0); tt.textContent = secOf(i0) || cur; pos.textContent = (k + 1) + "/" + sl.length; };
+    car.addEventListener("scroll", () => { clearTimeout(car._t); car._t = setTimeout(upd, 60); }, { passive: true });
+    if (sl.length) upd(); el.scrollTop = 0; return true;
+  }
   el.scrollTop = st; return true;
 }
 async function nsSolve(ks, title, labels, sub) {   // 홈 카드 ▶ = 카드에 걸린 선지만 O·X (사용자 2026-12-21). 정답 = 선지교정에서 고쳐진 게 있으면 X, 없으면 O
