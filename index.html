@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798184888809">
+<meta name="hito-build" content="1798186028250">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4290,7 +4290,7 @@ function nsRender(el, sub) {
       const gb = document.createElement("div"), plus = document.createElement("button"), minus = document.createElement("button"); gb.className = "ncgb"; plus.textContent = "+"; minus.textContent = "−"; plus.setAttribute("aria-label", "아래 빈칸 늘리기"); minus.setAttribute("aria-label", "아래 빈칸 줄이기");
       const setGap = v => { v = Math.max(0, v); if (v) gp[k] = v; else delete gp[k]; nsGap[sub] = gp; tb.save("카드공간_" + sub, gp); nc.style.paddingBottom = v ? (v + 10) + "px" : ""; minus.hidden = !v; fitW(); };
       nc._gap = d => setGap((gp[k] || 0) + d);
-      plus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) + 120); }; minus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) - 120); };
+      plus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) + 60); }; minus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) - 60); };
       if (gp[k]) nc.style.paddingBottom = (gp[k] + 10) + "px"; minus.hidden = !gp[k];
       gb.append(minus, plus); nc.append(gb);
     });
@@ -4436,7 +4436,7 @@ function mkCardEl(T, i, host, tag) {   // 홈 카드와 같은 카드: 폭 360 �
     const fitW = () => { const w = nc.closest(".nsz"); if (w && w.firstChild && w.dataset.z) w.style.height = (w.firstChild.offsetHeight * +w.dataset.z) + "px"; };
     const setGap = v => { v = Math.max(0, v); if (v) gp[k] = v; else delete gp[k]; nsGap[T] = gp; tb.save("카드공간_" + T, gp); nc.style.paddingBottom = v ? (v + 10) + "px" : ""; minus.hidden = !v; fitW(); };
     nc._gap = dv => setGap((gp[k] || 0) + dv);
-    plus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) + 120); }; minus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) - 120); };
+    plus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) + 60); }; minus.onclick = e => { e.stopPropagation(); setGap((gp[k] || 0) - 60); };
     if (gp[k]) nc.style.paddingBottom = (gp[k] + 10) + "px"; minus.hidden = !gp[k];
     gb.append(minus, plus); nc.append(gb);
   });
