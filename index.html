@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798166204745">
+<meta name="hito-build" content="1798166344274">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -1902,6 +1902,7 @@ myIdReady.then(() => render());
 const TB_PAGE = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Gowun+Batang:wght@400;700&display=swap">
 <style>
+:root { --kw: #a2615c; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --kw: #d39a94; } } :root[data-theme="dark"] { --kw: #d39a94; }   /* 기출 핵심어 색: 채도 낮춤 (사용자 2026-12-25) */
 :root { --bg: #f6f4f7; --surface: #fff; --surface-2: #f1eef3; --ink: #1f1b24; --ink-2: #6f6878; --hair: #e7e2ea; --a: #e2457f; --a-soft: #fdecf3; --b: #1fa9b8; --b-soft: #e3f6f8; --accent: #ef8a1f; --accent-soft: #fff1e2; --shadow: 0 1px 2px rgba(31,27,36,.04), 0 8px 24px rgba(31,27,36,.06); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #121014; --surface: #1c1a20; --surface-2: #26232b; --ink: #f1edf4; --ink-2: #a59eae; --hair: #2f2b35; --a: #ff6b9d; --a-soft: #3a1f2c; --b: #3fcbd8; --b-soft: #12313a; --accent: #ffa043; --accent-soft: #3a2a17; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark; } }
 :root[data-theme="dark"] { --bg: #121014; --surface: #1c1a20; --surface-2: #26232b; --ink: #f1edf4; --ink-2: #a59eae; --hair: #2f2b35; --a: #ff6b9d; --a-soft: #3a1f2c; --b: #3fcbd8; --b-soft: #12313a; --accent: #ffa043; --accent-soft: #3a2a17; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); color-scheme: dark; }
@@ -2424,7 +2425,7 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 #mock .mkcb .nc.ncf { background: color-mix(in srgb, #8e6fa8 8%, var(--surface)); }
 #mock .mkcb .ncg { margin: 12px 0 2px; padding: 2px 0 2px 8px; font-size: 13px; font-weight: 700; border-left: 3px solid color-mix(in srgb, #8e6fa8 45%, var(--surface)); }
 #mock .mkcb ul { margin: 0; padding-left: 16px; } #mock .mkcb .nc > ul { padding-left: 0; list-style: none; } #mock .mkcb .nc > ul > li { font-weight: 700; } #mock .mkcb .nc > ul > li > ul { font-weight: 400; }
-#mock .mkcb li.ar { list-style: none; } #mock .mkcb b { color: #c62828; }
+#mock .mkcb li.ar { list-style: none; } #mock .mkcb b { color: var(--kw); }
 #mock .mkcb table { border-collapse: collapse; width: 100%; font-size: 12px; background: var(--surface); margin: 4px 0; } #mock .mkcb td, #mock .mkcb th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; } #mock .mkcb th { background: var(--surface-2); }   /* 모의고사 (2026-12-25) */
 #nsh { display: none; }
 #nsh .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -2454,7 +2455,7 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 #jmemo .nsoc { margin: 0 0 10px 30px; padding: 8px 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair); font-size: 14px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 #jmemo .nsocp { font-size: 11px; color: var(--ink-2); margin-bottom: 4px; }
 #jmemo .nsoc .nc { background: var(--surface-2); border-radius: 8px; padding: 5px 8px; margin: 5px 0 0; overflow-x: auto; }
-#jmemo .nsoc ul { margin: 0; padding-left: 16px; } #jmemo .nsoc b { color: #c62828; }
+#jmemo .nsoc ul { margin: 0; padding-left: 16px; } #jmemo .nsoc b { color: var(--kw); }
 #jmemo .nsoc table { border-collapse: collapse; width: 100%; margin: 4px 0; font-size: 12px; line-height: 1.35; background: var(--surface); }
 #jmemo .nsoc td, #jmemo .nsoc th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
 #jmemo .nsoc th { background: var(--surface-2); font-weight: 700; }
@@ -2538,7 +2539,7 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc.ncf { background: color-mix(in srgb, #8e6fa8 8%, var(--surface)); }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .ncf ul ul { border-left: 1.5px solid color-mix(in srgb, #8e6fa8 45%, var(--surface)); margin-left: 2px; padding-left: 10px; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .ncf ul ul > li::before { display: none; }   /* 카드 안 칸 제목·분류 지도 (2026-12-22) */
-:is(#nsh, #prop.nsv, #mkc) ul { margin: 0; padding-left: 16px; } :is(#nsh, #prop.nsv, #mkc) li { margin: 1px 0; } :is(#nsh, #prop.nsv, #mkc) b { color: #c62828; }
+:is(#nsh, #prop.nsv, #mkc) ul { margin: 0; padding-left: 16px; } :is(#nsh, #prop.nsv, #mkc) li { margin: 1px 0; } :is(#nsh, #prop.nsv, #mkc) b { color: var(--kw); }
 :is(#nsh, #prop.nsv, #mkc) table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 12px; line-height: 1.35; }
 :is(#nsh, #prop.nsv, #mkc) td, :is(#nsh, #prop.nsv, #mkc) th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
 :is(#nsh, #prop.nsv, #mkc) th { background: var(--surface-2); font-weight: 700; }
@@ -2664,7 +2665,7 @@ tr > :last-child > .hxn { transform: translate(35%, -45%); }
   body.phone.pex:not(.solo) #jmemo .nsx .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0 0; }
   body.phone.pex:not(.solo) #jmemo .nsx ul { margin: 0; padding-left: 9px; } body.phone.pex:not(.solo) #jmemo .nsx .nc > ul { padding-left: 0; }
   body.phone.pex:not(.solo) #jmemo .nsx li { margin: 1px 0; }
-  body.phone.pex:not(.solo) #jmemo .nsx b { color: #c62828; }
+  body.phone.pex:not(.solo) #jmemo .nsx b { color: var(--kw); }
   body.phone.pex:not(.solo) #jmemo .nsx { font-size: 14px; line-height: 1.45; }
   body.phone.pex:not(.solo) #jmemo .nsx .nc { overflow-x: auto; }
   body.phone.pex:not(.solo) #jmemo .nsx table { background: var(--surface); font-size: 12px; line-height: 1.35; }
