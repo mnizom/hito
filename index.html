@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798184311694">
+<meta name="hito-build" content="1798184428420">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2539,8 +2539,8 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 :is(#nsh, #prop.nsv, #mkc) .ncgb button[hidden] { display: none; }   /* 동그라미 없음: 칸 전체를 눌러 체크, 상태는 칸 색으로 (사용자 2026-12-21) */
 :is(#nsh, #prop.nsv, #mkc) .nc { padding-right: 8px !important; cursor: pointer; }
 :is(#nsh, #prop.nsv, #mkc) .nc.re .ncm { background: #e5383b; box-shadow: none; }
-:is(#nsh, #prop.nsv, #mkc) .nc.ok { background: color-mix(in srgb, #2e9e5b 10%, var(--surface-2)) !important; }
-:is(#nsh, #prop.nsv, #mkc) .nc.re { background: color-mix(in srgb, #e5383b 10%, var(--surface-2)) !important; }
+
+
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc ul { margin: 0; padding-left: 9px; list-style: none; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul { padding-left: 0; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li { font-weight: 700; }
@@ -4284,7 +4284,7 @@ function nsRender(el, sub) {
     b.querySelectorAll(".nc").forEach((nc, j) => {   // 회색 칸마다 체크: 없음 → 공부함 → 다시 볼 것
       const k = i + "." + j, m = document.createElement("button"); m.className = "ncm"; const paint = () => { const v = ck[k]; nc.classList.toggle("ok", v === 1); nc.classList.toggle("re", v === 2); m.textContent = v === 1 ? "✓" : v === 2 ? "↺" : ""; m.setAttribute("aria-label", v === 1 ? "공부함" : v === 2 ? "다시 볼 것" : "체크"); };
       const cyc = e => { e.stopPropagation(); const v = ((ck[k] || 0) + 1) % 3; if (v) ck[k] = v; else delete ck[k]; nsChk[sub] = ck; tb.save("카드체크_" + sub, ck); paint(); };
-      m.onclick = cyc; nc.onclick = e => { if (!e.target.closest("a, button, input")) cyc(e); };   // 아이폰: 칸 자체를 누르면 체크 (사용자 2026-12-21)
+      void cyc;   // 칸 눌러 초록·빨강 체크 없앰 (사용자 2026-12-25)   // 아이폰: 칸 자체를 누르면 체크 (사용자 2026-12-21)
       paint(); nc.append(m);
       const fitW = () => { const w = nc.closest(".nsz"); if (w && w.firstChild && w.dataset.z) w.style.height = (w.firstChild.offsetHeight * +w.dataset.z) + "px"; };
       const gb = document.createElement("div"), plus = document.createElement("button"), minus = document.createElement("button"); gb.className = "ncgb"; plus.textContent = "+"; minus.textContent = "−"; plus.setAttribute("aria-label", "아래 빈칸 늘리기"); minus.setAttribute("aria-label", "아래 빈칸 줄이기");
