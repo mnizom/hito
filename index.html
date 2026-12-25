@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798166055524">
+<meta name="hito-build" content="1798166204745">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2415,8 +2415,7 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mko.wrong { background: color-mix(in srgb, #e5383b 16%, var(--surface)); }
 #mock .mkfx { color: #1f7a45; font-size: 13px; margin: 0 0 4px 26px; }
 body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고사 화면 위에서도 펜 도구 */
-body.mkon #inkbar { top: calc(max(8px, env(safe-area-inset-top)) + 50px) !important; left: auto !important; right: 14px !important; bottom: auto !important; max-width: calc(50vw - 24px) !important; justify-content: flex-end; }   /* 펜 도구함 = 카드 위 (사용자 2026-12-25) */
-body.mkon #mock .mkcards { padding-top: 48px; }
+#mkc > #inkbar { position: sticky !important; top: 0 !important; left: auto !important; right: auto !important; bottom: auto !important; max-width: none !important; z-index: 5 !important; flex-wrap: wrap; background: var(--bg); padding: 4px 0; }   /* 펜 도구함 = 카드 맨 위 (사용자 2026-12-25) */
 #mock .mkcards { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @media (min-width: 760px) { #mock .mkrv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } #mock .mkleft { position: sticky; top: calc(max(8px, env(safe-area-inset-top)) + 52px); max-height: calc(100vh - 70px); overflow-y: auto; } #mock .mkrv .mkcards { margin-top: 4px; } }
 #mock .mkct { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface-2); font-weight: 700; }
@@ -4306,7 +4305,9 @@ const mkRows = r => (MOCK[r.y] || []).filter(x => !r.sub || x[2] === r.sub);
 const mkSave = () => { clearTimeout(mkSave.t); mkSave.t = setTimeout(() => tb.save("모의고사", mkD), 400); };
 function mkEl() { let w = document.getElementById("mock"); if (!w) { w = document.createElement("div"); w.id = "mock"; document.body.append(w); } return w; }
 async function mkOpen() { if (!mkD) mkD = (await stateSafe("모의고사")) || {}; mk = mkD.cur ? { m: "omr", r: mkD.cur } : { m: "pick" }; document.body.classList.add("mkon"); mkDraw(); }
-function mkClose() { mk = null; document.body.classList.remove("mkon"); const w = document.getElementById("mock"); if (w) w.textContent = ""; }
+let mkInkHome = null;   // 오답 화면에서 펜 도구함을 카드 맨 위로 옮겼다가 제자리로
+function mkInkBack() { const ib = document.getElementById("inkbar"); if (mkInkHome && ib && ib.parentNode && ib.parentNode.id === "mkc") { const [pa, nx] = mkInkHome; try { pa.insertBefore(ib, nx && nx.parentNode === pa ? nx : null); } catch (e) { document.body.append(ib); } } mkInkHome = null; }
+function mkClose() { mkInkBack(); mk = null; document.body.classList.remove("mkon"); const w = document.getElementById("mock"); if (w) w.textContent = ""; }
 function mkBtn(t, f, c) { const b = document.createElement("button"); b.textContent = t; if (c) b.className = c; b.onclick = f; return b; }
 // 졸시 채점표 (사용자 2026-12-25 표): 구강생물학 6과목 0.5점, 나머지 1점. 총점 60% 이상 + 과목군마다 40% 이상
 const MK_HALF = ["2_해부", "2_조직", "2_생리", "2_생화", "2_약리", "2_미생"];
@@ -4323,7 +4324,7 @@ function mkGrade() {
   mkD.rec = mkD.rec || {}; mkD.rec[r.t0] = rec; delete mkD.cur; mkSave(); mk = { m: "res", r: rec }; mkDraw();
 }
 function mkDraw() {
-  if (!mk) return; const w = mkEl(), st = w.scrollTop; w.textContent = "";
+  if (!mk) return; mkInkBack(); const w = mkEl(), st = w.scrollTop; w.textContent = "";
   const bar = document.createElement("div"), t = document.createElement("span"); bar.className = "mkbar"; t.className = "t"; bar.append(t);
   const ttl = r => r.y + " · " + (r.sub ? mkName(r.sub) : "전 과목");
   if (mk.m === "pick") { t.textContent = "모의고사"; bar.append(mkBtn("×", mkClose, "x")); w.append(bar); mkPick(w); }
@@ -4422,6 +4423,7 @@ async function mkRev(w, x) {
     const f = chFix[S]?.[k]?.[n - 1]; if (f && f[0] && f[1]) { const fx = document.createElement("div"); fx.className = "mkfx"; fx.textContent = "→ " + f[1]; box.append(fx); } });
   if (!mine || String(mine).length > 1) { const z = document.createElement("div"); z.className = "mkfx"; z.style.color = "#e5383b"; z.textContent = !mine ? "답 안 고름" : "두 개 이상 마킹 (" + String(mine).split("").map(d => "①②③④⑤"[d - 1]).join(" ") + ")"; box.append(z); }
   const cw = document.createElement("div"); cw.className = "mkcards"; cw.id = "mkc"; rv.append(cw);
+  { const ib = document.getElementById("inkbar"); if (ib) { mkInkHome = [ib.parentNode, ib.nextSibling]; cw.prepend(ib); } }
   const cs = await mkCards(S, k); if (!mk || mk.m !== "rev") return;
   cs.forEach(({ T, c }) => mkCardEl(T, nsMap[T].s.indexOf(c), cw, T !== S ? mkName(T) : ""));
 }
