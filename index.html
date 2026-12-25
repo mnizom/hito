@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798197687829">
+<meta name="hito-build" content="1798197879084">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2565,6 +2565,12 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 #mock .mkcb .nc > ul > li.kv > b.k { font-weight: 600; color: var(--ink-2) !important; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv, #mock .mkcb .nc > ul > li.kv { display: grid; grid-template-columns: max-content 1fr; column-gap: 6px; }   /* 점 → 줄바꿈 항목을 라벨 오른쪽에 세로 정렬 */
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv > ul, #mock .mkcb .nc > ul > li.kv > ul { grid-column: 1 / -1; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv > ul.dv, #mock .mkcb .nc > ul > li.kv > ul.dv { grid-column: 2; padding-left: 9px; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li, #mock .mkcb .nc > ul > li { position: relative; padding-left: 11px; }   /* 맨 위 단계에도 불렛 (사용자 2026-12-25 "불렛 남겨줘") */
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li::before, #mock .mkcb .nc > ul > li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: .55; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.ar::before, #mock .mkcb .nc > ul > li.ar::before { display: none; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li, #mock .mkcb .nc > ul > li { font-weight: 400; }   /* 맨 위 줄은 보통, 하위가 있는 상위 줄만 굵게 */
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li:not(.kv):has(> ul), #mock .mkcb .nc > ul > li:not(.kv):has(> ul) { font-weight: 700; }
 #mock .mkcb tr > :first-child { min-width: 3.2em; } #mock .mkcb table { margin: 4px 0 8px; } #mock .mkcb td { overflow-wrap: anywhere; }
 .bsl { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 30px; }   /* 기출 박스 해설: 선지 아래 노트 박스 목록 (사용자 2026-12-20) */
 .bsl.q { padding: 4px 0 10px; }
