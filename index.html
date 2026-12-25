@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798158816316">
+<meta name="hito-build" content="1798158937784">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2386,6 +2386,7 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mkr:nth-child(5n) { border-bottom-color: var(--ink-2); }
 #mock .mkr > b { flex: 0 0 auto; min-width: 1.6em; text-align: right; padding-right: 2px; font-size: clamp(9px, 2.6vw, 13px); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 #mock .mkr button { flex: 1 1 0; min-width: 0; height: 24px; padding: 0; border: none; background: none; font-size: clamp(11px, 3.6vw, 20px); line-height: 1; color: var(--ink-2); }
+#mock .mkr button.sl { background: linear-gradient(to top right, transparent calc(50% - 1px), #e5383b calc(50% - 1px), #e5383b calc(50% + 1px), transparent calc(50% + 1px)); color: var(--ink-2); }
 #mock .mkr button.on { color: #fff; -webkit-text-fill-color: #fff; font-weight: 900; background: radial-gradient(circle at 50% 50%, var(--ink) 0 0.56em, transparent 0.6em); }
 #mock .mkr > i { margin-left: auto; font-style: normal; font-size: 11px; color: var(--ink-2); max-width: 70px; overflow: hidden; white-space: nowrap; }
 #mock .mkhd { font-size: 28px; font-weight: 800; margin: 12px 0; }
@@ -4326,7 +4327,15 @@ function mkOmr(w) {
   mkRows(r).forEach(x => {
     if (x[0] !== g) { g = x[0]; const col = document.createElement("div"), h = document.createElement("div"); col.className = "mkcol"; h.className = "mkg"; h.textContent = g + "교시"; grid = document.createElement("div"); grid.className = "mkgrid"; col.append(h, grid); cols.append(col); }
     const id = x[0] + "-" + x[1], row = document.createElement("div"), no = document.createElement("b"), sb = document.createElement("i"); row.className = "mkr"; no.textContent = x[1]; sb.textContent = mkName(x[2]); row.append(no);
-    [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; if (String(r.a[id]) === String(n)) c.classList.add("on"); c.onclick = () => { if (String(r.a[id]) === String(n)) delete r.a[id]; else r.a[id] = n; mkSave(); row.querySelectorAll("button").forEach((z, j) => z.classList.toggle("on", String(r.a[id]) === String(j + 1))); w.querySelector(".mkbar .t").textContent = r.y + " · " + (r.sub ? mkName(r.sub) : "전 과목") + "  " + Object.keys(r.a).length + "/" + mkRows(r).length; }; row.append(c); });
+    r.x = r.x || {};   // 칸마다 세 단계 (사용자 2026-12-25): 한 번 = 마킹(답), 두 번 = /(틀린 선지 표시), 세 번 = 원래대로. 답은 문항당 하나, / 는 여러 개 (r.x[문항] = "24")
+    const paint = () => row.querySelectorAll("button").forEach((z, j) => { const n = j + 1; z.classList.toggle("on", String(r.a[id]) === String(n)); z.classList.toggle("sl", String(r.x[id] || "").includes(String(n))); });
+    [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; c.onclick = () => {
+        const N = String(n), xs = String(r.x[id] || "");
+        if (String(r.a[id]) === N) { delete r.a[id]; r.x[id] = xs + N; }
+        else if (xs.includes(N)) { r.x[id] = xs.split(N).join(""); if (!r.x[id]) delete r.x[id]; }
+        else { r.a[id] = n; }
+        mkSave(); paint(); w.querySelector(".mkbar .t").textContent = r.y + " · " + (r.sub ? mkName(r.sub) : "전 과목") + "  " + Object.keys(r.a).length + "/" + mkRows(r).length; }; row.append(c); });
+    paint();
     row.title = mkName(x[2]); grid.append(row);
   });
 }
