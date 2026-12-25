@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798184757037">
+<meta name="hito-build" content="1798184888809">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4366,7 +4366,7 @@ function mkDraw() {
   if (mk.m === "pick") { t.textContent = "모의고사"; bar.append(mkBtn("×", mkClose, "x")); w.append(bar); mkPick(w); }
   else if (mk.m === "omr") { const r = mk.r, n = mkRows(r).length, f = Object.keys(r.a).length; t.textContent = ttl(r) + "  " + f + "/" + n; bar.append(mkBtn(mkArm ? "채점 확인" : "채점", mkGrade, mkArm ? "arm" : "k"), mkBtn("×", mkClose, "x")); w.append(bar); mkOmr(w); }
   else if (mk.m === "res") { t.textContent = ttl(mk.r); bar.append(mkBtn("목록", () => { mk = { m: "pick" }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRes(w); }
-  else { const W = mk.all ? mkRows(mk.r) : mkWrong(mk.r); t.textContent = (mk.all ? "전체 " : "오답 ") + (mk.i + 1) + "/" + W.length; const p = mkBtn("‹", () => { if (mk.i > 0) { mk.i--; mkDraw(); w.scrollTop = 0; } }, "ar"), q = mkBtn("›", () => { if (mk.i < W.length - 1) { mk.i++; mkDraw(); w.scrollTop = 0; } }, "ar"); p.disabled = mk.i < 1; q.disabled = mk.i >= W.length - 1; bar.insertBefore(p, t); bar.append(q, mkBtn("결과", () => { mk = { m: "res", r: mk.r }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRev(w, W[mk.i]); return; }
+  else { const W = mk.all ? mkRows(mk.r) : mkWrong(mk.r); t.textContent = (mk.all ? "전체 " : "오답 ") + (mk.i + 1) + "/" + W.length; const p = mkBtn("‹", () => { if (mk.i > 0) { mk.i--; mkDraw(); w.scrollTop = 0; } }, "ar"), q = mkBtn("›", () => { if (mk.i < W.length - 1) { mk.i++; mkDraw(); w.scrollTop = 0; } }, "ar"); p.disabled = mk.i < 1; q.disabled = mk.i >= W.length - 1; bar.insertBefore(p, t); t.style.flex = "none"; const sp = document.createElement("span"); sp.style.flex = "1"; bar.append(q, sp, mkBtn("결과", () => { mk = { m: "res", r: mk.r }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRev(w, W[mk.i]); return; }
   w.scrollTop = st;
 }
 function mkPick(w) {
