@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798167788183">
+<meta name="hito-build" content="1798180742846">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2475,6 +2475,14 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 :is(#nsh, #prop.nsv, #mkc) .nshl { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
 :is(#nsh, #prop.nsv, #mkc) .nshl button { padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
 :is(#nsh, #prop.nsv, #mkc) .nshl button.done { color: #1f6b3a; background: #e3f3e8; box-shadow: 0 0 0 1.5px #1f9d55; }
+:is(#nsh, #prop.nsv, #mkc) .nstree { display: flex; flex-direction: column; margin: 6px 0 24px; }
+:is(#nsh, #prop.nsv, #mkc) .nstree button { text-align: left; color: var(--ink); background: none; border: 0; }
+:is(#nsh, #prop.nsv, #mkc) .nstc { margin-top: 18px; padding: 10px 12px; border-radius: 12px; font-size: 15.5px; font-weight: 700; background: var(--surface) !important; box-shadow: 0 0 0 1px var(--hair); }
+:is(#nsh, #prop.nsv, #mkc) .nstc:first-child { margin-top: 0; }
+:is(#nsh, #prop.nsv, #mkc) .nsts { margin: 12px 0 2px 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+:is(#nsh, #prop.nsv, #mkc) .nstk { padding: 9px 12px 9px 24px; font-size: 14.5px; font-weight: 500; border-bottom: 1px solid var(--hair) !important; }
+:is(#nsh, #prop.nsv, #mkc) :is(.nstc, .nstk).done { color: #1f6b3a; }
+:is(#nsh, #prop.nsv, #mkc) .nstk.done::after { content: " ✓"; }
 :is(#nsh, #prop.nsv, #mkc) .nsht { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -10px 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
 :is(#nsh, #prop.nsv, #mkc) .nsht.done { color: #1f6b3a; border-bottom-color: #1f9d55; }
 :is(#nsh, #prop.nsv, #mkc) .nsht button { flex: none; width: 34px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
@@ -4235,12 +4243,21 @@ function nsRender(el, sub) {
       const rb = document.createElement("button"); rb.className = "nshr"; rb.textContent = "랜덤 20"; rb.setAttribute("aria-label", "과목 랜덤 O X 20개 (안 푼 선지 먼저)");
       rb.onclick = () => { const sh = a => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; }; const fresh = sh(all.filter(p => !(p in dn))), old = sh(all.filter(p => p in dn)); const pick = [...fresh, ...old].slice(0, 20).map(pp); nsSolvePairs(pick, "랜덤", sub); };
       row0.append(rb); row0.append(mkBtn("모의고사", mkOpen, "nshr")); el.append(row0); }
-    const row = document.createElement("div"); row.className = "nshl";
-    chs.forEach(c => { const b = document.createElement("button"); b.textContent = c; b.classList.toggle("done", chDone(c)); b.onclick = () => go(c); row.append(b); });
-    el.append(row); el.scrollTop = st; return true;
+    const tree = document.createElement("div"); tree.className = "nstree";   // 첫 목차에 장 › 절 › 카드 전부 (사용자 2026-12-25 "첫 목차 페이지에 쭉, 카드 단위로")
+    chs.forEach(c => {
+      const h = document.createElement("button"); h.className = "nstc"; h.textContent = c; h.classList.toggle("done", chDone(c)); h.onclick = () => go(c); tree.append(h);
+      const S = []; d.s.forEach((y, j) => { if (chOf(j) === c && !S.includes(secOf(j))) S.push(secOf(j)); });
+      let ls = null;
+      d.s.forEach((s, i) => { if (chOf(i) !== c) return; const x = secOf(i);
+        if (x !== ls) { ls = x; if (x && S.length > 1) { const sh = document.createElement("div"); sh.className = "nsts"; sh.textContent = x; tree.append(sh); } }
+        const k = document.createElement("button"); k.className = "nstk"; k.textContent = s.t; k.classList.toggle("done", cdone(i));
+        k.onclick = () => { lsJ(key, c); lsJ(key2, S.length > 1 ? x : null); lsJ("hito.nsh.card." + sub, i + ".0"); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+        tree.append(k); });
+    });
+    el.append(tree); el.scrollTop = st; return true;
   }
   const secDone = x => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === cur && secOf(i) === x && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
-  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "뒤로"); back.onclick = () => cs ? goS(null) : go(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
+  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "뒤로"); back.onclick = () => el.id === "nsh" || !cs ? go(null) : goS(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
   { const W = wrongOf(cur).filter(p => !cs || d.s.some((s, i) => chOf(i) === cur && secOf(i) === cs && (cp[i] || []).some(q => pp(q)?.join() === p.join()))); if (W.length) top.append(wbtn(W, "오답 · " + (cs || cur))); } el.append(top);
   if (SL.length > 1 && !cs) {   // 중단원 목차
     const row = document.createElement("div"); row.className = "nshl";
