@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798158937784">
+<meta name="hito-build" content="1798158985640">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4295,7 +4295,8 @@ function mkEl() { let w = document.getElementById("mock"); if (!w) { w = documen
 async function mkOpen() { if (!mkD) mkD = (await stateSafe("모의고사")) || {}; mk = mkD.cur ? { m: "omr", r: mkD.cur } : { m: "pick" }; document.body.classList.add("mkon"); mkDraw(); }
 function mkClose() { mk = null; document.body.classList.remove("mkon"); const w = document.getElementById("mock"); if (w) w.textContent = ""; }
 function mkBtn(t, f, c) { const b = document.createElement("button"); b.textContent = t; if (c) b.className = c; b.onclick = f; return b; }
-function mkScore(r) { const rows = mkRows(r); let s = 0; const per = {}; rows.forEach(x => { const p = per[x[2]] || (per[x[2]] = [0, 0]); p[1]++; if (String(r.a[x[0] + "-" + x[1]] || "") === String(x[4])) { s++; p[0]++; } }); return { s, n: rows.length, per }; }
+const mkOk = (r, x) => String(r.a[x[0] + "-" + x[1]] || "") === String(x[4]);   // 마킹이 정확히 하나이고 정답일 때만 맞음 (두 개 이상·안 칠함 = 틀림, 사용자 2026-12-25)
+function mkScore(r) { const rows = mkRows(r); let s = 0; const per = {}; rows.forEach(x => { const p = per[x[2]] || (per[x[2]] = [0, 0]); p[1]++; if (mkOk(r, x)) { s++; p[0]++; } }); return { s, n: rows.length, per }; }
 function mkStart(y, sub) { mkD.cur = { y, sub: sub || "", a: {}, t0: Date.now() }; mkSave(); mk = { m: "omr", r: mkD.cur }; mkDraw(); }
 let mkArm = 0;
 function mkGrade() {
@@ -4327,19 +4328,20 @@ function mkOmr(w) {
   mkRows(r).forEach(x => {
     if (x[0] !== g) { g = x[0]; const col = document.createElement("div"), h = document.createElement("div"); col.className = "mkcol"; h.className = "mkg"; h.textContent = g + "교시"; grid = document.createElement("div"); grid.className = "mkgrid"; col.append(h, grid); cols.append(col); }
     const id = x[0] + "-" + x[1], row = document.createElement("div"), no = document.createElement("b"), sb = document.createElement("i"); row.className = "mkr"; no.textContent = x[1]; sb.textContent = mkName(x[2]); row.append(no);
-    r.x = r.x || {};   // 칸마다 세 단계 (사용자 2026-12-25): 한 번 = 마킹(답), 두 번 = /(틀린 선지 표시), 세 번 = 원래대로. 답은 문항당 하나, / 는 여러 개 (r.x[문항] = "24")
-    const paint = () => row.querySelectorAll("button").forEach((z, j) => { const n = j + 1; z.classList.toggle("on", String(r.a[id]) === String(n)); z.classList.toggle("sl", String(r.x[id] || "").includes(String(n))); });
+    r.x = r.x || {};   // 칸마다 세 단계 (사용자 2026-12-25): 한 번 = 마킹, 두 번 = /(틀린 선지 표시), 세 번 = 원래대로. 실제 OMR처럼 여러 칸 마킹 가능 (r.a[문항] = "2" 또는 "24", r.x[문항] = "13")
+    const paint = () => row.querySelectorAll("button").forEach((z, j) => { const N = String(j + 1); z.classList.toggle("on", String(r.a[id] || "").includes(N)); z.classList.toggle("sl", String(r.x[id] || "").includes(N)); });
+    const put = (o, v) => { const t = [...new Set(String(v).split(""))].sort().join(""); if (t) o[id] = t; else delete o[id]; };
     [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; c.onclick = () => {
-        const N = String(n), xs = String(r.x[id] || "");
-        if (String(r.a[id]) === N) { delete r.a[id]; r.x[id] = xs + N; }
-        else if (xs.includes(N)) { r.x[id] = xs.split(N).join(""); if (!r.x[id]) delete r.x[id]; }
-        else { r.a[id] = n; }
+        const N = String(n), as = String(r.a[id] || ""), xs = String(r.x[id] || "");
+        if (as.includes(N)) { put(r.a, as.split(N).join("")); put(r.x, xs + N); }
+        else if (xs.includes(N)) put(r.x, xs.split(N).join(""));
+        else put(r.a, as + N);
         mkSave(); paint(); w.querySelector(".mkbar .t").textContent = r.y + " · " + (r.sub ? mkName(r.sub) : "전 과목") + "  " + Object.keys(r.a).length + "/" + mkRows(r).length; }; row.append(c); });
     paint();
     row.title = mkName(x[2]); grid.append(row);
   });
 }
-const mkWrong = r => mkRows(r).filter(x => String(r.a[x[0] + "-" + x[1]] || "") !== String(x[4]));
+const mkWrong = r => mkRows(r).filter(x => !mkOk(r, x));
 function mkRes(w) {
   const r = mk.r, sc = mkScore(r), W = mkWrong(r), hd = document.createElement("div"); hd.className = "mkhd"; hd.textContent = sc.s + " / " + sc.n + "  (" + Math.round(sc.s / Math.max(1, sc.n) * 100) + "%)"; w.append(hd);
   if (W.length) w.append(mkBtn("오답 시작 (" + W.length + ")", () => { mk = { m: "rev", r, i: Math.max(0, W.findIndex(x => !(r.done || {})[x[0] + "-" + x[1]])) }; mkDraw(); }, "mkgo"));
@@ -4363,9 +4365,9 @@ async function mkRev(w, x) {
   await chLoad(S); if (!mk || mk.m !== "rev") return;
   const q = document.createElement("div"); q.className = "mkst"; q.textContent = chStem[S]?.[k] || ""; box.append(q);
   const v = chMap[S]?.[k] || [];
-  [1, 2, 3, 4, 5].forEach(n => { const o = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"); o.className = "mko" + (String(n) === String(x[4]) ? " right" : String(n) === String(mine) ? " wrong" : ""); b.textContent = "①②③④⑤"[n - 1]; t.textContent = v[n - 1] || ""; o.append(b, t); box.append(o);
+  [1, 2, 3, 4, 5].forEach(n => { const o = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"); o.className = "mko" + (String(n) === String(x[4]) ? " right" : String(mine || "").includes(String(n)) ? " wrong" : ""); b.textContent = "①②③④⑤"[n - 1]; t.textContent = v[n - 1] || ""; o.append(b, t); box.append(o);
     const f = chFix[S]?.[k]?.[n - 1]; if (f && f[0] && f[1]) { const fx = document.createElement("div"); fx.className = "mkfx"; fx.textContent = "→ " + f[1]; box.append(fx); } });
-  if (!mine) { const z = document.createElement("div"); z.className = "mkfx"; z.textContent = "답 안 고름"; box.append(z); }
+  if (!mine || String(mine).length > 1) { const z = document.createElement("div"); z.className = "mkfx"; z.style.color = "#e5383b"; z.textContent = !mine ? "답 안 고름" : "두 개 이상 마킹 (" + String(mine).split("").map(d => "①②③④⑤"[d - 1]).join(" ") + ")"; box.append(z); }
   const cw = document.createElement("div"); cw.className = "mkcards"; w.append(cw);
   const cs = await mkCards(S, k); if (!mk || mk.m !== "rev") return;
   cs.forEach(({ T, c }, j) => { const b = document.createElement("button"), body = document.createElement("div"); b.className = "mkct"; b.textContent = (T !== S ? "[" + mkName(T) + "] " : "") + c.t; body.className = "mkcb"; body.innerHTML = c.h; body.hidden = j > 0; b.onclick = () => { body.hidden = !body.hidden; }; cw.append(b, body); });
