@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798159339891">
+<meta name="hito-build" content="1798163234141">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2389,6 +2389,13 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mkr button.sl { background: linear-gradient(to top right, transparent calc(50% - 1px), #e5383b calc(50% - 1px), #e5383b calc(50% + 1px), transparent calc(50% + 1px)); color: var(--ink-2); }
 #mock .mkr button.on { color: #fff; -webkit-text-fill-color: #fff; font-weight: 900; background: radial-gradient(circle at 50% 50%, var(--ink) 0 0.56em, transparent 0.6em); }
 #mock .mkr > i { margin-left: auto; font-style: normal; font-size: 11px; color: var(--ink-2); max-width: 70px; overflow: hidden; white-space: nowrap; }
+#mock .mksc { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; margin: 6px 0 10px; }
+#mock .mksc b { font-size: 24px; } #mock .mksc span { font-size: 13px; }
+#mock .mksc.ok { background: color-mix(in srgb, #2e9e5b 14%, var(--surface)); } #mock .mksc.no { background: color-mix(in srgb, #e5383b 14%, var(--surface)); }
+#mock .mkgt { margin-bottom: 12px; font-size: 14px; }
+#mock .mkgt > div { display: grid; grid-template-columns: 1fr auto 5.5em; gap: 10px; padding: 4px 2px; border-bottom: 1px solid var(--hair); }
+#mock .mkgt > div > span:last-child { color: var(--ink-2); font-size: 12px; text-align: right; }
+#mock .mkgt > div.no > span:nth-child(2) { color: #e5383b; font-weight: 700; }
 #mock .mkhd { font-size: 28px; font-weight: 800; margin: 12px 0; }
 #mock .mkgo { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--ink); color: var(--bg); font-weight: 800; margin-bottom: 12px; }
 #mock .mkper { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; margin-bottom: 12px; font-size: 13px; }
@@ -4295,6 +4302,11 @@ function mkEl() { let w = document.getElementById("mock"); if (!w) { w = documen
 async function mkOpen() { if (!mkD) mkD = (await stateSafe("모의고사")) || {}; mk = mkD.cur ? { m: "omr", r: mkD.cur } : { m: "pick" }; document.body.classList.add("mkon"); mkDraw(); }
 function mkClose() { mk = null; document.body.classList.remove("mkon"); const w = document.getElementById("mock"); if (w) w.textContent = ""; }
 function mkBtn(t, f, c) { const b = document.createElement("button"); b.textContent = t; if (c) b.className = c; b.onclick = f; return b; }
+// 졸시 채점표 (사용자 2026-12-25 표): 구강생물학 6과목 0.5점, 나머지 1점. 총점 60% 이상 + 과목군마다 40% 이상
+const MK_HALF = ["2_해부", "2_조직", "2_생리", "2_생화", "2_약리", "2_미생"];
+const MK_GRP = [["소치+교정", ["1_소아치과", "2_교정"]], ["영상+내과+병리", ["3_영상", "1_구강내과", "2_병리"]], ["치주+보건", ["3_치주", "4_구강보건"]], ["치재+생물", ["4_재료", ...MK_HALF]], ["외과", ["3_일반외과", "3_악안면성형외과", "3_마취"]], ["보존", ["4_보존", "4_근관"]], ["법규", ["4_법규"]], ["보철", ["1_총의치", "1_국소의치", "1_치관가공의치"]]];
+const mkW = S => MK_HALF.includes(S) ? 0.5 : 1;
+const mkR1 = v => Math.round(v * 10) / 10;
 const mkOk = (r, x) => String(r.a[x[0] + "-" + x[1]] || "") === String(x[4]);   // 마킹이 정확히 하나이고 정답일 때만 맞음 (두 개 이상·안 칠함 = 틀림, 사용자 2026-12-25)
 function mkScore(r) { const rows = mkRows(r); let s = 0; const per = {}; rows.forEach(x => { const p = per[x[2]] || (per[x[2]] = [0, 0]); p[1]++; if (mkOk(r, x)) { s++; p[0]++; } }); return { s, n: rows.length, per }; }
 function mkStart(y, sub) { mkD.cur = { y, sub: sub || "", a: {}, t0: Date.now() }; mkSave(); mk = { m: "omr", r: mkD.cur }; mkDraw(); }
@@ -4347,6 +4359,16 @@ const mkWrong = r => mkRows(r).filter(x => !mkOk(r, x));
 function mkRes(w) {
   const r = mk.r, sc = mkScore(r), W = mkWrong(r), hd = document.createElement("div"); hd.className = "mkhd"; hd.textContent = sc.s + " / " + sc.n + "  (" + Math.round(sc.s / Math.max(1, sc.n) * 100) + "%)"; w.append(hd);
   if (W.length) w.append(mkBtn("오답 시작 (" + W.length + ")", () => { mk = { m: "rev", r, i: Math.max(0, W.findIndex(x => !(r.done || {})[x[0] + "-" + x[1]])) }; mkDraw(); }, "mkgo"));
+  if (!r.sub) {   // 전 과목: 배점 반영 점수 · 과목군 기준
+    let my = 0, full = 0; const g = MK_GRP.map(([nm, L]) => ({ nm, L, my: 0, full: 0 }));
+    mkRows(r).forEach(x => { const wt = mkW(x[2]), ok = mkOk(r, x); full += wt; if (ok) my += wt; const G = g.find(z => z.L.includes(x[2])); if (G) { G.full += wt; if (ok) G.my += wt; } });
+    const cut = full * 0.6, fail = g.filter(z => z.full && z.my < z.full * 0.4), pass = my >= cut && !fail.length;
+    const sb = document.createElement("div"); sb.className = "mksc" + (pass ? " ok" : " no");
+    const a = document.createElement("b"), b2 = document.createElement("span"); a.textContent = mkR1(my) + " / " + mkR1(full) + "점"; b2.textContent = (pass ? "통과" : "미달") + " · 총점 기준 " + mkR1(cut) + (fail.length ? " · 과락 " + fail.map(z => z.nm).join(", ") : ""); sb.append(a, b2); w.append(sb);
+    const gt = document.createElement("div"); gt.className = "mkgt";
+    g.filter(z => z.full).forEach(z => { const d = document.createElement("div"), n = document.createElement("span"), v = document.createElement("span"), c = document.createElement("span"); d.className = z.my < z.full * 0.4 ? "no" : "ok"; n.textContent = z.nm; v.textContent = mkR1(z.my) + " / " + mkR1(z.full); c.textContent = "기준 " + mkR1(z.full * 0.4); d.append(n, v, c); gt.append(d); });
+    w.append(gt);
+  }
   const tbl = document.createElement("div"); tbl.className = "mkper";
   Object.entries(sc.per).sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(([S, [o, n]]) => { const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span"); a.textContent = mkName(S); b.textContent = o + "/" + n; d.append(a, b); tbl.append(d); });
   w.append(tbl);
