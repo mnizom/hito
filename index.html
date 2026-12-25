@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798158985640">
+<meta name="hito-build" content="1798159339891">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4331,7 +4331,9 @@ function mkOmr(w) {
     r.x = r.x || {};   // 칸마다 세 단계 (사용자 2026-12-25): 한 번 = 마킹, 두 번 = /(틀린 선지 표시), 세 번 = 원래대로. 실제 OMR처럼 여러 칸 마킹 가능 (r.a[문항] = "2" 또는 "24", r.x[문항] = "13")
     const paint = () => row.querySelectorAll("button").forEach((z, j) => { const N = String(j + 1); z.classList.toggle("on", String(r.a[id] || "").includes(N)); z.classList.toggle("sl", String(r.x[id] || "").includes(N)); });
     const put = (o, v) => { const t = [...new Set(String(v).split(""))].sort().join(""); if (t) o[id] = t; else delete o[id]; };
-    [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; c.onclick = () => {
+    [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; c.onpointerdown = e => { c._pt = e.pointerType; };
+      c.onclick = () => {
+        if (c._pt === "touch" && !document.body.classList.contains("phone")) return;   // 아이패드: 애플펜슬로만 마킹, 손가락은 무시 (사용자 2026-12-25). 폰은 손가락, PC는 마우스
         const N = String(n), as = String(r.a[id] || ""), xs = String(r.x[id] || "");
         if (as.includes(N)) { put(r.a, as.split(N).join("")); put(r.x, xs + N); }
         else if (xs.includes(N)) put(r.x, xs.split(N).join(""));
