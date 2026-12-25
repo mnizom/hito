@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798198445527">
+<meta name="hito-build" content="1798198627246">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4294,7 +4294,7 @@ function nsRender(el, sub) {
   const car = el.id === "nsh" ? document.createElement("div") : null;   // 아이폰: 카드 한 장씩 좌우로 넘기기, 대단원 안에서 절 넘어 이어짐 (사용자 2026-12-22)
   if (car) { car.className = "nscar"; el.append(car); }
   d.s.forEach((s, i) => {
-    if (chOf(i) !== cur || (one == null && !car && cs && secOf(i) !== cs) || (one != null && i !== one)) return;
+    if (chOf(i) !== cur || (one == null && !car && cs && secOf(i) !== cs) || (one != null && !car && i !== one)) return;   // 카드 넘기기 화면에선 하나 열어도 그 장 카드 전부 → 좌우로 넘어감 (사용자 2026-12-25), 시작은 누른 카드
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); c.dataset.i = i; hd.className = "nshh"; t.textContent = s.t; hd.append(t);
     if (ks.length && (cp[i] || []).length) { const nsel = cp[i].length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolvePairs(cp[i].map(pp), s.t, sub); hd.append(g); }
