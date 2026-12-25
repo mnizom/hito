@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798166344274">
+<meta name="hito-build" content="1798167788183">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2417,6 +2417,7 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mkfx { color: #1f7a45; font-size: 13px; margin: 0 0 4px 26px; }
 body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고사 화면 위에서도 펜 도구 */
 #mkc > #inkbar { position: sticky !important; top: 0 !important; left: auto !important; right: auto !important; bottom: auto !important; max-width: none !important; z-index: 5 !important; flex-wrap: wrap; background: var(--bg); padding: 4px 0; }   /* 펜 도구함 = 카드 맨 위 (사용자 2026-12-25) */
+#mkc .nstag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 700; vertical-align: 2px; color: var(--ink-2); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); }
 #mock .mkcards { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @media (min-width: 760px) { #mock .mkrv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } #mock .mkleft { position: sticky; top: calc(max(8px, env(safe-area-inset-top)) + 52px); max-height: calc(100vh - 70px); overflow-y: auto; } #mock .mkrv .mkcards { margin-top: 4px; } }
 #mock .mkct { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface-2); font-weight: 700; }
@@ -4394,7 +4395,7 @@ async function mkCards(S, k) {   // 이 문항에 걸린 카드: 그 과목 카�
 function mkCardEl(T, i, host, tag) {   // 홈 카드와 같은 카드: 폭 360 고정 + 확대, 회색 칸 체크, 칸마다 판서(같은 저장 자리 "명제:<제목>#칸") (사용자 2026-12-25 "판서해야해")
   const d = nsMap[T], s = d?.s?.[i]; if (!s) return; nsChkLoad(T); const ck = nsChk[T] || {};
   const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div");
-  c.className = "nsx"; c.dataset.i = i; hd.className = "nshh"; t.textContent = (tag ? "[" + tag + "] " : "") + s.t; hd.append(t); b.innerHTML = s.h;
+  c.className = "nsx"; c.dataset.i = i; hd.className = "nshh"; t.textContent = s.t; if (tag) { const g = document.createElement("i"); g.className = "nstag"; g.textContent = tag; t.prepend(g); } hd.append(t); b.innerHTML = s.h;
   b.querySelectorAll(".nc").forEach((nc, j) => {
     const k = i + "." + j, paint = () => { const v = ck[k]; nc.classList.toggle("ok", v === 1); nc.classList.toggle("re", v === 2); };
     nc.onclick = e => { if (e.target.closest("a, button, input")) return; e.stopPropagation(); const v = ((ck[k] || 0) + 1) % 3; if (v) ck[k] = v; else delete ck[k]; nsChk[T] = ck; tb.save("카드체크_" + T, ck); paint(); };
@@ -4426,7 +4427,7 @@ async function mkRev(w, x) {
   const cw = document.createElement("div"); cw.className = "mkcards"; cw.id = "mkc"; rv.append(cw);
   { const ib = document.getElementById("inkbar"); if (ib) { mkInkHome = [ib.parentNode, ib.nextSibling]; cw.prepend(ib); } }
   const cs = await mkCards(S, k); if (!mk || mk.m !== "rev") return;
-  cs.forEach(({ T, c }) => mkCardEl(T, nsMap[T].s.indexOf(c), cw, T !== S ? mkName(T) : ""));
+  cs.forEach(({ T, c }) => mkCardEl(T, nsMap[T].s.indexOf(c), cw, mkName(T)));   // 카드마다 어느 과목 카드인지 (사용자 2026-12-25)
 }
 async function nsQuizFill(box, pairs, sub, title) {   // 카드 넘기기 안의 O·X 한 장: 누르면 바로 채점, 틀리면 고친 문장 (홈풀이에 기록)
   if (!hs) return; const its = [];
