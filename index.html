@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798165837420">
+<meta name="hito-build" content="1798165958700">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2415,7 +2415,8 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mko.wrong { background: color-mix(in srgb, #e5383b 16%, var(--surface)); }
 #mock .mkfx { color: #1f7a45; font-size: 13px; margin: 0 0 4px 26px; }
 body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고사 화면 위에서도 펜 도구 */
-#mock .mkcards { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+#mock .mkcards { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (min-width: 760px) { #mock .mkrv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } #mock .mkleft { position: sticky; top: calc(max(8px, env(safe-area-inset-top)) + 52px); max-height: calc(100vh - 70px); overflow-y: auto; } #mock .mkrv .mkcards { margin-top: 4px; } }
 #mock .mkct { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface-2); font-weight: 700; }
 #mock .mkcb { padding: 8px 10px; background: var(--surface); border-radius: 0 0 10px 10px; box-shadow: 0 0 0 1px var(--hair); font-size: 14px; line-height: 1.45; word-break: keep-all; }
 #mock .mkcb .nc { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 6px 0; }
@@ -4408,16 +4409,17 @@ function mkCardEl(T, i, host, tag) {   // 홈 카드와 같은 카드: 폭 360 �
 }
 async function mkRev(w, x) {
   const r = mk.r, id = x[0] + "-" + x[1], S = x[2], k = x[3], mine = r.a[id];
+  const rv = document.createElement("div"), L = document.createElement("div"); rv.className = "mkrv"; L.className = "mkleft"; w.append(rv); rv.append(L);   // 넓은 화면: 문제 왼쪽 · 카드 오른쪽 (사용자 2026-12-25)
   const hd = document.createElement("div"); hd.className = "mkqh"; hd.textContent = x[0] + "교시 " + x[1] + "번 · " + mkName(S);
-  const dn = mkBtn((r.done || {})[id] ? "✓ 완료" : "완료", () => { r.done = r.done || {}; if (r.done[id]) delete r.done[id]; else r.done[id] = 1; mkSave(); mkDraw(); }, "mkdn" + ((r.done || {})[id] ? " on" : "")); hd.append(dn); w.append(hd);
-  const box = document.createElement("div"); box.className = "mkq"; w.append(box);
+  const dn = mkBtn((r.done || {})[id] ? "✓ 완료" : "완료", () => { r.done = r.done || {}; if (r.done[id]) delete r.done[id]; else r.done[id] = 1; mkSave(); mkDraw(); }, "mkdn" + ((r.done || {})[id] ? " on" : "")); hd.append(dn); L.append(hd);
+  const box = document.createElement("div"); box.className = "mkq"; L.append(box);
   await chLoad(S); if (!mk || mk.m !== "rev") return;
   const q = document.createElement("div"); q.className = "mkst"; q.textContent = chStem[S]?.[k] || ""; box.append(q);
   const v = chMap[S]?.[k] || [];
   [1, 2, 3, 4, 5].forEach(n => { const o = document.createElement("div"), b = document.createElement("b"), t = document.createElement("span"); o.className = "mko" + (String(n) === String(x[4]) ? " right" : String(mine || "").includes(String(n)) ? " wrong" : ""); b.textContent = "①②③④⑤"[n - 1]; t.textContent = v[n - 1] || ""; o.append(b, t); box.append(o);
     const f = chFix[S]?.[k]?.[n - 1]; if (f && f[0] && f[1]) { const fx = document.createElement("div"); fx.className = "mkfx"; fx.textContent = "→ " + f[1]; box.append(fx); } });
   if (!mine || String(mine).length > 1) { const z = document.createElement("div"); z.className = "mkfx"; z.style.color = "#e5383b"; z.textContent = !mine ? "답 안 고름" : "두 개 이상 마킹 (" + String(mine).split("").map(d => "①②③④⑤"[d - 1]).join(" ") + ")"; box.append(z); }
-  const cw = document.createElement("div"); cw.className = "mkcards"; cw.id = "mkc"; w.append(cw);
+  const cw = document.createElement("div"); cw.className = "mkcards"; cw.id = "mkc"; rv.append(cw);
   const cs = await mkCards(S, k); if (!mk || mk.m !== "rev") return;
   cs.forEach(({ T, c }) => mkCardEl(T, nsMap[T].s.indexOf(c), cw, T !== S ? mkName(T) : ""));
 }
