@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798180742846">
+<meta name="hito-build" content="1798181386217">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -4232,10 +4232,12 @@ function nsRender(el, sub) {
   const key2 = "hito.nsh.sec." + sub, secOf = i => d.s[i].p.split(" › ")[1] || "";   // 중단원(절) = 목차 한 단계 (사용자 2026-12-21 "중단원을 목차로")
   const SL = []; if (cur) d.s.forEach((s, i) => { if (chOf(i) === cur && !SL.includes(secOf(i))) SL.push(secOf(i)); });
   let cs = SL.length > 1 && SL.includes(lsJ(key2)) ? lsJ(key2) : null;
-  const go = c => { lsJ(key, c); lsJ(key2, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
-  const goS = x => { lsJ(key2, x); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+  const ko = "hito.nsh.one." + sub;   // 목차에서 카드 하나 눌렀을 때 그 카드만 (사용자 2026-12-25)
+  const go = c => { lsJ(key, c); lsJ(key2, null); lsJ(ko, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+  const goS = x => { lsJ(key2, x); lsJ(ko, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   nsChkLoad(sub); const ck = nsChk[sub] || {};
-  const view = String(cur) + "|" + String(cs);
+  let one = lsJ(ko); if (one == null || !cur || !d.s[one] || chOf(one) !== cur) one = null;
+  const view = String(cur) + "|" + String(cs) + "|" + String(one);
   const st = el.dataset.ch === view ? el.scrollTop : 0; el.dataset.ch = view; el.textContent = "";
   if (!cur) {
     { const row0 = document.createElement("div"); row0.className = "nshtop"; const W = wrongOf(null); if (W.length) row0.append(wbtn(W, "오답 · 전체"));
@@ -4251,13 +4253,13 @@ function nsRender(el, sub) {
       d.s.forEach((s, i) => { if (chOf(i) !== c) return; const x = secOf(i);
         if (x !== ls) { ls = x; if (x && S.length > 1) { const sh = document.createElement("div"); sh.className = "nsts"; sh.textContent = x; tree.append(sh); } }
         const k = document.createElement("button"); k.className = "nstk"; k.textContent = s.t; k.classList.toggle("done", cdone(i));
-        k.onclick = () => { lsJ(key, c); lsJ(key2, S.length > 1 ? x : null); lsJ("hito.nsh.card." + sub, i + ".0"); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+        k.onclick = () => { lsJ(key, c); lsJ(key2, S.length > 1 ? x : null); lsJ(ko, i); lsJ("hito.nsh.card." + sub, i + ".0"); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
         tree.append(k); });
     });
     el.append(tree); el.scrollTop = st; return true;
   }
   const secDone = x => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === cur && secOf(i) === x && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
-  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "뒤로"); back.onclick = () => el.id === "nsh" || !cs ? go(null) : goS(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
+  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "뒤로"); back.onclick = () => el.id === "nsh" || !cs || one != null ? go(null) : goS(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
   { const W = wrongOf(cur).filter(p => !cs || d.s.some((s, i) => chOf(i) === cur && secOf(i) === cs && (cp[i] || []).some(q => pp(q)?.join() === p.join()))); if (W.length) top.append(wbtn(W, "오답 · " + (cs || cur))); } el.append(top);
   if (SL.length > 1 && !cs) {   // 중단원 목차
     const row = document.createElement("div"); row.className = "nshl";
@@ -4267,7 +4269,7 @@ function nsRender(el, sub) {
   const car = el.id === "nsh" ? document.createElement("div") : null;   // 아이폰: 카드 한 장씩 좌우로 넘기기, 대단원 안에서 절 넘어 이어짐 (사용자 2026-12-22)
   if (car) { car.className = "nscar"; el.append(car); }
   d.s.forEach((s, i) => {
-    if (chOf(i) !== cur || (!car && cs && secOf(i) !== cs)) return;
+    if (chOf(i) !== cur || (one == null && !car && cs && secOf(i) !== cs) || (one != null && i !== one)) return;
     const c = document.createElement("div"), hd = document.createElement("div"), t = document.createElement("span"), b = document.createElement("div"), ks = (qm[i] || []).slice().sort();
     c.className = "nsx" + (cdone(i) ? " done" : ""); c.dataset.i = i; hd.className = "nshh"; t.textContent = s.t; hd.append(t);
     if (ks.length && (cp[i] || []).length) { const nsel = cp[i].length, g = document.createElement("button"); g.textContent = "▶ " + nsel; g.setAttribute("aria-label", "선지 " + nsel + "개 O X"); g.onclick = () => nsSolvePairs(cp[i].map(pp), s.t, sub); hd.append(g); }
