@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798163391888">
+<meta name="hito-build" content="1798165745593">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2402,6 +2402,8 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mkper > div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--hair); padding: 3px 0; }
 #mock .mkwl { display: flex; flex-wrap: wrap; gap: 4px; }
 #mock .mkwl button { padding: 4px 6px; border-radius: 6px; border: 1px solid #e5383b; background: var(--surface); font-size: 12px; font-variant-numeric: tabular-nums; }
+#mock .mkwl button.ok { border-color: color-mix(in srgb, #2e9e5b 60%, var(--hair)); color: var(--ink-2); }
+#mock .mkgos { display: flex; gap: 8px; } #mock .mkgos .mkgo { flex: 1; } #mock .mkgo.mkall { background: var(--surface-2); color: var(--ink); border: 1px solid var(--hair); }
 #mock .mkwl button.dn { border-color: var(--hair); color: var(--ink-2); text-decoration: line-through; }
 #mock .mkqh { display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--ink-2); font-size: 13px; margin: 4px 0 6px; }
 #mock .mkdn { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--hair); background: var(--surface); }
@@ -4323,7 +4325,7 @@ function mkDraw() {
   if (mk.m === "pick") { t.textContent = "모의고사"; bar.append(mkBtn("×", mkClose, "x")); w.append(bar); mkPick(w); }
   else if (mk.m === "omr") { const r = mk.r, n = mkRows(r).length, f = Object.keys(r.a).length; t.textContent = ttl(r) + "  " + f + "/" + n; bar.append(mkBtn(mkArm ? "채점 확인" : "채점", mkGrade, mkArm ? "arm" : "k"), mkBtn("×", mkClose, "x")); w.append(bar); mkOmr(w); }
   else if (mk.m === "res") { t.textContent = ttl(mk.r); bar.append(mkBtn("목록", () => { mk = { m: "pick" }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRes(w); }
-  else { const W = mkWrong(mk.r); t.textContent = "오답 " + (mk.i + 1) + "/" + W.length; const p = mkBtn("‹", () => { if (mk.i > 0) { mk.i--; mkDraw(); w.scrollTop = 0; } }, "ar"), q = mkBtn("›", () => { if (mk.i < W.length - 1) { mk.i++; mkDraw(); w.scrollTop = 0; } }, "ar"); p.disabled = mk.i < 1; q.disabled = mk.i >= W.length - 1; bar.insertBefore(p, t); bar.append(q, mkBtn("결과", () => { mk = { m: "res", r: mk.r }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRev(w, W[mk.i]); return; }
+  else { const W = mk.all ? mkRows(mk.r) : mkWrong(mk.r); t.textContent = (mk.all ? "전체 " : "오답 ") + (mk.i + 1) + "/" + W.length; const p = mkBtn("‹", () => { if (mk.i > 0) { mk.i--; mkDraw(); w.scrollTop = 0; } }, "ar"), q = mkBtn("›", () => { if (mk.i < W.length - 1) { mk.i++; mkDraw(); w.scrollTop = 0; } }, "ar"); p.disabled = mk.i < 1; q.disabled = mk.i >= W.length - 1; bar.insertBefore(p, t); bar.append(q, mkBtn("결과", () => { mk = { m: "res", r: mk.r }; mkDraw(); }), mkBtn("×", mkClose, "x")); w.append(bar); mkRev(w, W[mk.i]); return; }
   w.scrollTop = st;
 }
 function mkPick(w) {
@@ -4358,7 +4360,9 @@ function mkOmr(w) {
 const mkWrong = r => mkRows(r).filter(x => !mkOk(r, x));
 function mkRes(w) {
   const r = mk.r, sc = mkScore(r), W = mkWrong(r), hd = document.createElement("div"); hd.className = "mkhd"; hd.textContent = sc.s + " / " + sc.n + "  (" + Math.round(sc.s / Math.max(1, sc.n) * 100) + "%)"; w.append(hd);
-  if (W.length) w.append(mkBtn("오답 시작 (" + W.length + ")", () => { mk = { m: "rev", r, i: Math.max(0, W.findIndex(x => !(r.done || {})[x[0] + "-" + x[1]])) }; mkDraw(); }, "mkgo"));
+  { const bx = document.createElement("div"); bx.className = "mkgos";   // 맞은 문제도 한 문제씩 보기 (사용자 2026-12-25 "오답은 맞은것도 해야해")
+    if (W.length) bx.append(mkBtn("오답 시작 (" + W.length + ")", () => { mk = { m: "rev", r, i: Math.max(0, W.findIndex(x => !(r.done || {})[x[0] + "-" + x[1]])) }; mkDraw(); }, "mkgo"));
+    const A = mkRows(r); bx.append(mkBtn("전체 보기 (" + A.length + ")", () => { mk = { m: "rev", r, all: 1, i: Math.max(0, A.findIndex(x => !(r.done || {})[x[0] + "-" + x[1]])) }; mkDraw(); }, "mkgo mkall")); w.append(bx); }
   if (!r.sub) {   // 전 과목: 배점 반영 점수 · 과목군 기준
     let my = 0, full = 0; const g = MK_GRP.map(([nm, L]) => ({ nm, L, my: 0, full: 0 }));
     mkRows(r).forEach(x => { const wt = mkW(x[2]), ok = mkOk(r, x); full += wt; if (ok) my += wt; const G = g.find(z => z.L.includes(x[2])); if (G) { G.full += wt; if (ok) G.my += wt; } });
@@ -4373,7 +4377,7 @@ function mkRes(w) {
   Object.entries(sc.per).sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(([S, [o, n]]) => { const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span"); a.textContent = mkName(S); b.textContent = o + "/" + n; d.append(a, b); tbl.append(d); });
   w.append(tbl);
   const L = document.createElement("div"); L.className = "mkwl";
-  W.forEach((x, i) => L.append(mkBtn(x[0] + "-" + x[1], () => { mk = { m: "rev", r, i }; mkDraw(); }, (r.done || {})[x[0] + "-" + x[1]] ? "dn" : ""))); w.append(L);
+  mkRows(r).forEach((x, i) => L.append(mkBtn(x[0] + "-" + x[1], () => { mk = { m: "rev", r, all: 1, i }; mkDraw(); }, (mkOk(r, x) ? "ok" : "") + ((r.done || {})[x[0] + "-" + x[1]] ? " dn" : "")))); w.append(L);
 }
 async function mkCards(S, k) {   // 이 문항에 걸린 카드: 그 과목 카드 + 다른 과목 카드(같이 풀기 x)
   const subs = [...new Set([S, ...(home?.subjects || []).map(z => z.sub)])], out = [];
