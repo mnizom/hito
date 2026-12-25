@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798158398047">
+<meta name="hito-build" content="1798158732524">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2379,10 +2379,13 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mkyr > span { color: var(--ink-2); font-size: 13px; }
 #mock .mkyr button.rc { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--hair); background: var(--surface-2); font-size: 13px; }
 #mock .mkg { margin: 14px 0 4px; font-weight: 800; color: var(--ink-2); }
-#mock .mkr { display: flex; align-items: center; gap: 4px; padding: 3px 0; border-bottom: 1px solid var(--hair); }
-#mock .mkr > b { width: 30px; text-align: right; padding-right: 6px; font-variant-numeric: tabular-nums; }
-#mock .mkr button { width: 38px; height: 34px; border: none; background: none; font-size: 22px; line-height: 1; color: var(--ink-2); }
-#mock .mkr button.on { color: #fff; background: var(--ink); border-radius: 50%; width: 34px; margin: 0 2px; font-size: 18px; }
+#mock, #mock * { box-sizing: border-box; }
+#mock .mkgrid { column-width: 158px; column-gap: 14px; column-rule: 1px solid var(--hair); }   /* OMR처럼 위→아래로 번호가 이어지고 다음 열로 */
+#mock .mkr { display: flex; align-items: center; height: 30px; border-bottom: 1px solid var(--hair); break-inside: avoid; }
+#mock .mkr:nth-child(5n) { border-bottom-color: var(--ink-2); }
+#mock .mkr > b { width: 24px; flex: none; text-align: right; padding-right: 4px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+#mock .mkr button { width: 26px; height: 26px; flex: none; padding: 0; border: none; background: none; font-size: 19px; line-height: 1; color: var(--ink-2); }
+#mock .mkr button.on { color: #fff; background: var(--ink); border-radius: 50%; font-size: 15px; }
 #mock .mkr > i { margin-left: auto; font-style: normal; font-size: 11px; color: var(--ink-2); max-width: 70px; overflow: hidden; white-space: nowrap; }
 #mock .mkhd { font-size: 28px; font-weight: 800; margin: 12px 0; }
 #mock .mkgo { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--ink); color: var(--bg); font-weight: 800; margin-bottom: 12px; }
@@ -4318,12 +4321,12 @@ function mkPick(w) {
     w.append(row); });
 }
 function mkOmr(w) {
-  const r = mk.r; let g = null;
+  const r = mk.r; let g = null, grid = null;   // 교시마다 OMR 칸을 여러 열로 촘촘히 (사용자 2026-12-25 "배치 모아줘")
   mkRows(r).forEach(x => {
-    if (x[0] !== g) { g = x[0]; const h = document.createElement("div"); h.className = "mkg"; h.textContent = g + "교시"; w.append(h); }
+    if (x[0] !== g) { g = x[0]; const h = document.createElement("div"); h.className = "mkg"; h.textContent = g + "교시"; grid = document.createElement("div"); grid.className = "mkgrid"; w.append(h, grid); }
     const id = x[0] + "-" + x[1], row = document.createElement("div"), no = document.createElement("b"), sb = document.createElement("i"); row.className = "mkr"; no.textContent = x[1]; sb.textContent = mkName(x[2]); row.append(no);
     [1, 2, 3, 4, 5].forEach(n => { const c = document.createElement("button"); c.textContent = "①②③④⑤"[n - 1]; if (String(r.a[id]) === String(n)) c.classList.add("on"); c.onclick = () => { if (String(r.a[id]) === String(n)) delete r.a[id]; else r.a[id] = n; mkSave(); row.querySelectorAll("button").forEach((z, j) => z.classList.toggle("on", String(r.a[id]) === String(j + 1))); w.querySelector(".mkbar .t").textContent = r.y + " · " + (r.sub ? mkName(r.sub) : "전 과목") + "  " + Object.keys(r.a).length + "/" + mkRows(r).length; }; row.append(c); });
-    row.append(sb); w.append(row);
+    row.title = mkName(x[2]); grid.append(row);
   });
 }
 const mkWrong = r => mkRows(r).filter(x => String(r.a[x[0] + "-" + x[1]] || "") !== String(x[4]));
