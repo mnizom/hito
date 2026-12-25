@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798165958700">
+<meta name="hito-build" content="1798166055524">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2415,6 +2415,8 @@ body.mkon #mock { display: block; position: fixed; inset: 0; z-index: 90; overfl
 #mock .mko.wrong { background: color-mix(in srgb, #e5383b 16%, var(--surface)); }
 #mock .mkfx { color: #1f7a45; font-size: 13px; margin: 0 0 4px 26px; }
 body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고사 화면 위에서도 펜 도구 */
+body.mkon #inkbar { top: calc(max(8px, env(safe-area-inset-top)) + 50px) !important; left: auto !important; right: 14px !important; bottom: auto !important; max-width: calc(50vw - 24px) !important; justify-content: flex-end; }   /* 펜 도구함 = 카드 위 (사용자 2026-12-25) */
+body.mkon #mock .mkcards { padding-top: 48px; }
 #mock .mkcards { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @media (min-width: 760px) { #mock .mkrv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } #mock .mkleft { position: sticky; top: calc(max(8px, env(safe-area-inset-top)) + 52px); max-height: calc(100vh - 70px); overflow-y: auto; } #mock .mkrv .mkcards { margin-top: 4px; } }
 #mock .mkct { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--hair); background: var(--surface-2); font-weight: 700; }
