@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798186028250">
+<meta name="hito-build" content="1798197483270">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2557,6 +2557,13 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 :is(#nsh, #prop.nsv, #mkc) table { border-collapse: collapse; width: 100%; margin: 4px 0; background: var(--surface); font-size: 12px; line-height: 1.35; }
 :is(#nsh, #prop.nsv, #mkc) td, :is(#nsh, #prop.nsv, #mkc) th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; word-break: keep-all; overflow-wrap: normal; }
 :is(#nsh, #prop.nsv, #mkc) th { background: var(--surface-2); font-weight: 700; }
+:is(#nsh, #prop.nsv, #mkc) table { margin: 4px 0 8px; }   /* 표 아래 여백 (2026-12-25) */
+:is(#nsh, #prop.nsv, #mkc) tr > :first-child { white-space: nowrap; }   /* 첫 열 세로 깨짐 방지 */
+:is(#nsh, #prop.nsv, #mkc) td { overflow-wrap: anywhere; }
+:is(#nsh, #prop.nsv, #mkc) .nc > table + ul { margin-top: 6px; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv > b.k { font-weight: 600; color: var(--ink-2) !important; }   /* 라벨 = 회색, 내용과 구분 */
+#mock .mkcb .nc > ul > li.kv > b.k { font-weight: 600; color: var(--ink-2) !important; }
+#mock .mkcb tr > :first-child { white-space: nowrap; } #mock .mkcb table { margin: 4px 0 8px; } #mock .mkcb td { overflow-wrap: anywhere; }
 .bsl { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 8px 30px; }   /* 기출 박스 해설: 선지 아래 노트 박스 목록 (사용자 2026-12-20) */
 .bsl.q { padding: 4px 0 10px; }
 .bsl button { max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.35; text-align: left; color: var(--ink); background: var(--surface-2); box-shadow: 0 0 0 1px var(--hair); word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
