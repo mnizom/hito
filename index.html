@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798198940687">
+<meta name="hito-build" content="1798284010685">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2429,9 +2429,9 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 #mock .mkcb li.ar { list-style: none; } #mock .mkcb b { color: var(--kw); }
 #mock .mkcb table { border-collapse: collapse; width: 100%; font-size: 12px; background: var(--surface); margin: 4px 0; } #mock .mkcb td, #mock .mkcb th { border: 1px solid var(--hair); padding: 2px 3px; vertical-align: top; text-align: left; } #mock .mkcb th { background: var(--surface-2); }   /* 모의고사 (2026-12-25) */
 #nsh { display: none; }
-#nsh .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-#nsh .nscar::-webkit-scrollbar { display: none; }
-#nsh .nss { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; box-sizing: border-box; }
+:is(#nsh, #prop) .nscar { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+:is(#nsh, #prop) .nscar::-webkit-scrollbar { display: none; }
+:is(#nsh, #prop) .nss { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; box-sizing: border-box; }
 #nsh .nsqz { padding: 10px 12px 20px; background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--hair); font-size: 14px; line-height: 1.45; word-break: keep-all; }
 #nsh .nsqh { font-size: 15.5px; font-weight: 700; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
 #nsh .nsqq { margin: 12px 0 4px; font-weight: 600; color: var(--ink-2); font-size: 13px; }
@@ -2445,7 +2445,7 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 #nsh .nsqf { color: #1f7a45; font-size: 13px; margin: 0 0 4px 22px; }
 #nsh .nsqf:empty { display: none; }   /* 카드 끝 O·X (2026-12-22) */
 #nsh .nsxs .nshh span { opacity: .55; font-size: 13px; }
-#nsh .nspos { margin-left: auto; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding: 0 6px; }   /* 카드 넘기기 (2026-12-22) */
+:is(#nsh, #prop) .nspos { margin-left: auto; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding: 0 6px; }   /* 카드 넘기기 (2026-12-22) */
 :is(#nsh, #prop.nsv, #mkc) .nshtop { display: flex; justify-content: flex-end; gap: 8px; margin: 4px 0 10px; }
 :is(#nsh, #prop.nsv, #mkc) .nshtop .nshw { margin: 0; }
 #prop .propsub { margin: 4px auto 6px 0; font: inherit; font-size: 13.5px; font-weight: 600; padding: 4px 6px; border-radius: 8px; border: 1.5px solid color-mix(in srgb, var(--ink-2) 35%, transparent); background: var(--surface); color: var(--ink); }
@@ -2483,6 +2483,8 @@ body.mkon #inkbar, body.mkon .inkbar { z-index: 95 !important; }   /* 모의고�
 :is(#nsh, #prop.nsv, #mkc) .nstk { padding: 9px 12px 9px 24px; font-size: 14.5px; font-weight: 500; border-bottom: 1px solid var(--hair) !important; }
 :is(#nsh, #prop.nsv, #mkc) :is(.nstc, .nstk).done { color: #1f6b3a; }
 :is(#nsh, #prop.nsv, #mkc) .nstk.done::after { content: " ✓"; }
+:is(#nsh, #prop.nsv) .nstk.nsret { background: color-mix(in srgb, var(--a) 18%, transparent); transition: background .4s; }   /* 목차로 돌아오면 보던 카드 (2026-12-26) */
+:is(#nsh, #prop.nsv) .nsht button.nstoc { width: auto; padding: 0 10px; font-size: 14px; font-weight: 700; }
 :is(#nsh, #prop.nsv, #mkc) .nsht { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -10px 6px; padding: 8px 10px; background: var(--bg); font-size: 16px; font-weight: 800; border-bottom: 2px solid var(--ink); }
 :is(#nsh, #prop.nsv, #mkc) .nsht.done { color: #1f6b3a; border-bottom-color: #1f9d55; }
 :is(#nsh, #prop.nsv, #mkc) .nsht button { flex: none; width: 34px; height: 32px; border-radius: 10px; font-size: 20px; line-height: 1; color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1px var(--hair); }
@@ -4258,7 +4260,7 @@ function nsRender(el, sub) {
   const SL = []; if (cur) d.s.forEach((s, i) => { if (chOf(i) === cur && !SL.includes(secOf(i))) SL.push(secOf(i)); });
   let cs = SL.length > 1 && SL.includes(lsJ(key2)) ? lsJ(key2) : null;
   const ko = "hito.nsh.one." + sub;   // 목차에서 카드 하나 눌렀을 때 그 카드만 (사용자 2026-12-25)
-  const go = c => { lsJ(key, c); lsJ(key2, null); lsJ(ko, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
+  const go = c => { if (c == null && cur) lsJ("hito.nsh.ret." + sub, lsJ("hito.nsh.card." + sub)); lsJ(key, c); lsJ(key2, null); lsJ(ko, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   const goS = x => { lsJ(key2, x); lsJ(ko, null); lsJ("hito.nsh.card." + sub, null); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
   nsChkLoad(sub); const ck = nsChk[sub] || {}; nsGapLoad(sub); const gp = nsGap[sub] || (nsGap[sub] = {});
   let one = lsJ(ko); if (one == null || !cur || !d.s[one] || chOf(one) !== cur) one = null;
@@ -4277,21 +4279,23 @@ function nsRender(el, sub) {
       let ls = null;
       d.s.forEach((s, i) => { if (chOf(i) !== c) return; const x = secOf(i);
         if (x !== ls) { ls = x; if (x && S.length > 1) { const sh = document.createElement("div"); sh.className = "nsts"; sh.textContent = x; tree.append(sh); } }
-        const k = document.createElement("button"); k.className = "nstk"; k.textContent = s.t; k.classList.toggle("done", cdone(i));
+        const k = document.createElement("button"); k.className = "nstk"; k.dataset.i = i; k.textContent = s.t; k.classList.toggle("done", cdone(i));
         k.onclick = () => { lsJ(key, c); lsJ(key2, S.length > 1 ? x : null); lsJ(ko, i); lsJ("hito.nsh.card." + sub, i + ".0"); el.scrollTop = 0; el.dataset.ch = "-"; nsHome(); };
         tree.append(k); });
     });
-    el.append(tree); el.scrollTop = st; return true;
+    el.append(tree); el.scrollTop = st;
+    { const rk = "hito.nsh.ret." + sub, rt = lsJ(rk); if (rt != null) { lsJ(rk, null); const kb = tree.querySelector(".nstk[data-i='" + parseInt(rt) + "']"); if (kb) requestAnimationFrame(() => { kb.scrollIntoView({ block: "center" }); kb.classList.add("nsret"); setTimeout(() => kb.classList.remove("nsret"), 1800); }); } }   // 목차로 돌아오면 보던 카드 자리 (사용자 2026-12-26)
+    return true;
   }
   const secDone = x => { const L = d.s.map((s, i) => i).filter(i => chOf(i) === cur && secOf(i) === x && (qm[i] || []).length); return L.length > 0 && L.every(cdone); };
-  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = "‹"; back.setAttribute("aria-label", "뒤로"); back.onclick = () => el.id === "nsh" || !cs || one != null ? go(null) : goS(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
+  const top = document.createElement("div"), back = document.createElement("button"), tt = document.createElement("span"); top.className = "nsht"; back.textContent = el.id === "nsh" ? "‹" : "목차"; if (el.id !== "nsh") back.className = "nstoc"; back.setAttribute("aria-label", "목차"); back.onclick = () => go(null); tt.textContent = cs || cur; top.classList.toggle("done", cs ? secDone(cs) : chDone(cur)); top.append(back, tt);
   { const W = wrongOf(cur).filter(p => !cs || d.s.some((s, i) => chOf(i) === cur && secOf(i) === cs && (cp[i] || []).some(q => pp(q)?.join() === p.join()))); if (W.length) top.append(wbtn(W, "오답 · " + (cs || cur))); } el.append(top);
   if (SL.length > 1 && !cs) {   // 중단원 목차
     const row = document.createElement("div"); row.className = "nshl";
     SL.forEach(x => { const b = document.createElement("button"); b.textContent = x || "(기타)"; b.classList.toggle("done", secDone(x)); b.onclick = () => goS(x); row.append(b); });
     el.append(row); el.scrollTop = st; return true;
   }
-  const car = el.id === "nsh" ? document.createElement("div") : null;   // 아이폰: 카드 한 장씩 좌우로 넘기기, 대단원 안에서 절 넘어 이어짐 (사용자 2026-12-22)
+  const car = document.createElement("div");   // 카드 한 장씩 좌우로 넘기기, 대단원 안에서 절 넘어 이어짐 (아이폰 2026-12-22, 아이패드도 2026-12-26)
   if (car) { car.className = "nscar"; el.append(car); }
   d.s.forEach((s, i) => {
     if (chOf(i) !== cur || (one == null && !car && cs && secOf(i) !== cs) || (one != null && !car && i !== one)) return;   // 카드 넘기기 화면에선 하나 열어도 그 장 카드 전부 → 좌우로 넘어감 (사용자 2026-12-25), 시작은 누른 카드
@@ -4313,7 +4317,7 @@ function nsRender(el, sub) {
       gb.append(minus, plus); nc.append(gb);
     });
     c.append(hd, b); const ncs = [...b.querySelectorAll(".nc")], parts = [c];
-    if (car) {   // 아이폰: 카드 안 소제목(#####)마다 한 장씩 넘기기, 정의·분류는 첫 소제목과 같은 장 (사용자 2026-12-22)
+    if (car && el.id === "nsh") {   // 아이폰: 카드 안 소제목(#####)마다 한 장씩 넘기기 (아이패드는 카드 한 장 통째), 정의·분류는 첫 소제목과 같은 장 (사용자 2026-12-22)
       const isG = x => x.classList && x.classList.contains("ncg"), kids = [...b.children];
       if (kids.filter(isG).length > 1) {
         const groups = []; let g = [];
@@ -4322,7 +4326,7 @@ function nsRender(el, sub) {
         groups.slice(1).forEach(G => { const c2 = document.createElement("div"), h2 = document.createElement("div"), t2 = document.createElement("span"), b2 = document.createElement("div"); c2.className = c.className + " nsxs"; c2.dataset.i = i; h2.className = "nshh"; t2.textContent = s.t; h2.append(t2); G.forEach(x => b2.append(x)); c2.append(h2, b2); parts.push(c2); });
       }
     }
-    const nq = car && (cp[i] || []).length ? 1 : 0;   // 아이폰: 카드 끝에 그 카드 선지 O·X 한 장 (사용자 2026-12-22 "소제목 끝나고 스와이프 하면 퀴즈")
+    const nq = car && el.id === "nsh" && (cp[i] || []).length ? 1 : 0;   // 아이폰: 카드 끝에 그 카드 선지 O·X 한 장 (사용자 2026-12-22 "소제목 끝나고 스와이프 하면 퀴즈")
     parts.forEach((cc, si) => { const wz = document.createElement("div"); wz.className = "nsz"; wz.append(cc); if (car) { const sl = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = si; sl.dataset.n = parts.length + nq; sl.append(wz); car.append(sl); } else el.append(wz); });
     if (nq) { const sl = document.createElement("div"), qz = document.createElement("div"); sl.className = "nss"; sl.dataset.i = i; sl.dataset.s = parts.length; sl.dataset.n = parts.length + 1; sl.dataset.q = "1"; qz.className = "nsqz"; sl.append(qz); sl._fill = () => { if (!qz.dataset.done) { qz.dataset.done = "1"; nsQuizFill(qz, cp[i].map(pp), sub, s.t); } }; car.append(sl); }
     if (typeof inkOn === "function" && tb.ink) {   // 판서는 회색 칸(.nc)마다 따로: 세로 위치를 칸 위쪽에서 재서 기기마다 칸 간격이 달라도 칸을 따라감 (사용자 2026-12-21). 저장 = 과목 "명제_<과목>" · "명제:<카드제목>#<칸번호>"
@@ -4345,7 +4349,9 @@ function nsRender(el, sub) {
     car.scrollLeft = k0 * car.clientWidth;
     const pos = document.createElement("span"); pos.className = "nspos"; top.insertBefore(pos, tt.nextSibling);
     const tot = sl.filter(x => x.dataset.s === "0").length;
-    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), x = sl[k], i0 = +x.dataset.i, si = +x.dataset.s, n = +x.dataset.n, co = sl.slice(0, k + 1).filter(y => y.dataset.s === "0").length; lsJ(kc, i0 + "." + si); if (x._fill) x._fill(); tt.textContent = secOf(i0) || cur; pos.textContent = co + "/" + tot + (x.dataset.q ? " · O X" : n > 1 ? " · " + (si + 1) + "/" + n : ""); };
+    let pv = null, nx = null;
+    if (el.id !== "nsh") { pv = document.createElement("button"); nx = document.createElement("button"); pv.textContent = "‹"; nx.textContent = "›"; pv.setAttribute("aria-label", "이전 카드"); nx.setAttribute("aria-label", "다음 카드"); pv.onclick = () => car.scrollBy({ left: -car.clientWidth, behavior: "smooth" }); nx.onclick = () => car.scrollBy({ left: car.clientWidth, behavior: "smooth" }); top.insertBefore(pv, pos.nextSibling); top.insertBefore(nx, pv.nextSibling); }   // 아이패드: 이전·다음 버튼 (사용자 2026-12-26)
+    const upd = () => { const k = Math.max(0, Math.min(sl.length - 1, Math.round(car.scrollLeft / (car.clientWidth || 1)))), x = sl[k], i0 = +x.dataset.i, si = +x.dataset.s, n = +x.dataset.n, co = sl.slice(0, k + 1).filter(y => y.dataset.s === "0").length; lsJ(kc, i0 + "." + si); if (x._fill) x._fill(); if (pv) { pv.disabled = k < 1; nx.disabled = k >= sl.length - 1; } tt.textContent = secOf(i0) || cur; pos.textContent = co + "/" + tot + (x.dataset.q ? " · O X" : n > 1 ? " · " + (si + 1) + "/" + n : ""); };
     car.addEventListener("scroll", () => { clearTimeout(car._t); car._t = setTimeout(upd, 60); }, { passive: true });
     if (sl.length) upd(); el.scrollTop = 0; return true;
   }
