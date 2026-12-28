@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="HiTo">
 <meta name="theme-color" content="#f6f4f7">
-<meta name="hito-build" content="1798284010685">
+<meta name="hito-build" content="1798426117465">
   <script type="module" crossorigin src="./assets/index-DyX-IhXP.js"></script>
 </head><body>
 <!-- 자동 생성 파일: ../hito.html 을 고치고 npm run sync -->
@@ -2568,6 +2568,10 @@ body.phone.nsmo #nsmemo { left: 0; right: 0; bottom: 0; top: calc(max(8px, env(s
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv, #mock .mkcb .nc > ul > li.kv { display: grid; grid-template-columns: max-content 1fr; column-gap: 6px; }   /* 점 → 줄바꿈 항목을 라벨 오른쪽에 세로 정렬 */
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv > ul, #mock .mkcb .nc > ul > li.kv > ul { grid-column: 1 / -1; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.kv > ul.dv, #mock .mkcb .nc > ul > li.kv > ul.dv { grid-column: 2; padding-left: 9px; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc, #mock) .nc > ul:has(> li.kh) { display: grid; grid-template-columns: fit-content(7em) 1fr; column-gap: 10px; row-gap: 3px; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc, #mock) .nc > ul:has(> li.kh) > li { grid-column: 1 / -1; }
+:is(#nsh, #prop.nsv, #jmemo, #mkc, #mock) .nc > ul > li.kh { display: grid; grid-template-columns: subgrid; font-weight: 600 !important; color: var(--ink-2); }
+:is(#nsh, #prop.nsv, #jmemo, #mkc, #mock) .nc > ul > li.kh > ul.dv { grid-column: 2; margin: 0; padding-left: 12px; font-weight: 400; color: var(--ink); }   /* "이름: 내용" = 라벨 칸 | 내용 칸, 한 박스 안 라벨 폭 같게 (사용자 2026-12-28 "much better") */
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li, #mock .mkcb .nc > ul > li { position: relative; padding-left: 11px; }   /* 맨 위 단계에도 불렛 (사용자 2026-12-25 "불렛 남겨줘") */
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li::before, #mock .mkcb .nc > ul > li::before { content: ""; position: absolute; left: 1px; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); opacity: .55; }
 :is(#nsh, #prop.nsv, #jmemo, #mkc) .nc > ul > li.ar::before, #mock .mkcb .nc > ul > li.ar::before { display: none; }
